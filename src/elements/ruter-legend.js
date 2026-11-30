@@ -3,19 +3,19 @@ import { getScale, langFor, t } from "../taxonomy.js"
 import { onThemeChange, scaleColors } from "../theme.js"
 
 /**
- * <dct-legend> — a legend for one taxonomy scale. Renders unstyled markup:
+ * <ruter-legend> — a legend for one taxonomy scale. Renders unstyled markup:
  *
- *   <dct-legend data-kind="step|width|category">
+ *   <ruter-legend data-kind="step|width|category">
  *     <p data-part="heading">…</p>
  *     <ul data-part="list">
  *       <li data-part="item" data-key="lovely" data-state="on|off" [data-dashed]>
  *         [<button data-part="toggle" aria-pressed>]   ← only with `toggle`
- *           <span data-part="swatch" style="--dct-swatch: …; --dct-swatch-width: …"></span>
+ *           <span data-part="swatch" style="--ruter-swatch: …; --ruter-swatch-width: …"></span>
  *           <span data-part="label">Dejligt</span>
  *         [</button>]
  *       </li>
  *     </ul>
- *   </dct-legend>
+ *   </ruter-legend>
  *
  * Attributes
  *   scale            suitability | traffic | surface | transport
@@ -29,9 +29,9 @@ import { onThemeChange, scaleColors } from "../theme.js"
  *   lang             (inherited) label language
  *
  * Events
- *   dct:legend-change { keys, hidden }   when a toggle is pressed
+ *   ruter:legend-change { keys, hidden }   when a toggle is pressed
  */
-export class DctLegend extends LitElement {
+export class RuterLegend extends LitElement {
   static properties = {
     scale: { type: String },
     heading: { type: String },
@@ -87,7 +87,7 @@ export class DctLegend extends LitElement {
     // Order follows the scale, so the attribute is stable.
     this.keys = this.#entries.map((e) => e.key).filter((k) => active.has(k)).join(" ")
     const hidden = this.#entries.map((e) => e.key).filter((k) => !active.has(k))
-    this.dispatchEvent(new CustomEvent("dct:legend-change", { bubbles: true, detail: { keys: [...active], hidden } }))
+    this.dispatchEvent(new CustomEvent("ruter:legend-change", { bubbles: true, detail: { keys: [...active], hidden } }))
   }
 
   render() {
@@ -99,8 +99,8 @@ export class DctLegend extends LitElement {
     const item = (entry) => {
       const on = active.has(entry.key)
       const style = [
-        colors[entry.key] ? `--dct-swatch: ${colors[entry.key]}` : "",
-        entry.width != null ? `--dct-swatch-width: ${entry.width}` : ""
+        colors[entry.key] ? `--ruter-swatch: ${colors[entry.key]}` : "",
+        entry.width != null ? `--ruter-swatch-width: ${entry.width}` : ""
       ].filter(Boolean).join("; ")
       const inner = html`<span data-part="swatch" style=${style}></span><span data-part="label">${t(entry.label, lang)}</span>`
       return html`

@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag matching package.json's version (e.g. v0.2.0) to publish a release
-# with the built dist/ attached as dct-ui-<version>.tgz. Apps vendor that file.
+# with the built dist/ attached as ruter-ui-<version>.tgz. Apps vendor that file.
 
 on:
   push:
@@ -14,9 +14,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -34,13 +34,13 @@ jobs:
       - run: npm run build
 
       - name: Package dist
-        run: tar -czf "dct-ui-$VERSION.tgz" -C dist .
+        run: tar -czf "ruter-ui-$VERSION.tgz" -C dist .
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="$(awk -v v="## $VERSION" '$0 ~ "^## " { p = index($0, v) == 1 } p' CHANGELOG.md)"
-          gh release create "$GITHUB_REF_NAME" "dct-ui-$VERSION.tgz" \
-            --title "dct-ui $VERSION" \
+          gh release create "$GITHUB_REF_NAME" "ruter-ui-$VERSION.tgz" \
+            --title "ruter-ui $VERSION" \
             --notes "${notes:-Release $VERSION}"

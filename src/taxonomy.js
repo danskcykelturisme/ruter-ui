@@ -20,7 +20,7 @@ export function t(labels, lang) {
 
 export function getScale(name) {
   const scale = taxonomy.scales[name]
-  if (!scale) throw new Error(`dct-ui: unknown taxonomy scale "${name}"`)
+  if (!scale) throw new Error(`ruter-ui: unknown taxonomy scale "${name}"`)
   return scale
 }
 

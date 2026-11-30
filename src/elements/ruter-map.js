@@ -29,10 +29,10 @@ function parseLngLat(value, fallback) {
 }
 
 /**
- * <dct-map> — a MapLibre map with the DCT basemap and controls.
+ * <ruter-map> — a MapLibre map with the shared basemap and controls.
  *
  * Unstyled: it renders one child, [data-part="canvas"], for MapLibre. Overlay
- * elements inside it (<dct-taxonomy-layer>, <dct-route-line>) attach
+ * elements inside it (<ruter-taxonomy-layer>, <ruter-route-line>) attach
  * themselves, drawn under the basemap labels in DOM order.
  *
  * Attributes
@@ -42,19 +42,19 @@ function parseLngLat(value, fallback) {
  *                  default: protomaps when protomaps-key is set, else carto
  *   protomaps-key  Protomaps API key
  *   flavor         Protomaps flavour              default "light"
- *   glyphs         glyph URL template; with --dct-map-font, labels use that font
+ *   glyphs         glyph URL template; with --ruter-map-font, labels use that font
  *   controls       space-separated: zoom geolocate fullscreen   default "zoom"
  *   attribution    extra attribution HTML
  *   lang           (inherited) label language for the basemap
  *
  * Properties / methods
- *   .map           the maplibregl.Map (after dct:map-ready)
+ *   .map           the maplibregl.Map (after ruter:map-ready)
  *   .whenReady()   promise resolving to the map once its style has loaded
  *
  * Events
- *   dct:map-ready  { map }
+ *   ruter:map-ready  { map }
  */
-export class DctMap extends LitElement {
+export class RuterMap extends LitElement {
   static properties = {
     center: { type: String },
     zoom: { type: Number },
@@ -154,7 +154,7 @@ export class DctMap extends LitElement {
     const style = await this.#buildStyle()
     if (token !== this.#styleToken || !this.isConnected) return
 
-    // Resolved after the first await, so apps can configure() right after importing dct-ui.
+    // Resolved after the first await, so apps can configure() right after importing ruter-ui.
     const maplibregl = getMaplibre()
     const map = new maplibregl.Map({
       container: canvas,
@@ -179,7 +179,7 @@ export class DctMap extends LitElement {
     map.on("style.load", () => this.#attachOverlays())
     map.once("load", () => {
       this.#resolveReady(map)
-      this.dispatchEvent(new CustomEvent("dct:map-ready", { bubbles: true, detail: { map } }))
+      this.dispatchEvent(new CustomEvent("ruter:map-ready", { bubbles: true, detail: { map } }))
     })
   }
 
@@ -207,14 +207,14 @@ export class DctMap extends LitElement {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return this.#applyFont(await response.json())
     } catch (error) {
-      console.warn(`dct-map: basemap "${basemap}" failed (${error.message}); falling back to CARTO`)
+      console.warn(`ruter-map: basemap "${basemap}" failed (${error.message}); falling back to CARTO`)
       return structuredClone(CARTO_STYLE)
     }
   }
 
   // Swap label fonts for the theme's map font, when the app serves glyphs for it.
   #applyFont(style) {
-    const font = readToken(this, "--dct-map-font").replace(/^["']|["']$/g, "")
+    const font = readToken(this, "--ruter-map-font").replace(/^["']|["']$/g, "")
     if (!this.glyphs || !font) return style
     return {
       ...style,

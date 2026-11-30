@@ -1,4 +1,4 @@
-import { DctOverlay } from "./dct-overlay.js"
+import { RuterOverlay } from "./ruter-overlay.js"
 import { readNumber, resolveColor } from "../theme.js"
 
 const EMPTY = { type: "FeatureCollection", features: [] }
@@ -16,7 +16,7 @@ function eachCoordinate(geojson, fn) {
 }
 
 /**
- * <dct-route-line> — one or more routes drawn as casing + line, with a wide
+ * <ruter-route-line> — one or more routes drawn as casing + line, with a wide
  * invisible hit area so thin lines stay tappable.
  *
  * Attributes / properties
@@ -26,10 +26,10 @@ function eachCoordinate(geojson, fn) {
  *   dashed  draw the line dashed
  *
  * A feature's own `color` property wins over the theme colour.
- * Theme tokens: --dct-route-color, --dct-route-casing, --dct-route-width, --dct-route-casing-width
- * Events: dct:feature-click { feature, properties, lngLat }
+ * Theme tokens: --ruter-route-color, --ruter-route-casing, --ruter-route-width, --ruter-route-casing-width
+ * Events: ruter:feature-click { feature, properties, lngLat }
  */
-export class DctRouteLine extends DctOverlay {
+export class RuterRouteLine extends RuterOverlay {
   static properties = {
     src: { type: String },
     data: { attribute: false },
@@ -67,13 +67,13 @@ export class DctRouteLine extends DctOverlay {
   applyTheme(map) {
     const [casing, line] = this.layerIds()
     if (!map?.getLayer(line)) return
-    const width = readNumber(this, "--dct-route-width", 5)
-    const casingWidth = readNumber(this, "--dct-route-casing-width", 8)
+    const width = readNumber(this, "--ruter-route-width", 5)
+    const casingWidth = readNumber(this, "--ruter-route-casing-width", 8)
     const scaled = (w) => ["interpolate", ["linear"], ["zoom"], 6, w * 0.4, 10, w, 14, w * 1.4]
 
-    map.setPaintProperty(casing, "line-color", resolveColor(this, "--dct-route-casing", "#faf7f1"))
+    map.setPaintProperty(casing, "line-color", resolveColor(this, "--ruter-route-casing", "#faf7f1"))
     map.setPaintProperty(casing, "line-width", scaled(casingWidth))
-    map.setPaintProperty(line, "line-color", ["coalesce", ["get", "color"], resolveColor(this, "--dct-route-color", "#229966")])
+    map.setPaintProperty(line, "line-color", ["coalesce", ["get", "color"], resolveColor(this, "--ruter-route-color", "#229966")])
     map.setPaintProperty(line, "line-width", scaled(width))
     map.setPaintProperty(line, "line-dasharray", this.dashed ? [1.5, 1.5] : undefined)
   }
@@ -93,7 +93,7 @@ export class DctRouteLine extends DctOverlay {
   }
 
   async #push() {
-    const mapEl = this.closest("dct-map")
+    const mapEl = this.closest("ruter-map")
     if (!mapEl) return
     await mapEl.whenReady()
     mapEl.map.getSource(this.sourceId)?.setData(this.geojson)

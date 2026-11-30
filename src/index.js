@@ -1,19 +1,19 @@
-import { DctMap } from "./elements/dct-map.js"
-import { DctTaxonomyLayer } from "./elements/dct-taxonomy-layer.js"
-import { DctRouteLine } from "./elements/dct-route-line.js"
-import { DctLegend } from "./elements/dct-legend.js"
+import { RuterMap } from "./elements/ruter-map.js"
+import { RuterTaxonomyLayer } from "./elements/ruter-taxonomy-layer.js"
+import { RuterRouteLine } from "./elements/ruter-route-line.js"
+import { RuterLegend } from "./elements/ruter-legend.js"
 
 export { configure } from "./maplibre.js"
 export { refreshTheme } from "./theme.js"
 export * from "./taxonomy.js"
-export { DctMap, DctTaxonomyLayer, DctRouteLine, DctLegend }
+export { RuterMap, RuterTaxonomyLayer, RuterRouteLine, RuterLegend }
 
-// <dct-map> first, so overlays find an upgraded parent.
+// <ruter-map> first, so overlays find an upgraded parent.
 const elements = {
-  "dct-map": DctMap,
-  "dct-taxonomy-layer": DctTaxonomyLayer,
-  "dct-route-line": DctRouteLine,
-  "dct-legend": DctLegend
+  "ruter-map": RuterMap,
+  "ruter-taxonomy-layer": RuterTaxonomyLayer,
+  "ruter-route-line": RuterRouteLine,
+  "ruter-legend": RuterLegend
 }
 
 for (const [name, ctor] of Object.entries(elements)) {

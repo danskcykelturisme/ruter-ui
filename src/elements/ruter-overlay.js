@@ -3,17 +3,17 @@ import { LitElement, nothing } from "lit"
 let counter = 0
 
 /**
- * Base class for elements that draw into the nearest <dct-map>.
+ * Base class for elements that draw into the nearest <ruter-map>.
  * Subclasses implement addLayers(map, beforeId) and layerIds(), and may
  * implement applyTheme(map) and clickLayerId().
  */
-export class DctOverlay extends LitElement {
+export class RuterOverlay extends LitElement {
   #mapEl = null
   #wiredMap = null
 
   constructor() {
     super()
-    this.uid = `dct-${++counter}`
+    this.uid = `ruter-${++counter}`
   }
 
   createRenderRoot() {
@@ -30,10 +30,10 @@ export class DctOverlay extends LitElement {
 
   async connectedCallback() {
     super.connectedCallback()
-    await customElements.whenDefined("dct-map")
-    this.#mapEl = this.closest("dct-map")
+    await customElements.whenDefined("ruter-map")
+    this.#mapEl = this.closest("ruter-map")
     if (!this.#mapEl) {
-      console.warn(`<${this.localName}> must be placed inside <dct-map>`)
+      console.warn(`<${this.localName}> must be placed inside <ruter-map>`)
       return
     }
     this.#mapEl.registerOverlay(this)
@@ -79,7 +79,7 @@ export class DctOverlay extends LitElement {
     map.on("click", layerId, (e) => {
       const feature = e.features?.[0]
       this.dispatchEvent(
-        new CustomEvent("dct:feature-click", {
+        new CustomEvent("ruter:feature-click", {
           bubbles: true,
           composed: true,
           detail: { feature, properties: feature?.properties ?? {}, lngLat: e.lngLat, source: this }

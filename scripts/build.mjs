@@ -1,5 +1,5 @@
 // Builds dist/: one ESM bundle (Lit included, MapLibre not), the theme CSS,
-// MapLibre's stylesheet (imported by dct.css into a cascade layer), fonts and
+// MapLibre's stylesheet (imported by ruter.css into a cascade layer), fonts and
 // taxonomy.json for server-side use.
 //
 //   node scripts/build.mjs          build once
@@ -14,8 +14,8 @@ const port = Number(process.env.PORT || 5180)
 
 async function copyAssets() {
   await mkdir("dist/fonts", { recursive: true })
-  await cp("theme/dct.css", "dist/dct.css")
-  await cp("theme/dct-fonts.css", "dist/dct-fonts.css")
+  await cp("theme/ruter.css", "dist/ruter.css")
+  await cp("theme/ruter-fonts.css", "dist/ruter-fonts.css")
   await cp("theme/fonts", "dist/fonts", { recursive: true })
   await cp("node_modules/maplibre-gl/dist/maplibre-gl.css", "dist/maplibre-gl.css")
   await cp("src/data/taxonomy.json", "dist/taxonomy.json")
@@ -23,7 +23,7 @@ async function copyAssets() {
 
 const options = {
   entryPoints: ["src/index.js"],
-  outfile: "dist/dct-ui.js",
+  outfile: "dist/ruter-ui.js",
   bundle: true,
   format: "esm",
   target: "es2022",

@@ -1,4 +1,4 @@
-import { DctOverlay } from "./dct-overlay.js"
+import { RuterOverlay } from "./ruter-overlay.js"
 import {
   modeProperty,
   suitabilityColorExpression,
@@ -8,7 +8,7 @@ import {
 import { scaleColors } from "../theme.js"
 
 /**
- * <dct-taxonomy-layer> — the road taxonomy (vejtaxonomi) vector tiles,
+ * <ruter-taxonomy-layer> — the road taxonomy (vejtaxonomi) vector tiles,
  * coloured by cycling or hiking suitability.
  *
  * Attributes
@@ -20,10 +20,10 @@ import { scaleColors } from "../theme.js"
  *   width-by      traffic | none                default "traffic"
  *   min-zoom      number                        default 6
  *
- * Theme tokens: --dct-suitability-<key> (defaults from taxonomy.json)
- * Events: dct:feature-click { feature, properties, lngLat }
+ * Theme tokens: --ruter-suitability-<key> (defaults from taxonomy.json)
+ * Events: ruter:feature-click { feature, properties, lngLat }
  */
-export class DctTaxonomyLayer extends DctOverlay {
+export class RuterTaxonomyLayer extends RuterOverlay {
   static properties = {
     tiles: { type: String },
     sourceLayer: { type: String, attribute: "source-layer" },

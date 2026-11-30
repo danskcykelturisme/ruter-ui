@@ -45,13 +45,13 @@ export function resolveColor(el, name, fallback) {
   return result ?? fallback
 }
 
-// key -> colour for a taxonomy scale, honouring --dct-<scale>-<key> overrides.
+// key -> colour for a taxonomy scale, honouring --ruter-<scale>-<key> overrides.
 export function scaleColors(el, scaleName) {
   const scale = getScale(scaleName)
   const colors = {}
   const all = [...entries(scaleName), ...(scale.missing ? [scale.missing] : [])]
   for (const entry of all) {
-    if (entry.color) colors[entry.key] = resolveColor(el, `--dct-${scaleName}-${entry.key}`, entry.color)
+    if (entry.color) colors[entry.key] = resolveColor(el, `--ruter-${scaleName}-${entry.key}`, entry.color)
   }
   return colors
 }
@@ -80,7 +80,7 @@ export function onThemeChange(fn) {
   if (!observer) {
     observer = new MutationObserver((records) => {
       const relevant = records.some((r) => {
-        const host = r.target.closest?.("dct-map, dct-legend")
+        const host = r.target.closest?.("ruter-map, ruter-legend")
         return !host || host === r.target
       })
       if (relevant) notify()
