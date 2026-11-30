@@ -1,0 +1,33 @@
+{
+  "name": "dct-ui",
+  "version": "0.1.0",
+  "description": "Dansk Cykelturisme shared UI: unstyled map web components, road taxonomy data and the DCT base theme",
+  "main": "dist/dct-ui.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "maplibre-gl": "^6.20.0"
+  },
+  "private": true,
+  "module": "dist/dct-ui.js",
+  "exports": {
+    ".": "./dist/dct-ui.js",
+    "./dct.css": "./dist/dct.css",
+    "./dct-fonts.css": "./dist/dct-fonts.css",
+    "./taxonomy.json": "./dist/taxonomy.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "maplibre-gl": ">=4.7 <7"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Sample route (demo data, not a real ruter.dk route)" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [12.5713, 55.6833],
+          [12.5746, 55.6846],
+          [12.5780, 55.6858],
+          [12.5812, 55.6866],
+          [12.5843, 55.6874],
+          [12.5876, 55.6886],
+          [12.5904, 55.6899],
+          [12.5931, 55.6909],
+          [12.5962, 55.6917]
+        ]
+      }
+    }
+  ]
+}

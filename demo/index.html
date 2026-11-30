@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dct-ui prototype</title>
+
+  <!-- 1. The DCT base theme (includes MapLibre's CSS in a cascade layer) -->
+  <link rel="stylesheet" href="../dist/dct-fonts.css">
+  <link rel="stylesheet" href="../dist/dct.css">
+
+  <!-- 2. A product extension. Unlayered, so it beats the base theme without
+          !important or heavier selectors. This one mimics lab.ruter.dk. -->
+  <style>
+    :root.theme-lab {
+      --dct-accent: #043465;
+      --dct-accent-strong: #021f3d;
+      --dct-accent-soft: #e8eef5;
+      --dct-paper: #fefaf7;
+      --dct-paper-deep: #f4efe9;
+      --dct-ink: #0d0d0d;
+      --dct-ink-soft: #4a4a4a;
+      --dct-border: #ececec;
+      --dct-route-color: #e4572e;
+      --dct-map-control-size: 34px;
+    }
+
+    /* Restyle one part: square swatches in lab's legends */
+    :root.theme-lab dct-legend:not([data-kind="width"]) [data-part="item"]:not([data-dashed]) [data-part="swatch"] {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 3px;
+    }
+  </style>
+
+  <!-- 3. The demo page's own layout, built on the same tokens -->
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--dct-font);
+      background: var(--dct-paper);
+      color: var(--dct-ink);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--dct-space-4) var(--dct-space-6);
+      padding: var(--dct-space-4) var(--dct-space-6);
+      border-bottom: 1px solid var(--dct-border);
+    }
+    h1 { margin: 0; font-size: var(--dct-text-lg); font-weight: var(--dct-weight-heavy); }
+    h1 span { color: var(--dct-accent); }
+    label { display: inline-flex; align-items: center; gap: var(--dct-space-2); font-size: var(--dct-text-sm); }
+    select {
+      font: inherit;
+      color: inherit;
+      padding: var(--dct-space-1) var(--dct-space-2);
+      border: 1px solid var(--dct-border);
+      border-radius: var(--dct-radius);
+      background: var(--dct-surface);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: var(--dct-space-6);
+      padding: var(--dct-space-6);
+    }
+    dct-map#main { height: min(72vh, 720px); box-shadow: var(--dct-shadow-2); }
+    aside { display: grid; gap: var(--dct-space-4); align-content: start; }
+    .card {
+      background: var(--dct-surface);
+      border-radius: var(--dct-radius);
+      box-shadow: var(--dct-shadow-1);
+      padding: var(--dct-space-4);
+    }
+    .card h2 { margin: 0 0 var(--dct-space-2); font-size: var(--dct-text-sm); }
+    #log { margin: 0; font-size: var(--dct-text-xs); white-space: pre-wrap; color: var(--dct-ink-soft); }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>dct</span>-ui prototype</h1>
+    <label>Theme
+      <select id="theme">
+        <option value="">DCT base</option>
+        <option value="theme-lab">DCT + lab extension</option>
+      </select>
+    </label>
+    <label>Mode
+      <select id="mode">
+        <option value="cycling">Cycling</option>
+        <option value="hiking">Hiking</option>
+      </select>
+    </label>
+    <label>Language
+      <select id="lang">
+        <option value="da">Dansk</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <dct-map
+      id="main"
+      center="12.578,55.686"
+      zoom="13.2"
+      protomaps-key="fd675e5aa914d009"
+      glyphs="./glyphs/{fontstack}/{range}.pbf"
+      controls="zoom geolocate fullscreen">
+      <dct-taxonomy-layer
+        id="roads"
+        tiles="https://app-c9155c4e-1573-44e4-9729-574494ea37d1.cleverapps.io/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf">
+      </dct-taxonomy-layer>
+      <dct-route-line src="./sample-route.geojson"></dct-route-line>
+      <dct-legend id="filter" scale="suitability" reverse toggle></dct-legend>
+    </dct-map>
+
+    <aside>
+      <div class="card"><dct-legend scale="traffic"></dct-legend></div>
+      <div class="card"><dct-legend scale="surface"></dct-legend></div>
+      <div class="card"><dct-legend scale="transport"></dct-legend></div>
+      <div class="card">
+        <h2>dct:feature-click</h2>
+        <pre id="log">Click a road or the route.</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import * as maplibregl from "../node_modules/maplibre-gl/dist/maplibre-gl.mjs"
+    import { configure } from "../dist/dct-ui.js"
+    configure({ maplibregl })
+
+    const html = document.documentElement
+    const roads = document.getElementById("roads")
+
+    document.getElementById("theme").addEventListener("change", (e) => {
+      html.classList.remove("theme-lab")
+      if (e.target.value) html.classList.add(e.target.value)
+    })
+    document.getElementById("mode").addEventListener("change", (e) => (roads.mode = e.target.value))
+    document.getElementById("lang").addEventListener("change", (e) => (html.lang = e.target.value))
+
+    // The legend is the filter UI; the layer does the filtering.
+    document.getElementById("filter").addEventListener("dct:legend-change", (e) => {
+      roads.hide = e.detail.hidden.join(" ")
+    })
+
+    document.addEventListener("dct:feature-click", (e) => {
+      const { properties, source } = e.detail
+      document.getElementById("log").textContent =
+        `<${source.localName}>\n` + JSON.stringify(properties, null, 2)
+    })
+  </script>
+</body>
+</html>

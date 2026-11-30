@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "modes": {
+    "cycling": {
+      "property": "cykelvenlighed",
+      "label": { "da": "Cykelvenlighed", "en": "Bike friendliness", "de": "Fahrradfreundlichkeit" }
+    },
+    "hiking": {
+      "property": "vandrevenlighed",
+      "label": { "da": "Vandrevenlighed", "en": "Hike friendliness", "de": "Wanderfreundlichkeit" }
+    }
+  },
+  "scales": {
+    "suitability": {
+      "kind": "step",
+      "label": { "da": "Beskaffenhed", "en": "Suitability", "de": "Beschaffenheit" },
+      "missing": {
+        "key": "unknown",
+        "color": "#d7191c",
+        "label": { "da": "Ukendt", "en": "Unknown", "de": "Unbekannt" }
+      },
+      "steps": [
+        { "key": "illegal",     "from": 1, "color": "#520000", "label": { "da": "Ulovligt",    "en": "Illegal",     "de": "Unerlaubt" } },
+        { "key": "unsafe",      "from": 2, "color": "#f07c4a", "label": { "da": "Utrygt",      "en": "Unsafe",      "de": "Unsicher" } },
+        { "key": "unpleasant",  "from": 3, "color": "#feb555", "label": { "da": "Ubehageligt", "en": "Unpleasant",  "de": "Unangenehm" } },
+        { "key": "undesirable", "from": 4, "color": "#c8db4a", "label": { "da": "Uønsket",     "en": "Undesirable", "de": "Unerwünscht" } },
+        { "key": "neutral",     "from": 5, "color": "#99e859", "label": { "da": "Neutralt",    "en": "Neutral",     "de": "Neutral" } },
+        { "key": "nice",        "from": 6, "color": "#108346", "label": { "da": "Rart",        "en": "Nice",        "de": "Angenehm" } },
+        { "key": "lovely",      "from": 7, "color": "#156f9c", "label": { "da": "Dejligt",     "en": "Lovely",      "de": "Herrlich" } }
+      ]
+    },
+    "traffic": {
+      "kind": "width",
+      "property": "mastra_aadt",
+      "label": { "da": "Trafikmængde", "en": "Traffic volume", "de": "Verkehrsaufkommen" },
+      "steps": [
+        { "key": "low",       "from": null,  "width": 2,   "label": { "da": "Lav",       "en": "Low",       "de": "Niedrig" } },
+        { "key": "medium",    "from": 1000,  "width": 3,   "label": { "da": "Middel",    "en": "Medium",    "de": "Mittel" } },
+        { "key": "high",      "from": 5000,  "width": 4.5, "label": { "da": "Høj",       "en": "High",      "de": "Hoch" } },
+        { "key": "very-high", "from": 15000, "width": 6,   "label": { "da": "Meget høj", "en": "Very high", "de": "Sehr hoch" } }
+      ]
+    },
+    "surface": {
+      "kind": "category",
+      "property": "surface_category",
+      "label": { "da": "Belægning", "en": "Surface", "de": "Oberfläche" },
+      "items": [
+        { "key": "paved",     "color": "#27ae60", "label": { "da": "Asfalteret",           "en": "Paved",           "de": "Asphaltiert" } },
+        { "key": "compacted", "color": "#e67e22", "label": { "da": "Komprimeret grus",     "en": "Compacted",       "de": "Verdichtet" } },
+        { "key": "unpaved",   "color": "#c0392b", "label": { "da": "Ubefæstet",            "en": "Unpaved",         "de": "Unbefestigt" } },
+        { "key": "unknown",   "color": "#95a5a6", "label": { "da": "Ingen belægningsdata", "en": "No surface data", "de": "Keine Oberflächendaten" } }
+      ]
+    },
+    "transport": {
+      "kind": "category",
+      "property": "transport_type",
+      "label": { "da": "Transport", "en": "Transport", "de": "Transport" },
+      "items": [
+        { "key": "ferry",   "color": "#2980b9", "dash": [2.67, 2.33], "label": { "da": "Færge",    "en": "Ferry",   "de": "Fähre" } },
+        { "key": "railway", "color": "#7f8c8d", "dash": [1.33, 1.67], "label": { "da": "Jernbane", "en": "Railway", "de": "Eisenbahn" } }
+      ]
+    }
+  }
+}
