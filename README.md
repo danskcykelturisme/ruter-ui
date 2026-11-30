@@ -91,23 +91,45 @@ configure({ maplibregl })
 
 A global `maplibregl` (UMD script tag) also works without `configure()`.
 
+### Releases and vendoring
+
+Pushing a tag that matches `package.json`'s version (`v0.2.0`) runs `.github/workflows/release.yml`,
+which builds `dist/` and attaches it to a GitHub release as `dct-ui-<version>.tgz`.
+
+Apps don't install from a registry: each vendors a pinned release into its own repo and commits it,
+so upgrades are reviewable diffs and deploys never depend on a CDN. Keep `dist/` together:
+`dct.css` loads `maplibre-gl.css` and `fonts/` by relative path, which both Propshaft and Django's
+manifest storage rewrite when fingerprinting.
+
 ### lab.ruter.dk (Rails, importmap, Tailwind 4)
 
+`bin/update-dct-ui 0.2.0` downloads the release into `vendor/dct-ui/` (an asset path) and records
+the version in `vendor/dct-ui/VERSION`.
+
 ```ruby
-# config/importmap.rb — dist/dct-ui.js vendored into vendor/javascript/
+# config/importmap.rb
 pin "dct-ui", to: "dct-ui.js"
 ```
 
-```css
-/* app/assets/tailwind/application.css — import dct.css BEFORE Tailwind so
-   Tailwind's layers (and utilities) come later and win over the DCT layers */
-@import "../../../vendor/dct-ui/dct.css";
-@import "tailwindcss";
+```erb
+<%# Layout <head>. The first statement fixes the layer order: Tailwind's preflight below the DCT
+    theme, Tailwind components and utilities above it. Then dct.css before Tailwind's stylesheet. %>
+<style>@layer theme, base, dct, components, utilities;</style>
+<%= stylesheet_link_tag "dct", "data-turbo-track": "reload" %>
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+```
 
-@theme {
-  --color-primary: var(--dct-accent);
-  --color-page: var(--dct-paper);
-}
+```css
+/* app/assets/tailwind/application.css: lab's extension sets DCT tokens,
+   and Tailwind's theme reads from them */
+:root { --dct-accent: #043465; --dct-paper: #fefaf7; }
+@theme { --color-primary: var(--dct-accent); --color-page: var(--dct-paper); }
+```
+
+```js
+import maplibregl from "maplibre-gl"
+import { configure, taxonomy } from "dct-ui"
+configure({ maplibregl })
 ```
 
 ### ruter.dk (Django `web_app` only)
