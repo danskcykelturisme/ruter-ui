@@ -15,7 +15,7 @@
     <p class="lede">Native <code>&lt;details&gt;</code>, so it works without JavaScript. The element adds one-open-at-a-time and opens the entry a link points to.</p>
 
     <div class="preview" data-layout="stack" lang="da">
-      <ruter-accordion exclusive>
+      <ruter-accordion>
         <details data-part="item" id="tip-planlaegning">
           <summary data-part="trigger">
             Hvor langt kan jeg nå at cykle på en dag?
@@ -48,9 +48,9 @@
 
     <h2 id="examples">Examples</h2>
     <h3>Independent items</h3>
-    <p>Without <code>exclusive</code>, items open and close on their own.</p>
+    <p>With <code>multiple</code>, items open and close on their own.</p>
     <div class="preview" data-layout="stack" lang="da">
-      <ruter-accordion>
+      <ruter-accordion multiple>
         <details data-part="item" id="tip-lys">
           <summary data-part="trigger">
             Hvornår skal jeg have lys på cyklen?
@@ -79,7 +79,7 @@
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>exclusive</code></td><td>boolean</td><td></td><td>Only one item open at a time (native <code>&lt;details name&gt;</code>).</td></tr>
+      <tr><td><code>multiple</code></td><td>boolean</td><td></td><td>Items open and close independently. Without it only one item is open at a time (native <code>&lt;details name&gt;</code>, set by the element, so without JavaScript items are independent).</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -88,7 +88,7 @@
       <tr><td><code>item</code></td><td>A <code>&lt;details&gt;</code>; <code>data-state="targeted"</code> just after a link opened it.</td></tr>
       <tr><td><code>trigger</code></td><td>Its <code>&lt;summary&gt;</code>.</td></tr>
       <tr><td><code>marker</code></td><td>The plus/minus inside the trigger.</td></tr>
-      <tr><td><code>content</code></td><td>The body.</td></tr>
+      <tr><td><code>content</code></td><td>The body. Slides open and shut where <code>::details-content</code> is supported.</td></tr>
       </tbody>
     </table>
     <table class="api">

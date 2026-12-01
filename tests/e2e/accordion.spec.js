@@ -13,8 +13,8 @@ const ACCORDION = (attrs = "") => `
 
 const isOpen = (page, id) => page.locator(`#${id}`).evaluate((el) => el.open)
 
-test("exclusive keeps one item open", async ({ page }) => {
-  await mount(page, ACCORDION("exclusive"))
+test("by default one item is open at a time", async ({ page }) => {
+  await mount(page, ACCORDION())
   await page.getByText("One", { exact: true }).click()
   await page.getByText("Two", { exact: true }).click()
 
@@ -22,8 +22,18 @@ test("exclusive keeps one item open", async ({ page }) => {
   expect(await isOpen(page, "two")).toBe(true)
 })
 
-test("without exclusive, items open independently", async ({ page }) => {
+test("with multiple, items open independently", async ({ page }) => {
+  await mount(page, ACCORDION("multiple"))
+  await page.getByText("One", { exact: true }).click()
+  await page.getByText("Two", { exact: true }).click()
+
+  expect(await isOpen(page, "one")).toBe(true)
+  expect(await isOpen(page, "two")).toBe(true)
+})
+
+test("adding multiple at runtime lets items open independently", async ({ page }) => {
   await mount(page, ACCORDION())
+  await page.locator("ruter-accordion").evaluate((el) => el.setAttribute("multiple", ""))
   await page.getByText("One", { exact: true }).click()
   await page.getByText("Two", { exact: true }).click()
 
@@ -44,9 +54,28 @@ test("toggling fires ruter:accordion-toggle", async ({ page }) => {
 })
 
 test("a link to an item opens it and marks it targeted", async ({ page }) => {
-  await mount(page, ACCORDION("exclusive"))
+  await mount(page, ACCORDION())
   await page.locator("#link").click()
 
   await expect.poll(() => isOpen(page, "three")).toBe(true)
   await expect(page.locator("#three")).toHaveAttribute("data-state", "targeted")
+})
+
+test("the trigger isn't text-selectable and a closed item collapses to its trigger", async ({ page }) => {
+  await mount(page, ACCORDION())
+  const one = page.locator("#one")
+  const trigger = one.locator("summary")
+
+  expect(await trigger.evaluate((el) => getComputedStyle(el).userSelect)).toBe("none")
+
+  await trigger.click()
+  await expect.poll(() => one.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(
+    (await trigger.boundingBox()).height + 20
+  )
+
+  await trigger.click()
+  // Nothing of the content (its spacing included) is left once the slide ends.
+  await expect
+    .poll(async () => (await one.boundingBox()).height - (await trigger.boundingBox()).height)
+    .toBeLessThanOrEqual(1)
 })

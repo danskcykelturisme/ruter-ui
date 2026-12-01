@@ -4,6 +4,16 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- **Breaking** `<ruter-accordion>`: one item open at a time is now the default, and `multiple` opts
+  out (as in shadcn/Radix). `exclusive` is gone: drop it, and add `multiple` to accordions that
+  had no `exclusive`.
+- `<ruter-accordion>`: the content slides open and shut (0.2s, height only, off under
+  `prefers-reduced-motion`), via `::details-content`; browsers without it still snap. The space
+  below the content is now a `::after` on the `content` part instead of padding. Clicking a
+  trigger no longer selects its text.
+
 ## 0.7.0
 
 - `<ruter-map gestures="…">`, for maps in the flow of a page. Without it nothing changes.
