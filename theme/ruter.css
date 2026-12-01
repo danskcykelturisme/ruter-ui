@@ -86,6 +86,11 @@
     --ruter-card-media-width: 10rem;
     --ruter-card-media-ratio: 16 / 9;
 
+    /* Panels: width beside the map, and the most of the map a bottom sheet
+       (phones) may cover before its content scrolls */
+    --ruter-panel-width: 22rem;
+    --ruter-panel-height: 60%;
+
     /* Height of a product's sticky header: where linked-to items land */
     --ruter-scroll-offset: var(--ruter-space-6);
 
@@ -278,6 +283,55 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+  }
+
+  /* Popups (RuterPopup subclasses; add new popovers to these lists): a
+     column of header, content and footer where only the content scrolls.
+     Closed, they're hidden. */
+  :is(ruter-panel) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  :is(ruter-panel):not([open]) {
+    visibility: hidden;
+  }
+
+  :is(ruter-panel) > :is([data-part="header"], [data-part="footer"]) {
+    flex: none;
+  }
+
+  :is(ruter-panel) > [data-part="content"] {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A panel floats over its map, above the map's controls, legend and lock
+     button. Beside the map on wider screens, full height; a bottom sheet on
+     phones, as tall as its content up to --ruter-panel-height. */
+  ruter-panel {
+    position: absolute;
+    z-index: 4;
+    inset-block: var(--ruter-map-inset);
+    inset-inline-start: var(--ruter-map-inset);
+    width: min(var(--ruter-panel-width), 100% - 2 * var(--ruter-map-inset));
+  }
+
+  ruter-panel[side="end"] {
+    inset-inline: auto var(--ruter-map-inset);
+  }
+
+  @media (max-width: 639px) {
+    ruter-panel,
+    ruter-panel[side="end"] {
+      inset: auto 0 0;
+      width: auto;
+      max-height: var(--ruter-panel-height);
+    }
   }
 
   /* A link part stretches over the whole card. Other links, buttons and
@@ -1527,9 +1581,120 @@
     border-end-start-radius: calc(var(--_ruter-card-radius) - 1px);
   }
 
+  /* Popups: the surface and parts every popup shares
+
+     [data-part="header"]
+       [data-part="title"]
+       [data-part="close"]          a round icon button at the end
+     [data-part="content"]          scrolls
+     [data-part="footer"]           actions                       */
+
+  :is(ruter-panel) {
+    font-family: var(--ruter-font);
+    line-height: var(--ruter-leading);
+    color: var(--ruter-ink);
+    background: var(--ruter-surface);
+    border: 1px solid var(--ruter-divider);
+    border-radius: var(--ruter-radius-lg);
+    box-shadow: var(--ruter-shadow-2);
+  }
+
+  :is(ruter-panel) > [data-part="header"] {
+    display: flex;
+    align-items: center;
+    gap: var(--ruter-space-3);
+    padding: var(--ruter-space-2) var(--ruter-space-2) var(--ruter-space-2) var(--ruter-space-5);
+    min-height: var(--ruter-control-lg);
+    border-bottom: 1px solid var(--ruter-divider);
+  }
+
+  :is(ruter-panel) [data-part="title"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--ruter-text-lg);
+    font-weight: var(--ruter-weight-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :is(ruter-panel) [data-part="close"] {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--ruter-control-md);
+    height: var(--ruter-control-md);
+    margin: 0 0 0 auto;
+    padding: 0;
+    font: inherit;
+    font-size: 20px; /* the icon's size */
+    color: var(--ruter-ink-soft);
+    background: transparent;
+    border: 0;
+    border-radius: var(--ruter-radius-pill);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  :is(ruter-panel) [data-part="close"]:hover {
+    color: var(--ruter-ink);
+    background: var(--ruter-wash);
+  }
+
+  :is(ruter-panel) [data-part="close"]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ruter-focus);
+  }
+
+  :is(ruter-panel) > [data-part="content"] {
+    padding: var(--ruter-space-5);
+  }
+
+  :is(ruter-panel) > [data-part="footer"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ruter-space-2);
+    padding: var(--ruter-space-3) var(--ruter-space-5);
+    border-top: 1px solid var(--ruter-divider);
+  }
+
+  /* Panel: slides in from its side (from below on phones) and fades */
+
+  ruter-panel {
+    translate: calc(-100% - var(--ruter-map-inset)) 0;
+    opacity: 0;
+    transition: translate 0.3s var(--ruter-ease-out), opacity 0.2s, visibility 0s 0.3s;
+  }
+
+  ruter-panel[side="end"] {
+    translate: calc(100% + var(--ruter-map-inset)) 0;
+  }
+
+  ruter-panel[open] {
+    translate: none;
+    opacity: 1;
+    transition: translate 0.3s var(--ruter-ease-out), opacity 0.2s;
+  }
+
+  @media (max-width: 639px) {
+    ruter-panel,
+    ruter-panel[side="end"] {
+      translate: 0 100%;
+      border-width: 1px 0 0;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    ruter-panel[open] {
+      translate: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
-    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
+    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card, ruter-panel),
+    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card, ruter-panel) * {
       transition: none !important;
     }
 

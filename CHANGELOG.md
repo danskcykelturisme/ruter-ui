@@ -6,6 +6,18 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- `<ruter-panel>`: the panel over the map for what was clicked, shared by ruter.dk's route and POI
+  sidebar and lab's road segment panel. Parts `header`, `title`, `close`, `content` (scrolls) and
+  `footer`; `open` shows it (also server-rendered, without JavaScript) and `side="start|end"` picks
+  its side. On phones (under 640px) it's a bottom sheet up to `--ruter-panel-height` (60%); wider,
+  a full-height card `--ruter-panel-width` (22rem) wide. `.show()`, `.hide()`, `.toggle()`, `.open`
+  and the event `ruter:panel-toggle { open }`. A close button or Escape closes it; it's a non-modal
+  dialog named by its title, inert while closed, and returns focus to where it was on close.
+  It belongs inside `<ruter-map>`, and while open sets the map's padding to the edge it covers, so
+  fitting a route, `flyTo` and `easeTo` centre in the part of the map that shows (without moving
+  the map). Its open/close, Escape, focus and labelling come from a shared base class,
+  `RuterPopup`, for later popovers.
+- Docs: the map components (Map, Legend, Panel, Route Line, Taxonomy Layer) are grouped under Map.
 - **Breaking** `<ruter-accordion>`: one item open at a time is now the default, and `multiple` opts
   out (as in shadcn/Radix). `exclusive` is gone: drop it, and add `multiple` to accordions that
   had no `exclusive`.

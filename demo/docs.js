@@ -24,13 +24,19 @@
         { name: "Card", href: "components/card.html", text: "A surface for a route, a host or a form. CSS only." },
         { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "A button that opens a popover of links or actions." },
         { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
-        { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
-        { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and controls." },
         { name: "Pills", href: "components/pills.html", text: "Section links or filter chips. CSS only." },
-        { name: "Route Line", href: "components/route-line.html", text: "One or more routes drawn on a map." },
         { name: "Select", href: "components/select.html", text: "A native select in the ruter style. CSS only." },
-        { name: "Taxonomy Layer", href: "components/taxonomy-layer.html", text: "The road taxonomy, by cycling or hiking suitability." },
         { name: "Toggle Group", href: "components/toggle-group.html", text: "One or more pressed options in a track. CSS only." }
+      ]
+    },
+    {
+      title: "Map",
+      items: [
+        { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and controls." },
+        { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
+        { name: "Panel", href: "components/panel.html", text: "A panel over the map for what was clicked." },
+        { name: "Route Line", href: "components/route-line.html", text: "One or more routes drawn on a map." },
+        { name: "Taxonomy Layer", href: "components/taxonomy-layer.html", text: "The road taxonomy, by cycling or hiking suitability." }
       ]
     }
   ]
@@ -42,7 +48,8 @@
     "ruter:legend-change",
     "ruter:accordion-toggle",
     "ruter:dropdown-menu-toggle",
-    "ruter:dropdown-menu-select"
+    "ruter:dropdown-menu-select",
+    "ruter:panel-toggle"
   ]
 
   const el = (html) => {
@@ -76,10 +83,10 @@
     main.before(sidebar)
   }
 
-  // <div data-docs-index> on the introduction lists the components as cards
+  // <div data-docs-index="Components"> on the introduction lists a nav group as cards
   function renderIndex() {
     for (const target of document.querySelectorAll("[data-docs-index]")) {
-      for (const item of nav.find((g) => g.title === "Components").items) {
+      for (const item of nav.find((g) => g.title === target.dataset.docsIndex).items) {
         target.append(
           el(`<a class="docs-card" href="${new URL(item.href, demo)}"><strong>${item.name}</strong><span>${escape(item.text)}</span></a>`)
         )
