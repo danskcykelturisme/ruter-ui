@@ -1,153 +1,35 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ruter-ui prototype</title>
-
-  <!-- 1. The ruter base theme (includes MapLibre's CSS in a cascade layer) -->
+  <title>Introduction · ruter-ui</title>
   <link rel="stylesheet" href="../dist/ruter-fonts.css">
   <link rel="stylesheet" href="../dist/ruter.css">
-
-  <!-- 2. A product extension (unlayered, so it beats the base theme) -->
   <link rel="stylesheet" href="./lab-extension.css">
-
-  <!-- 3. The demo page's own layout, built on the same tokens -->
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--ruter-font);
-      background: var(--ruter-paper);
-      color: var(--ruter-ink);
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--ruter-space-4) var(--ruter-space-6);
-      padding: var(--ruter-space-4) var(--ruter-space-6);
-      border-bottom: 1px solid var(--ruter-border);
-    }
-    h1 { margin: 0; font-size: var(--ruter-text-lg); font-weight: var(--ruter-weight-heavy); }
-    h1 span { color: var(--ruter-accent); }
-    header nav { margin-left: auto; }
-    label { display: inline-flex; align-items: center; gap: var(--ruter-space-2); font-size: var(--ruter-text-sm); }
-    select {
-      font: inherit;
-      color: inherit;
-      padding: var(--ruter-space-1) var(--ruter-space-2);
-      border: 1px solid var(--ruter-border);
-      border-radius: var(--ruter-radius);
-      background: var(--ruter-surface);
-    }
-    main {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 18rem;
-      gap: var(--ruter-space-6);
-      padding: var(--ruter-space-6);
-    }
-    ruter-map#main { height: min(72vh, 720px); box-shadow: var(--ruter-shadow-2); }
-    aside { display: grid; gap: var(--ruter-space-4); align-content: start; }
-    .card {
-      background: var(--ruter-surface);
-      border-radius: var(--ruter-radius);
-      box-shadow: var(--ruter-shadow-1);
-      padding: var(--ruter-space-4);
-    }
-    .card h2 { margin: 0 0 var(--ruter-space-2); font-size: var(--ruter-text-sm); }
-    #log { margin: 0; font-size: var(--ruter-text-xs); white-space: pre-wrap; color: var(--ruter-ink-soft); }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  </style>
+  <link rel="stylesheet" href="./docs.css">
+  <script src="./docs.js"></script>
 </head>
 <body>
-  <header>
-    <h1><span>ruter</span>-ui prototype</h1>
-    <label>Theme
-      <select id="theme">
-        <option value="">Ruter base theme</option>
-        <option value="theme-lab">Ruter + lab extension</option>
-      </select>
-    </label>
-    <label>Mode
-      <select id="mode">
-        <option value="cycling">Cycling</option>
-        <option value="hiking">Hiking</option>
-      </select>
-    </label>
-    <label>Language
-      <select id="lang">
-        <option value="da">Dansk</option>
-        <option value="en">English</option>
-        <option value="de">Deutsch</option>
-      </select>
-    </label>
-    <nav>
-      <ruter-segmented aria-label="Demo pages">
-        <a data-part="item" href="./" aria-current="page">Map</a>
-        <a data-part="item" href="./components.html">Components</a>
-      </ruter-segmented>
-    </nav>
-  </header>
-
   <main>
-    <ruter-map
-      id="main"
-      center="12.578,55.686"
-      zoom="13.2"
-      protomaps-key="fd675e5aa914d009"
-      glyphs="./glyphs/{fontstack}/{range}.pbf"
-      controls="zoom geolocate fullscreen">
-      <ruter-taxonomy-layer
-        id="roads"
-        tiles="https://app-c9155c4e-1573-44e4-9729-574494ea37d1.cleverapps.io/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf">
-      </ruter-taxonomy-layer>
-      <ruter-route-line src="./sample-route.geojson"></ruter-route-line>
-      <ruter-legend id="filter" scale="suitability" reverse toggle></ruter-legend>
-    </ruter-map>
+    <h1>Introduction</h1>
+    <p class="lede">Shared UI for Dansk Cykelturisme's ruter.dk and lab.ruter.dk: unstyled web components, the road taxonomy as data, and a base theme.</p>
 
-    <aside>
-      <div class="card"><ruter-legend scale="traffic"></ruter-legend></div>
-      <div class="card"><ruter-legend scale="surface"></ruter-legend></div>
-      <div class="card"><ruter-legend scale="transport"></ruter-legend></div>
-      <div class="card">
-        <h2>ruter:feature-click</h2>
-        <pre id="log">Click a road or the route.</pre>
-      </div>
-    </aside>
+    <h2 id="layers">Three layers</h2>
+    <ul>
+      <li><strong>Components</strong> are light-DOM web components that add behaviour and accessibility to markup the server renders. Several are CSS only.</li>
+      <li><strong>Data</strong>: <code>taxonomy.json</code> holds the road-taxonomy scales with keys, colours and da/en/de labels.</li>
+      <li><strong>Theme</strong>: <code>ruter.css</code> styles everything in cascade layers that a product can extend. See <a href="theming.html">Theming</a>.</li>
+    </ul>
+
+    <h2 id="components">Components</h2>
+    <div class="docs-cards" data-docs-index></div>
+
+    <h2 id="using">Using it</h2>
+    <p>Load <code>ruter.css</code> and <code>ruter-ui.js</code>, and hand MapLibre over if a page has a map. The README covers vendoring a release into each app.</p>
+    <pre class="docs-snippet"><code>import * as maplibregl from "maplibre-gl"
+import { configure } from "ruter-ui"
+configure({ maplibregl })</code></pre>
   </main>
-
-  <script type="module">
-    import * as maplibregl from "../node_modules/maplibre-gl/dist/maplibre-gl.mjs"
-    import { configure } from "../dist/ruter-ui.js"
-    configure({ maplibregl })
-
-    const html = document.documentElement
-    const roads = document.getElementById("roads")
-
-    // The theme choice carries over between the demo pages.
-    const themeSelect = document.getElementById("theme")
-    const applyTheme = (value) => {
-      html.classList.remove("theme-lab")
-      if (value) html.classList.add(value)
-      themeSelect.value = value
-      localStorage.setItem("ruter-demo-theme", value)
-    }
-    applyTheme(localStorage.getItem("ruter-demo-theme") ?? "")
-    themeSelect.addEventListener("change", (e) => applyTheme(e.target.value))
-    document.getElementById("mode").addEventListener("change", (e) => (roads.mode = e.target.value))
-    document.getElementById("lang").addEventListener("change", (e) => (html.lang = e.target.value))
-
-    // The legend is the filter UI; the layer does the filtering.
-    document.getElementById("filter").addEventListener("ruter:legend-change", (e) => {
-      roads.hide = e.detail.hidden.join(" ")
-    })
-
-    document.addEventListener("ruter:feature-click", (e) => {
-      const { properties, source } = e.detail
-      document.getElementById("log").textContent =
-        `<${source.localName}>\n` + JSON.stringify(properties, null, 2)
-    })
-  </script>
 </body>
 </html>

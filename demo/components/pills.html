@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pills · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Pills</h1>
+    <p class="lede">A wrapping row of links, buttons or labelled inputs. CSS only: the theme reads the state your markup already declares.</p>
+
+    <div class="preview" lang="da">
+      <ruter-pills>
+        <a data-part="item" href="#forberedelse" aria-current="true">Forberedelse og planlægning</a>
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs">Undervejs</a>
+        <a data-part="item" href="#ruterne">Om ruterne</a>
+      </ruter-pills>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Filter chips</h3>
+    <p>Labels wrapping checkboxes: no JavaScript, and the inputs stay focusable.</p>
+    <div class="preview" lang="da">
+      <ruter-pills role="group" aria-label="Rutetyper">
+        <label data-part="item"><input type="checkbox" checked>National</label>
+        <label data-part="item"><input type="checkbox" checked>Regional</label>
+        <label data-part="item"><input type="checkbox">Lokal</label>
+        <label data-part="item"><input type="checkbox">EuroVelo</label>
+        <label data-part="item"><input type="checkbox" disabled>MTB</label>
+      </ruter-pills>
+    </div>
+
+    <h3>Muted, small</h3>
+    <div class="preview" lang="da">
+      <ruter-pills variant="muted" size="sm">
+        <a data-part="item" href="#forberedelse">Forberedelse</a>
+        <a data-part="item" href="#cykel" aria-current="true">Klargør cykel</a>
+        <a data-part="item" href="#undervejs">Undervejs</a>
+      </ruter-pills>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      <tr><td><code>variant</code></td><td><code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>outline</code></td><td>The items' style. On items are always filled.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>item</code></td><td>A link, button, or label wrapping a checkbox or radio.</td></tr>
+      </tbody>
+    </table>
+    <p>An item is on when it carries <code>aria-current</code> (links), <code>aria-pressed="true"</code> (toggle buttons),
+    <code>aria-selected="true"</code> (tabs), <code>data-state="on"</code>, or wraps a checked input. Disabled items
+    (<code>:disabled</code>, <code>aria-disabled="true"</code>, or a disabled input) are dimmed.</p>
+  </main>
+</body>
+</html>

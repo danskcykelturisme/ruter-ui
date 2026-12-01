@@ -3,102 +3,102 @@ let counter = 0
 const anchorSupported = typeof CSS !== "undefined" && CSS.supports?.("anchor-name: --ruter")
 
 /**
- * <ruter-menu> — a button that opens a panel of links or actions: navigation
- * dropdowns, small option lists. Built on the Popover API, so the panel sits
+ * <ruter-dropdown-menu> — a button that opens a list of links or actions: navigation
+ * dropdowns, small option lists. Built on the Popover API, so the content sits
  * in the top layer (above maps and sticky headers) and closes on Escape or a
  * click outside. Positioned with CSS anchor positioning, with a JS fallback.
  *
- *   <ruter-menu>
+ *   <ruter-dropdown-menu>
  *     <button type="button" data-part="trigger">
  *       Ruter <span data-part="chevron" aria-hidden="true"></span>
  *     </button>
- *     <div data-part="panel">
+ *     <div data-part="content">
  *       <a data-part="item" href="/ruter/national" aria-current="page">
  *         <span data-part="swatch" style="--ruter-swatch: #2a5caa"></span>
  *         National Cykelrute
  *       </a>
  *     </div>
- *   </ruter-menu>
+ *   </ruter-dropdown-menu>
  *
  * Attributes
- *   placement   start | end   which edge of the trigger the panel aligns to (default start)
+ *   placement   start | end   which edge of the trigger the content aligns to (default start)
  *
  * State
- *   data-state="open|closed" on <ruter-menu>; aria-expanded on the trigger.
+ *   data-state="open|closed" on <ruter-dropdown-menu>; aria-expanded on the trigger.
  *
  * Keyboard
- *   ArrowDown / ArrowUp on the trigger opens the panel at the first / last item.
- *   Inside the panel: ArrowDown / ArrowUp, Home / End move between items.
+ *   ArrowDown / ArrowUp on the trigger opens the content at the first / last item.
+ *   Inside the content: ArrowDown / ArrowUp, Home / End move between items.
  *   Escape closes and returns focus to the trigger; tabbing out closes.
  *
  * Methods: show(), hide(), toggle()
- * Events:  ruter:menu-toggle { open }, ruter:menu-select { item }
+ * Events:  ruter:dropdown-menu-toggle { open }, ruter:dropdown-menu-select { item }
  *
- * Without JavaScript the panel stays hidden, so keep the same links reachable
+ * Without JavaScript the content stays hidden, so keep the same links reachable
  * elsewhere (e.g. a footer or a mobile menu).
  */
-export class RuterMenu extends HTMLElement {
+export class RuterDropdownMenu extends HTMLElement {
   #trigger = null
-  #panel = null
-  #uid = `ruter-menu-${++counter}`
+  #content = null
+  #uid = `ruter-dropdown-menu-${++counter}`
   #reposition = () => this.#placeFallback()
 
   get trigger() {
     return this.#trigger
   }
 
-  get panel() {
-    return this.#panel
+  get content() {
+    return this.#content
   }
 
   get open() {
-    return !!this.#panel?.matches(":popover-open")
+    return !!this.#content?.matches(":popover-open")
   }
 
   connectedCallback() {
     this.#trigger = this.querySelector('[data-part="trigger"]')
-    this.#panel = this.querySelector('[data-part="panel"]')
-    if (!this.#trigger || !this.#panel) {
-      console.warn("<ruter-menu> needs a [data-part=trigger] and a [data-part=panel]")
+    this.#content = this.querySelector('[data-part="content"]')
+    if (!this.#trigger || !this.#content) {
+      console.warn("<ruter-dropdown-menu> needs a [data-part=trigger] and a [data-part=content]")
       return
     }
 
-    this.#panel.id ||= `${this.#uid}-panel`
-    this.#panel.popover = "auto"
-    this.#trigger.popoverTargetElement = this.#panel
-    this.#trigger.setAttribute("aria-controls", this.#panel.id)
+    this.#content.id ||= `${this.#uid}-content`
+    this.#content.popover = "auto"
+    this.#trigger.popoverTargetElement = this.#content
+    this.#trigger.setAttribute("aria-controls", this.#content.id)
     this.#setState(false)
 
     if (anchorSupported) {
       const anchor = `--${this.#uid}`
       this.#trigger.style.setProperty("anchor-name", anchor)
-      this.#panel.style.setProperty("position-anchor", anchor)
+      this.#content.style.setProperty("position-anchor", anchor)
     }
 
-    this.#panel.addEventListener("beforetoggle", this.#onBeforeToggle)
-    this.#panel.addEventListener("toggle", this.#onToggle)
-    this.#panel.addEventListener("keydown", this.#onPanelKeydown)
-    this.#panel.addEventListener("click", this.#onPanelClick)
+    this.#content.addEventListener("beforetoggle", this.#onBeforeToggle)
+    this.#content.addEventListener("toggle", this.#onToggle)
+    this.#content.addEventListener("keydown", this.#onContentKeydown)
+    this.#content.addEventListener("click", this.#onContentClick)
     this.#trigger.addEventListener("keydown", this.#onTriggerKeydown)
     this.addEventListener("focusout", this.#onFocusOut)
   }
 
   disconnectedCallback() {
-    this.#panel?.removeEventListener("beforetoggle", this.#onBeforeToggle)
-    this.#panel?.removeEventListener("toggle", this.#onToggle)
-    this.#panel?.removeEventListener("keydown", this.#onPanelKeydown)
-    this.#panel?.removeEventListener("click", this.#onPanelClick)
+    this.#content?.removeEventListener("beforetoggle", this.#onBeforeToggle)
+    this.#content?.removeEventListener("toggle", this.#onToggle)
+    this.#content?.removeEventListener("keydown", this.#onContentKeydown)
+    this.#content?.removeEventListener("click", this.#onContentClick)
     this.#trigger?.removeEventListener("keydown", this.#onTriggerKeydown)
     this.removeEventListener("focusout", this.#onFocusOut)
     this.#stopFallback()
   }
 
   show() {
-    if (!this.open) this.#panel?.showPopover()
+    if (!this.open) this.#content?.showPopover()
   }
 
   hide() {
-    if (this.open) this.#panel?.hidePopover()
+    if (this.open) this.#content?.hidePopover()
   }
 
   toggle() {
@@ -106,7 +106,7 @@ export class RuterMenu extends HTMLElement {
   }
 
   #items() {
-    return [...this.#panel.querySelectorAll('[data-part="item"]')].filter(
+    return [...this.#content.querySelectorAll('[data-part="item"]')].filter(
       (item) => !item.matches(":disabled, [aria-disabled=true]")
     )
   }
@@ -123,7 +123,7 @@ export class RuterMenu extends HTMLElement {
     const open = event.newState === "open"
     if (open) this.#startFallback()
     else this.#stopFallback()
-    this.dispatchEvent(new CustomEvent("ruter:menu-toggle", { bubbles: true, detail: { open } }))
+    this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-toggle", { bubbles: true, detail: { open } }))
   }
 
   #onTriggerKeydown = (event) => {
@@ -134,7 +134,7 @@ export class RuterMenu extends HTMLElement {
     ;(event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus()
   }
 
-  #onPanelKeydown = (event) => {
+  #onContentKeydown = (event) => {
     const items = this.#items()
     const index = items.indexOf(document.activeElement)
     let next = null
@@ -154,14 +154,14 @@ export class RuterMenu extends HTMLElement {
     }
   }
 
-  #onPanelClick = (event) => {
+  #onContentClick = (event) => {
     const item = event.target.closest('[data-part="item"]')
-    if (!item || !this.#panel.contains(item)) return
+    if (!item || !this.#content.contains(item)) return
     if (item.matches("[aria-disabled=true]")) {
       event.preventDefault()
       return
     }
-    this.dispatchEvent(new CustomEvent("ruter:menu-select", { bubbles: true, detail: { item } }))
+    this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-select", { bubbles: true, detail: { item } }))
     this.hide()
   }
 
@@ -169,7 +169,7 @@ export class RuterMenu extends HTMLElement {
     if (this.open && event.relatedTarget && !this.contains(event.relatedTarget)) this.hide()
   }
 
-  // Browsers without CSS anchor positioning: place the panel under the trigger.
+  // Browsers without CSS anchor positioning: place the content under the trigger.
   #startFallback() {
     if (anchorSupported) return
     this.#placeFallback()
@@ -185,17 +185,17 @@ export class RuterMenu extends HTMLElement {
   #placeFallback() {
     if (!this.open) return
     const rect = this.#trigger.getBoundingClientRect()
-    const panel = this.#panel
-    const gap = parseFloat(getComputedStyle(panel).marginBlockStart) || 0
-    panel.style.inset = "auto"
-    panel.style.margin = "0"
-    panel.style.top = `${rect.bottom + gap}px`
+    const content = this.#content
+    const gap = parseFloat(getComputedStyle(content).marginBlockStart) || 0
+    content.style.inset = "auto"
+    content.style.margin = "0"
+    content.style.top = `${rect.bottom + gap}px`
     if (this.getAttribute("placement") === "end") {
-      panel.style.left = "auto"
-      panel.style.right = `${document.documentElement.clientWidth - rect.right}px`
+      content.style.left = "auto"
+      content.style.right = `${document.documentElement.clientWidth - rect.right}px`
     } else {
-      panel.style.right = "auto"
-      panel.style.left = `${rect.left}px`
+      content.style.right = "auto"
+      content.style.left = `${rect.left}px`
     }
   }
 }

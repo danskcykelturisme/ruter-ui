@@ -1,0 +1,336 @@
+/* The docs site's own layout, built on the ruter tokens.
+   Header and sidebar are drawn by docs.js; their grid areas are
+   reserved here so nothing shifts when they arrive.              */
+
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(3.5rem + var(--ruter-space-4)); }
+
+:root { --ruter-scroll-offset: calc(3.5rem + var(--ruter-space-4)); }
+
+body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 15rem;
+  grid-template-rows: 3.5rem auto;
+  grid-template-areas:
+    "header header header"
+    "sidebar main rail";
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--ruter-font);
+  line-height: var(--ruter-leading);
+  background: var(--ruter-paper);
+  color: var(--ruter-ink);
+}
+
+/* Header */
+
+.docs-header {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--ruter-space-4);
+  padding: 0 var(--ruter-space-6);
+  background: color-mix(in srgb, var(--ruter-paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ruter-divider);
+}
+
+.docs-logo {
+  font-size: var(--ruter-text-lg);
+  font-weight: var(--ruter-weight-heavy);
+  color: var(--ruter-ink);
+  text-decoration: none;
+}
+
+.docs-logo span { color: var(--ruter-accent); }
+.docs-spacer { flex: 1; }
+
+.docs-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ruter-space-2);
+  font-size: var(--ruter-text-sm);
+  color: var(--ruter-ink-soft);
+}
+
+/* Sidebar and rail */
+
+.docs-sidebar,
+.docs-rail {
+  position: sticky;
+  top: 3.5rem;
+  align-self: start;
+  max-height: calc(100vh - 3.5rem);
+  overflow: auto;
+  padding: var(--ruter-space-6) var(--ruter-space-4);
+  font-size: var(--ruter-text-sm);
+}
+
+.docs-sidebar { grid-area: sidebar; }
+.docs-rail { grid-area: rail; }
+
+:is(.docs-sidebar, .docs-rail) h2 {
+  margin: var(--ruter-space-6) 0 var(--ruter-space-2);
+  padding: 0 var(--ruter-space-3);
+  font-size: var(--ruter-text-sm);
+  font-weight: var(--ruter-weight-bold);
+}
+
+:is(.docs-sidebar, .docs-rail) h2:first-child { margin-top: 0; }
+
+:is(.docs-sidebar, .docs-rail) ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.docs-sidebar, .docs-rail) a {
+  display: block;
+  padding: var(--ruter-space-1) var(--ruter-space-3);
+  color: var(--ruter-ink-soft);
+  text-decoration: none;
+  border-radius: calc(var(--ruter-radius) - 2px);
+}
+
+:is(.docs-sidebar, .docs-rail) a:hover { color: var(--ruter-ink); background: var(--ruter-wash); }
+
+.docs-sidebar a[aria-current="page"] {
+  color: var(--ruter-accent-strong);
+  font-weight: var(--ruter-weight-bold);
+  background: var(--ruter-accent-soft);
+}
+
+.docs-log {
+  margin: 0;
+  padding: 0 var(--ruter-space-3);
+  font-size: var(--ruter-text-xs);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ruter-ink-soft);
+}
+
+/* Page */
+
+main {
+  grid-area: main;
+  width: 100%;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: var(--ruter-space-6) var(--ruter-space-6) 6rem;
+}
+
+main > h1 {
+  margin: var(--ruter-space-4) 0 var(--ruter-space-2);
+  font-size: 2rem;
+  font-weight: var(--ruter-weight-heavy);
+  line-height: 1.15;
+}
+
+main > .lede {
+  margin: 0 0 var(--ruter-space-6);
+  font-size: var(--ruter-text-lg);
+  color: var(--ruter-ink-soft);
+}
+
+main > h2 {
+  margin: 3rem 0 var(--ruter-space-4);
+  padding-bottom: var(--ruter-space-2);
+  font-size: 1.375rem;
+  border-bottom: 1px solid var(--ruter-divider);
+}
+
+main > h3 {
+  margin: var(--ruter-space-6) 0 var(--ruter-space-3);
+  font-size: var(--ruter-text-base);
+}
+
+main > p,
+main > ul { max-width: 42rem; }
+
+main a:not([data-part]) { color: var(--ruter-accent-strong); }
+
+code { font-size: 0.875em; }
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--ruter-sunken);
+  border-radius: 4px;
+}
+
+/* Previews: the live component, with its markup below */
+
+.docs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ruter-space-2) var(--ruter-space-4);
+  margin-bottom: var(--ruter-space-3);
+  font-size: var(--ruter-text-sm);
+  color: var(--ruter-ink-soft);
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruter-space-3);
+  min-height: 10rem;
+  padding: 2.5rem var(--ruter-space-6);
+  background: var(--ruter-surface);
+  border: 1px solid var(--ruter-divider);
+  border-radius: var(--ruter-radius) var(--ruter-radius) 0 0;
+}
+
+.preview[data-layout="stack"] {
+  display: grid;
+  justify-content: stretch;
+  align-content: center;
+}
+
+.preview[data-layout="start"] { justify-content: flex-start; }
+
+.preview[data-layout="map"] {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.preview[data-layout="map"] ruter-map {
+  height: 30rem;
+  border-radius: 0;
+}
+
+.docs-code {
+  margin-bottom: var(--ruter-space-6);
+  border: 1px solid var(--ruter-divider);
+  border-top: 0;
+  border-radius: 0 0 var(--ruter-radius) var(--ruter-radius);
+  background: var(--ruter-paper-deep);
+}
+
+.docs-code summary {
+  padding: var(--ruter-space-2) var(--ruter-space-4);
+  font-size: var(--ruter-text-xs);
+  font-weight: var(--ruter-weight-bold);
+  color: var(--ruter-ink-soft);
+  cursor: pointer;
+}
+
+.docs-code pre {
+  margin: 0;
+  padding: 0 var(--ruter-space-4) var(--ruter-space-4);
+  overflow: auto;
+  font-size: var(--ruter-text-xs);
+  line-height: 1.6;
+}
+
+/* API tables */
+
+table.api {
+  width: 100%;
+  margin-bottom: var(--ruter-space-4);
+  border-collapse: collapse;
+  font-size: var(--ruter-text-sm);
+}
+
+table.api th,
+table.api td {
+  padding: var(--ruter-space-2) var(--ruter-space-3) var(--ruter-space-2) 0;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ruter-divider);
+}
+
+table.api th { font-weight: var(--ruter-weight-bold); color: var(--ruter-ink-soft); }
+
+/* Introduction: component cards */
+
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ruter-space-3);
+}
+
+.docs-card {
+  display: grid;
+  gap: var(--ruter-space-1);
+  padding: var(--ruter-space-4);
+  font-size: var(--ruter-text-sm);
+  color: var(--ruter-ink-soft);
+  text-decoration: none;
+  background: var(--ruter-surface);
+  border: 1px solid var(--ruter-divider);
+  border-radius: var(--ruter-radius);
+  transition: border-color 0.15s;
+}
+
+main a.docs-card { color: var(--ruter-ink-soft); }
+.docs-card strong { color: var(--ruter-ink); font-size: var(--ruter-text-base); }
+.docs-card:hover { border-color: var(--ruter-outline-strong); }
+
+/* Theming: token swatches */
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--ruter-space-3);
+  font-size: var(--ruter-text-xs);
+}
+
+.swatches div {
+  display: flex;
+  align-items: center;
+  gap: var(--ruter-space-2);
+}
+
+.swatches span {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  background: var(--c);
+  border: 1px solid var(--ruter-divider);
+  border-radius: calc(var(--ruter-radius) - 2px);
+}
+
+/* Smaller screens: drop the rail, then put the sidebar on top */
+
+@media (max-width: 1180px) {
+  body {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "sidebar main"
+      "sidebar rail";
+  }
+  .docs-rail { position: static; max-height: none; max-width: 50rem; padding-inline: var(--ruter-space-6); }
+}
+
+@media (max-width: 760px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "sidebar" "main" "rail";
+  }
+  .docs-sidebar { position: static; max-height: none; padding-bottom: 0; }
+  .docs-sidebar ul { display: flex; flex-wrap: wrap; }
+  main { padding-inline: var(--ruter-space-4); }
+}
+
+/* Code snippets in prose */
+
+.docs-snippet {
+  margin: 0 0 var(--ruter-space-4);
+  padding: var(--ruter-space-4);
+  overflow: auto;
+  font-size: var(--ruter-text-xs);
+  line-height: 1.6;
+  background: var(--ruter-paper-deep);
+  border: 1px solid var(--ruter-divider);
+  border-radius: var(--ruter-radius);
+}

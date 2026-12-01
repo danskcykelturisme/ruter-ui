@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dropdown Menu · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Dropdown Menu</h1>
+    <p class="lede">A button that opens a popover of links or actions. Arrow keys move between items; Escape or a click outside closes it.</p>
+
+    <div class="preview" lang="da">
+      <ruter-dropdown-menu>
+        <button type="button" data-part="trigger">
+          Ruter <span data-part="chevron" aria-hidden="true"></span>
+        </button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">
+            <span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute
+          </a>
+          <a data-part="item" href="#regional">
+            <span data-part="swatch" style="--ruter-swatch: #3e9b4f"></span>Regional Cykelrute
+          </a>
+          <a data-part="item" href="#lokal">
+            <span data-part="swatch" style="--ruter-swatch: #ea8a2c"></span>Lokal Cykelrute
+          </a>
+          <a data-part="item" href="#eurovelo">
+            <span data-part="swatch" style="--ruter-swatch: #7a4fa3"></span>EuroVelo
+          </a>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Actions, aligned to the end</h3>
+    <p><code>placement="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
+    <div class="preview" lang="da" style="justify-content: flex-end">
+      <ruter-dropdown-menu placement="end" variant="outline">
+        <button type="button" data-part="trigger">
+          Download rute <span data-part="chevron" aria-hidden="true"></span>
+        </button>
+        <div data-part="content">
+          <button type="button" data-part="item">GPX</button>
+          <button type="button" data-part="item">KML</button>
+          <div data-part="separator" role="separator"></div>
+          <button type="button" data-part="item" aria-disabled="true">Print (kommer snart)</button>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Variants and sizes</h3>
+    <p>See <a href="../theming.html#variants">Theming</a> for <code>variant</code> and <code>size</code> next to the other controls.</p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>This is a disclosure (a button plus a list of links), not an ARIA <code>menu</code>: that fits site navigation and keeps links behaving as links. The content stays hidden until the element upgrades, so keep the same links reachable elsewhere for visitors without JavaScript.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      <tr><td><code>variant</code></td><td><code>primary</code> | <code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>ghost</code></td><td>The trigger's style.</td></tr>
+      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>Which edge of the trigger the content aligns to.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>trigger</code></td><td>The button. Gets <code>aria-expanded</code> and <code>aria-controls</code>.</td></tr>
+      <tr><td><code>chevron</code></td><td>The caret inside the trigger.</td></tr>
+      <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
+      <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables.</td></tr>
+      <tr><td><code>swatch</code></td><td>A colour dot from <code>--ruter-swatch</code>.</td></tr>
+      <tr><td><code>separator</code></td><td>A rule between groups.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Method / property</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
+      <tr><td><code>.open</code>, <code>.trigger</code>, <code>.content</code></td><td>State and parts.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:dropdown-menu-toggle</code></td><td><code>{ open }</code></td></tr>
+      <tr><td><code>ruter:dropdown-menu-select</code></td><td><code>{ item }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

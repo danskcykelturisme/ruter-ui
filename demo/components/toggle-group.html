@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toggle Group · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Toggle Group</h1>
+    <p class="lede">A set of options in one track, one of them on. CSS only: items can be links, toggle buttons or labelled radios, and the theme reads their native state.</p>
+
+    <div class="preview" lang="da">
+      <ruter-toggle-group role="group" aria-label="Sprog">
+        <button type="button" data-part="item" aria-pressed="true">DA</button>
+        <button type="button" data-part="item" aria-pressed="false">EN</button>
+        <button type="button" data-part="item" aria-pressed="false">DE</button>
+      </ruter-toggle-group>
+    </div>
+    <p>Flipping <code>aria-pressed</code> on click is the app's job; this page does it for the demos.</p>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Radios</h3>
+    <p>No JavaScript at all.</p>
+    <div class="preview" lang="da">
+      <ruter-toggle-group role="radiogroup" aria-label="Kortlag">
+        <label data-part="item"><input type="radio" name="layer" value="suitability" checked>Cykelvenlighed</label>
+        <label data-part="item"><input type="radio" name="layer" value="traffic">Trafik</label>
+        <label data-part="item"><input type="radio" name="layer" value="surface">Belægning</label>
+      </ruter-toggle-group>
+    </div>
+
+    <h3>One form per option</h3>
+    <p>The markup Django's <code>set_language</code> needs. Forms inside the group get <code>display: contents</code>.</p>
+    <div class="preview" lang="da">
+      <ruter-toggle-group aria-label="Sprog">
+        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
+        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
+        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="de" aria-pressed="false">DE</button></form>
+      </ruter-toggle-group>
+    </div>
+
+    <h3>Links</h3>
+    <div class="preview" lang="da">
+      <ruter-toggle-group size="lg" aria-label="Visning">
+        <a data-part="item" href="#kort" aria-current="page">Kort</a>
+        <a data-part="item" href="#liste">Liste</a>
+      </ruter-toggle-group>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>item</code></td><td>A link, button, or label wrapping a radio.</td></tr>
+      </tbody>
+    </table>
+    <p>An item is on when it carries <code>aria-current</code> (links), <code>aria-pressed="true"</code> (toggle buttons),
+    <code>aria-selected="true"</code> (tabs), <code>data-state="on"</code>, or wraps a checked input. Disabled items
+    (<code>:disabled</code>, <code>aria-disabled="true"</code>, or a disabled input) are dimmed.</p>
+  </main>
+</body>
+</html>
