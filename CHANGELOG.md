@@ -6,6 +6,10 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- `<ruter-accordion>` and `<ruter-select>` draw our icons: the accordion's marker is `plus`, folding
+  to a minus when open, and the select's arrow is `chevron-down`, both 1.25 × the text like a
+  button's icon. Still CSS masks, so no markup changes and they show without JavaScript.
+- `<ruter-select>` in right-to-left text keeps its text clear of the chevron.
 - **Breaking** `<ruter-button>`: rounded corners (`--ruter-radius`) are now the default, and
   `shape="pill"` opts in to the fully rounded ends, which ruter.dk keeps for marketing calls to
   action. Add `shape="pill"` to buttons that should stay pills.
