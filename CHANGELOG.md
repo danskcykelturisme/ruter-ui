@@ -18,6 +18,11 @@ API: changing or removing any of them is a major version.
   part) instead of MapLibre's built-in pictures: `plus`, `minus`, `locate` / `locate-fixed`,
   `maximize` / `minimize`, `info`. They follow the button's state and take its text colour; the
   theme sizes them like the lock icon and colours a tracking geolocate button with the accent.
+- `<ruter-map>`: the attribution starts shut, as just its info button; MapLibre used to open it
+  until the first drag.
+- Theme: the attribution's info button no longer jumps 4px when toggled on pages with a
+  `box-sizing: border-box` reset, and a hovered or focused zoom-out button shows its accent border
+  and focus ring all round instead of losing the top edge to the zoom-in button.
 
 ## 0.7.0
 

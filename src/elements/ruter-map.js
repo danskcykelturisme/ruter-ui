@@ -111,7 +111,8 @@ function parseLngLat(value, fallback) {
  * attribution's info button, and the same controls an app adds itself) draw
  * a <ruter-icon data-part="control-icon"> instead of MapLibre's picture:
  * plus, minus, locate / locate-fixed (while tracking), maximize / minimize,
- * info. They take the button's text colour.
+ * info. They take the button's text colour. The attribution starts shut:
+ * the info button opens it.
  *
  * Attributes
  *   center         "lng,lat"                      default "10.4,56.1" (Denmark)
@@ -450,6 +451,11 @@ export class RuterMap extends LitElement {
       new maplibregl.AttributionControl({ compact: true, customAttribution: this.attribution || DEFAULT_ATTRIBUTION }),
       "bottom-right"
     )
+    // Start with the attribution shut, just its info button. MapLibre opens it
+    // once on its own (until the first drag), and never again once it's compact.
+    const attribution = canvas.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")
+    attribution?.classList.remove("maplibregl-compact-show")
+    attribution?.removeAttribute("open")
     this.#watchControlIcons()
 
     map.on("style.load", () => this.#attachOverlays())

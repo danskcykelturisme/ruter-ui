@@ -61,3 +61,20 @@ test("controls the app adds get icons too", async ({ page }) => {
   })
   await expect(page.locator('.maplibregl-ctrl-zoom-in [data-part="control-icon"]')).toHaveAttribute("name", "plus")
 })
+
+test("the attribution starts shut, and the info button doesn't move as it toggles", async ({ page }) => {
+  // A border-box reset, as most pages have, shrank MapLibre's collapsed box under the button
+  await mount(page, `<style>* { box-sizing: border-box }</style>${map}`, { maplibre: true })
+  await controlIcons(page)
+  const attribution = page.locator(".maplibregl-ctrl-attrib")
+  const button = page.locator(".maplibregl-ctrl-attrib-button")
+
+  await expect(attribution).not.toHaveClass(/maplibregl-compact-show/)
+  await expect(page.locator(".maplibregl-ctrl-attrib-inner")).toBeHidden()
+  const shut = await button.boundingBox()
+
+  await button.click()
+  await expect(attribution).toHaveClass(/maplibregl-compact-show/)
+  await expect(page.locator(".maplibregl-ctrl-attrib-inner")).toBeVisible()
+  expect(await button.boundingBox()).toEqual(shut)
+})

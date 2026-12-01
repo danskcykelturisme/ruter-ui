@@ -432,6 +432,16 @@
     color: var(--ruter-accent);
   }
 
+  /* Exactly as tall as the info button, open or shut. MapLibre gets there
+     with padding and box-sizing: content-box, which a page's border-box
+     reset (unlayered, so it wins) undoes: the box shrinks to 20px and the
+     button jumps 4px on toggling. No block padding works under either. */
+  ruter-map .maplibregl-ctrl-attrib.maplibregl-compact {
+    min-height: 24px;
+    padding-block: 0;
+    line-height: 24px;
+  }
+
   ruter-map .maplibregl-ctrl-attrib-button {
     color: var(--ruter-ink-soft);
   }
@@ -451,7 +461,9 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* Zoom in/out read as one stacked pill */
+  /* Zoom in/out read as one stacked pill. Each keeps its full border and they
+     overlap by its width, so they share one rule; the hovered or focused one
+     comes to the front, so its accent border and focus ring close all round. */
   ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) {
     gap: 0;
   }
@@ -461,12 +473,16 @@
   }
 
   ruter-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out {
-    border-top: none;
     border-radius: 0 0 var(--ruter-radius-pill) var(--ruter-radius-pill);
   }
 
-  ruter-map .maplibregl-ctrl-group button + button {
-    border-top: none;
+  ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) button + button {
+    margin-top: -2px;
+  }
+
+  ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) button:is(:hover, :focus-visible) {
+    position: relative;
+    z-index: 1;
   }
 
   ruter-map .maplibregl-ctrl-attrib {
