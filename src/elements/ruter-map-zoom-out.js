@@ -5,7 +5,7 @@ const LABEL = { da: "Zoom ud", en: "Zoom out", de: "Verkleinern" }
 /**
  * <ruter-map-zoom-out> — zooms the map out one level. Disabled at the map's
  * minimum zoom. Place it in a <ruter-map-controls>, usually in a
- * [data-part="group"] with <ruter-map-zoom-in>.
+ * <ruter-button-group orientation="vertical"> with <ruter-map-zoom-in>.
  *
  * Attributes: label (default by lang: "Zoom ud" / "Zoom out")
  * Parts: button, icon (minus)

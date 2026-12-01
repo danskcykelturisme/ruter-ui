@@ -76,7 +76,7 @@ const LOCK_HANDLERS = [
 // controls="…": the shorthand's names and the controls each one stands for.
 // zoom is the zoom-in / zoom-out pair, in one group.
 const SHORTHAND = {
-  zoom: html`<div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>`,
+  zoom: html`<ruter-button-group orientation="vertical"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></ruter-button-group>`,
   compass: html`<ruter-map-compass></ruter-map-compass>`,
   geolocate: html`<ruter-map-geolocate></ruter-map-geolocate>`,
   fullscreen: html`<ruter-map-fullscreen></ruter-map-fullscreen>`,
@@ -102,12 +102,12 @@ function parseLngLat(value, fallback) {
  * <ruter-map-zoom-out>, <ruter-map-compass>, <ruter-map-geolocate>,
  * <ruter-map-fullscreen>, <ruter-map-scale>, <ruter-map-attribution>,
  * <ruter-map-terrain>, <ruter-map-globe> and <ruter-map-button> for an app's
- * own. An app places them in corner areas; a [data-part="group"] makes one
- * card of several:
+ * own. Each is a <ruter-button variant="outline" square>. An app places them
+ * in corner areas; a <ruter-button-group> joins several:
  *
  *   <ruter-map>
  *     <ruter-map-controls position="top-right">
- *       <div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>
+ *       <ruter-button-group orientation="vertical"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></ruter-button-group>
  *       <ruter-map-fullscreen></ruter-map-fullscreen>
  *     </ruter-map-controls>
  *   </ruter-map>

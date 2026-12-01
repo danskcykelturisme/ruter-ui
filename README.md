@@ -20,7 +20,7 @@ Prototype.
 ```html
 <ruter-map center="12.578,55.686" zoom="13" protomaps-key="…">
   <ruter-map-controls position="top-right">
-    <div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>
+    <ruter-button-group orientation="vertical"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></ruter-button-group>
     <ruter-map-geolocate></ruter-map-geolocate>
     <ruter-map-fullscreen></ruter-map-fullscreen>
   </ruter-map-controls>
@@ -47,6 +47,7 @@ Prototype.
 | `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant`, `color` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
+| `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
 | `<ruter-dropdown-menu>` | `size`, `variant`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
@@ -77,8 +78,8 @@ name with the icon's `label` or the button's `aria-label`. `inset` (bare for all
 `start`, `end`) pulls a ghost button out by its padding, so its content lines up with the text around it.
 
 The map controls are ruter-ui elements, not MapLibre's, so every site gets the same ones: a native
-`<button>` with a `<ruter-icon>`, drawn as cards in the lab style. Place them in `<ruter-map-controls>`
-areas in the map's corners; a `[data-part="group"]` makes one card of several (zoom in and out), and an area
+`<button>` with a `<ruter-icon>` in a `<ruter-button variant="outline" square>` on a white fill, at the map's `size`. Place them
+in `<ruter-map-controls>` areas in the map's corners; a `<ruter-button-group>` joins several (zoom in and out), and an area
 takes any other content too, a logo say. `<ruter-map-button>` draws an app's own button (a filter panel, a
 points-of-interest toggle) the same way: listen for `click` and set its `expanded` or `pressed`. Until a map
 has a `<ruter-map-controls>` of its own, `controls="zoom compass geolocate fullscreen globe scale"` is a
@@ -212,7 +213,7 @@ the same links reachable elsewhere for no-JS visitors (a footer or the mobile me
 Because primitives are unstyled, this is their public API. Changing it is a breaking change.
 
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
-  `button`, `icon` (every map control); `group` (several controls in one card); `user-location`, `accuracy` (geolocate,
+  `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
@@ -223,7 +224,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
-- **Orientation:** `orientation="horizontal"` on `<ruter-card>`
+- **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`
 - **State:** `open` on `<ruter-panel>`; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),

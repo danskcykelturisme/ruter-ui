@@ -145,7 +145,7 @@
     inset: 0;
   }
 
-  /* Control areas sit in the map's corners, over the scrim (z-index 1).
+  /* Control areas sit in the map's corners, under the lock's scrim (z-index 3).
      Only their contents take clicks, so the map still pans between them. */
   ruter-map-controls {
     position: absolute;
@@ -207,13 +207,13 @@
     isolation: isolate;
   }
 
-  /* gestures="locked": a scrim over the map catches the click that activates
-     it, under the map's controls and legend (z-index 2) and the lock button. */
+  /* gestures="locked": a scrim over the map, its controls and legend (z-index
+     2) catches the click that activates it; the lock button is on top. */
 
   ruter-map > [data-part="lock-scrim"] {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 3;
   }
 
   ruter-map[data-state="unlocked"] > [data-part="lock-scrim"] {
@@ -223,7 +223,7 @@
 
   ruter-map > [data-part="lock"] {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     display: inline-flex;
     align-items: center;
   }
@@ -374,11 +374,11 @@
   }
 
   /* A panel floats over its map, above the map's controls, legend and lock
-     button. Beside the map on wider screens, full height; a bottom sheet on
+     (an app's own UI, so a locked map doesn't block it). Beside the map on wider screens, full height; a bottom sheet on
      phones, as tall as its content up to --ruter-panel-height. */
   ruter-panel {
     position: absolute;
-    z-index: 4;
+    z-index: 5;
     inset-block: var(--ruter-map-inset);
     inset-inline-start: var(--ruter-map-inset);
     width: min(var(--ruter-panel-width), 100% - 2 * var(--ruter-map-inset));
@@ -478,8 +478,7 @@
   /* The map's lock-button look: white, a 2px border, a shadow, the
      accent border on hover. <ruter-map> draws its lock button with it,
      and variant="surface" gives an app's buttons over a map the same
-     look. Map controls are cards instead: for an app's own control,
-     use <ruter-map-button>. */
+     look. (Map controls are outline buttons on a white fill.) */
   ruter-map,
   ruter-button[variant="surface"] {
     --_ruter-button-bg: var(--ruter-surface);
@@ -583,84 +582,78 @@
     font-family: inherit;
   }
 
-  /* Map controls: cards, as in lab. A control on its own is a card; a
-     [data-part="group"] makes one card of several, with a rule between them.
-     Buttons are the control height less 4px, so a card is 4px wider all round
-     than a lone ruter control of the same size. */
+  /* Map controls are <ruter-button variant="outline" square>s at the map's
+     size (36px at md), on a white fill with a soft shadow so the map doesn't
+     show through. Tints go over the white. <ruter-button-group> joins
+     several, as the zoom buttons are. */
 
   ruter-map-controls {
     gap: var(--ruter-space-2);
   }
 
-  ruter-map-controls > [data-part="group"],
-  ruter-map-controls > :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate,
-    ruter-map-fullscreen, ruter-map-terrain, ruter-map-globe, ruter-map-button) {
-    display: flex;
-    flex-direction: column;
-    padding: 4px;
-    background: var(--ruter-surface);
-    border-radius: var(--ruter-radius-lg);
-    box-shadow: var(--ruter-shadow-1);
-  }
-
-  ruter-map-controls [data-part="group"] > * + *::before {
-    content: "";
-    display: block;
-    height: 1px;
-    margin: 2px 2px;
-    background: var(--ruter-divider);
+  /* Take the size from <ruter-map> rather than the button's own default */
+  :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
+    ruter-map-terrain, ruter-map-globe, ruter-map-button) > ruter-button:not([size]) {
+    --_ruter-control-height: inherit;
+    --_ruter-control-text: inherit;
+    --_ruter-control-padding: inherit;
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button) > [data-part="button"] {
-    box-sizing: border-box;
-    display: grid;
-    place-items: center;
-    width: calc(var(--_ruter-control-height) - 4px);
-    height: calc(var(--_ruter-control-height) - 4px);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ruter-radius);
-    background: var(--ruter-surface);
-    color: var(--ruter-ink);
-    font: inherit;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"] {
+    --_tint: transparent;
+    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
+    box-shadow: var(--ruter-shadow-1);
     -webkit-tap-highlight-color: transparent;
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button) > [data-part="button"] > [data-part="icon"] {
-    --ruter-icon-size: calc(var(--_ruter-control-height) * 0.56);
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:hover {
+    --_tint: var(--ruter-wash);
+    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > [data-part="button"]:hover:not(:disabled) {
-    background-color: var(--ruter-accent-soft);
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:focus-visible {
+    box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
+  /* Faded, the map would show through: grey the icon instead */
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > [data-part="button"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--ruter-focus);
-  }
-
-  :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button) > [data-part="button"]:disabled {
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:disabled {
+    --_tint: transparent;
+    opacity: 1;
     color: var(--ruter-ink-faint);
+    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
     cursor: default;
   }
 
   /* On: a pressed toggle, an open panel's button, a followed position */
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button) > [data-part="button"]:is([aria-pressed="true"], [aria-expanded="true"]) {
-    background-color: var(--ruter-accent-soft);
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:is([aria-pressed="true"], [aria-expanded="true"]) {
+    --_tint: var(--ruter-accent-soft);
     color: var(--ruter-accent-strong);
+    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
+    border-color: var(--ruter-accent);
   }
 
-  ruter-map-geolocate[data-state="background"] > [data-part="button"] {
-    background-color: var(--ruter-surface);
+  /* A group casts one shadow, not one per button */
+  ruter-button-group:has(> :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
+    ruter-map-terrain, ruter-map-globe, ruter-map-button)) {
+    box-shadow: var(--ruter-shadow-1);
+  }
+
+  ruter-button-group :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  /* The geolocate button stays pressed while the map has moved off the
+     position, but without the tint */
+  ruter-map-geolocate[data-state="background"] [data-part="button"] {
+    --_tint: transparent;
+    color: var(--ruter-ink);
+    border-color: var(--ruter-outline);
   }
 
   ruter-map-geolocate[data-state="locating"] [data-part="icon"] {
@@ -699,42 +692,30 @@
     pointer-events: none;
   }
 
-  /* Attribution: an info button that opens into a pill of credits */
+  /* Attribution: a small round info button (sm, whatever the map's size)
+     that opens into a pill of credits */
 
   ruter-map-attribution {
     display: flex;
     flex-direction: row-reverse;
     align-items: center;
     max-width: 100%;
-    min-height: 24px;
     border-radius: var(--ruter-radius-pill);
-    background: color-mix(in srgb, var(--ruter-surface) 85%, transparent);
     font-size: var(--ruter-text-xs);
     line-height: 1.3;
     color: var(--ruter-ink-soft);
   }
 
-  ruter-map-attribution > [data-part="button"] {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ruter-radius-pill);
-    background: none;
-    color: inherit;
-    cursor: pointer;
+  ruter-map-attribution[open] {
+    background: color-mix(in srgb, var(--ruter-surface) 85%, transparent);
   }
 
-  ruter-map-attribution > [data-part="button"] > [data-part="icon"] {
-    --ruter-icon-size: 16px;
+  ruter-map-attribution > ruter-button {
+    flex: none;
   }
 
   ruter-map-attribution > [data-part="text"] {
-    padding: 4px 0 4px var(--ruter-space-3);
+    padding: 4px var(--ruter-space-2) 4px var(--ruter-space-3);
   }
 
   ruter-map-attribution a {
@@ -1347,6 +1328,83 @@
   ruter-pills [data-part="item"]:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* Button group: joins its buttons into one bar (or a column with
+     orientation="vertical"), rounding only the ends. The buttons overlap by a
+     border; at rest each hides the edge it shares with the next, so there's
+     one line between them (borders can be translucent: two would show
+     darker). A hovered, focused or pressed button shows all its edges, in
+     front of its neighbours.
+     Holds <ruter-button>s, or map controls (which are <ruter-button>s).
+     A surface group casts one shadow, not one per button. */
+
+  ruter-button-group {
+    --_ruter-button-group-border: 1px;
+    display: inline-flex;
+    vertical-align: middle;
+    border-radius: var(--ruter-radius);
+  }
+
+  ruter-button-group[orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  ruter-button-group:has(ruter-button[variant="surface"]) {
+    --_ruter-button-group-border: 2px;
+    box-shadow: var(--ruter-shadow-1);
+  }
+
+  ruter-button-group ruter-button > :is(button, a):not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  ruter-button-group ruter-button > :is(button, a):is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  ruter-button-group:not([orientation="vertical"]) > * + * {
+    margin-inline-start: calc(-1 * var(--_ruter-button-group-border));
+  }
+
+  ruter-button-group[orientation="vertical"] > * + * {
+    margin-block-start: calc(-1 * var(--_ruter-button-group-border));
+  }
+
+  ruter-button-group:not([orientation="vertical"]) > :not(:last-child) ruter-button > :is(button, a):not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
+  ruter-button-group:not([orientation="vertical"]) > ruter-button:not(:last-child) > :is(button, a):not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    border-inline-end-color: transparent;
+  }
+
+  ruter-button-group[orientation="vertical"] > :not(:last-child) ruter-button > :is(button, a):not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
+  ruter-button-group[orientation="vertical"] > ruter-button:not(:last-child) > :is(button, a):not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    border-block-end-color: transparent;
+  }
+
+  ruter-button-group:not([orientation="vertical"]) > :not(:first-child) ruter-button > :is(button, a),
+  ruter-button-group:not([orientation="vertical"]) > ruter-button:not(:first-child) > :is(button, a) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  ruter-button-group:not([orientation="vertical"]) > :not(:last-child) ruter-button > :is(button, a),
+  ruter-button-group:not([orientation="vertical"]) > ruter-button:not(:last-child) > :is(button, a) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  ruter-button-group[orientation="vertical"] > :not(:first-child) ruter-button > :is(button, a),
+  ruter-button-group[orientation="vertical"] > ruter-button:not(:first-child) > :is(button, a) {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  ruter-button-group[orientation="vertical"] > :not(:last-child) ruter-button > :is(button, a),
+  ruter-button-group[orientation="vertical"] > ruter-button:not(:last-child) > :is(button, a) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 
   /* Toggle group */

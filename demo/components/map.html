@@ -29,21 +29,21 @@
     <p>With a <code>protomaps-key</code> the basemap is Protomaps (light flavour), otherwise Carto. <code>basemap</code> takes <code>none</code> or any style URL. Labels use the page's language and, with <code>glyphs</code>, the <code>--ruter-map-font</code>.</p>
 
     <h2 id="controls">Controls</h2>
-    <p>The controls are ruter-ui elements, not MapLibre's: a native button with a <code>&lt;ruter-icon&gt;</code> each, the same on every site. Place them in <code>&lt;ruter-map-controls&gt;</code> areas in the map's corners. A control on its own is a card; <code>[data-part="group"]</code> makes one card of several. An area takes any content, a logo say. The attribution goes bottom-right by itself unless you place one.</p>
+    <p>The controls are ruter-ui elements, not MapLibre's: each a <a href="button.html"><code>&lt;ruter-button variant="outline" square&gt;</code></a> on a white fill with a <code>&lt;ruter-icon&gt;</code>, the same on every site, at the map's <code>size</code>. Place them in <code>&lt;ruter-map-controls&gt;</code> areas in the map's corners; a <a href="button-group.html"><code>&lt;ruter-button-group&gt;</code></a> joins several. An area takes any content, a logo say. The attribution goes bottom-right by itself unless you place one.</p>
     <div class="preview" data-layout="map" lang="da">
       <ruter-map id="controls-map" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
         <ruter-map-controls position="top-right">
-          <div data-part="group">
+          <ruter-button-group orientation="vertical">
             <ruter-map-zoom-in></ruter-map-zoom-in>
             <ruter-map-zoom-out></ruter-map-zoom-out>
-          </div>
+          </ruter-button-group>
           <ruter-map-compass></ruter-map-compass>
           <ruter-map-geolocate></ruter-map-geolocate>
           <ruter-map-fullscreen></ruter-map-fullscreen>
-          <div data-part="group">
+          <ruter-button-group orientation="vertical">
             <ruter-map-terrain tiles="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png" encoding="terrarium" exaggeration="1.5"></ruter-map-terrain>
             <ruter-map-globe></ruter-map-globe>
-          </div>
+          </ruter-button-group>
         </ruter-map-controls>
         <ruter-map-controls position="top-left">
           <ruter-map-button id="filters-button" icon="funnel" label="Filtre" expanded="false"></ruter-map-button>
@@ -55,7 +55,7 @@
     </div>
 
     <h3>Shorthand</h3>
-    <p>Until a map has a <code>&lt;ruter-map-controls&gt;</code> of its own, <code>controls</code> lists the ones it draws itself: <code>zoom</code> (in and out, as one card), <code>compass</code>, <code>geolocate</code>, <code>fullscreen</code> and <code>globe</code> top-right, <code>scale</code> bottom-left. It defaults to <code>zoom</code>; <code>controls=""</code> leaves just the attribution.</p>
+    <p>Until a map has a <code>&lt;ruter-map-controls&gt;</code> of its own, <code>controls</code> lists the ones it draws itself: <code>zoom</code> (in and out, joined), <code>compass</code>, <code>geolocate</code>, <code>fullscreen</code> and <code>globe</code> top-right, <code>scale</code> bottom-left. It defaults to <code>zoom</code>; <code>controls=""</code> leaves just the attribution.</p>
     <div class="preview" data-layout="map" lang="da">
       <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen scale"></ruter-map>
     </div>

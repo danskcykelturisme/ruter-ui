@@ -21,6 +21,7 @@
         { name: "Accordion", href: "components/accordion.html", text: "Native <details> with one-at-a-time and open-on-link." },
         { name: "Badge", href: "components/badge.html", text: "A small label with an optional icon. CSS only." },
         { name: "Button", href: "components/button.html", text: "A native button or link in the ruter style. CSS only." },
+        { name: "Button Group", href: "components/button-group.html", text: "Buttons joined into one bar or column. CSS only." },
         { name: "Card", href: "components/card.html", text: "A surface for a route, a host or a form. CSS only." },
         { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "A button that opens a popover of links or actions." },
         { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
