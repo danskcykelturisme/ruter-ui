@@ -417,6 +417,41 @@
     transition: border-color 0.15s, background-color 0.15s;
   }
 
+  /* control-icon: our icons in MapLibre's buttons, the same size as the lock icon */
+  ruter-map .maplibregl-ctrl button .maplibregl-ctrl-icon {
+    display: grid;
+    place-items: center;
+    color: var(--ruter-ink);
+  }
+
+  ruter-map .maplibregl-ctrl-icon > [data-part="control-icon"] {
+    --ruter-icon-size: calc(var(--_ruter-control-height) * 0.56 - 4px);
+  }
+
+  ruter-map .maplibregl-ctrl button.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon {
+    color: var(--ruter-accent);
+  }
+
+  /* Exactly as tall as the info button, open or shut. MapLibre gets there
+     with padding and box-sizing: content-box, which a page's border-box
+     reset (unlayered, so it wins) undoes: the box shrinks to 20px and the
+     button jumps 4px on toggling. No block padding works under either. */
+  ruter-map .maplibregl-ctrl-attrib.maplibregl-compact {
+    min-height: 24px;
+    padding-block: 0;
+    line-height: 24px;
+  }
+
+  ruter-map .maplibregl-ctrl-attrib-button {
+    color: var(--ruter-ink-soft);
+  }
+
+  ruter-map .maplibregl-ctrl-attrib-button > [data-part="control-icon"] {
+    --ruter-icon-size: 16px;
+    display: block;
+    margin: 4px;
+  }
+
   ruter-map .maplibregl-ctrl-group button:hover {
     background-color: var(--ruter-paper);
     border-color: var(--ruter-accent);
@@ -426,7 +461,9 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* Zoom in/out read as one stacked pill */
+  /* Zoom in/out read as one stacked pill. Each keeps its full border and they
+     overlap by its width, so they share one rule; the hovered or focused one
+     comes to the front, so its accent border and focus ring close all round. */
   ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) {
     gap: 0;
   }
@@ -436,12 +473,16 @@
   }
 
   ruter-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out {
-    border-top: none;
     border-radius: 0 0 var(--ruter-radius-pill) var(--ruter-radius-pill);
   }
 
-  ruter-map .maplibregl-ctrl-group button + button {
-    border-top: none;
+  ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) button + button {
+    margin-top: -2px;
+  }
+
+  ruter-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) button:is(:hover, :focus-visible) {
+    position: relative;
+    z-index: 1;
   }
 
   ruter-map .maplibregl-ctrl-attrib {
@@ -496,7 +537,7 @@
   ruter-map > [data-part="lock"] {
     top: var(--ruter-map-inset);
     left: var(--ruter-map-inset);
-    gap: calc(var(--ruter-space-2) + 6px);
+    gap: calc(var(--ruter-space-2) + 4px); /* + the label's 4px ring */
     margin: 0;
     padding: 0;
     border: 0;
@@ -543,7 +584,7 @@
     background: var(--ruter-accent);
     color: var(--ruter-on-accent);
     border-radius: var(--ruter-radius-pill);
-    box-shadow: 0 0 0 4px var(--ruter-surface), 0 0 0 6px var(--ruter-border), var(--ruter-shadow-1);
+    box-shadow: 0 0 0 4px var(--ruter-surface), var(--ruter-shadow-1);
     white-space: nowrap;
   }
 
