@@ -10,6 +10,7 @@ Prototype.
 | **Primitives** | Unstyled Web Components: behaviour, structure, accessibility. Light DOM (no Shadow DOM), so any stylesheet can style them. | `src/elements/` → `dist/ruter-ui.js` |
 | **Data** | `taxonomy.json`: the road-taxonomy scales (suitability 1–7, traffic, surface, transport) with keys, colours and da/en/de labels. One source of truth for every app. | `src/data/` → `dist/taxonomy.json` |
 | **Theme** | `ruter.css`: the ruter base theme in cascade layers, extendable per product. `ruter-fonts.css`: Kontrapunkt Miki. | `theme/` → `dist/` |
+| **Symbols** | Full-colour SVG symbols for POIs, facilities, route types, certifications and landmarks, plus `symbols.json` listing them. | `symbols/` → `dist/symbols/`, `dist/symbols.json` |
 
 ## Components
 
@@ -209,6 +210,27 @@ where the theme should sit, e.g. `@layer reset, ruter, components, utilities;`.
 `dist/taxonomy.json` is plain JSON, so the server can read the same labels and colours for
 server-rendered text (e.g. a segment's suitability in a detail view).
 
+### Symbols
+
+`dist/symbols/` holds the map and listing symbols drawn for ruter.dk (in Illustrator, by the designer):
+POIs (`NRUT-*`), facilities (`pill_*`, `bubble_*`), route types (`RDK-*`, `NRUT-star_*`),
+certifications (`cykelvaert*`) and landmarks (`icons/*`). They keep their own colours, so use them as `<img>`.
+
+A symbol's path is the icon value the ruter.dk database stores (`NRUT-c5.svg`, `icons/nyhavn.svg`),
+so an app serves the folder and resolves a symbol as `${base}/${value}`. That makes file names public
+API: renaming or removing one is a breaking change. `dist/symbols.json` maps each path to its `group`,
+`viewBox`, `width` and `height`, for admin pickers and server-side sizing.
+
+The designer exports into ruter.dk's `static/widget_app/images/`; copy changes over with
+
+```sh
+npm run import:symbols -- ../ruter2.0_widget/static/widget_app/images
+```
+
+which picks the symbols out of that folder and runs them through SVGO (`scripts/import-symbols.mjs`).
+SVGO moves Illustrator's shared `.cls-1`-style classes onto the shapes, so symbols inlined on one page
+can't restyle each other. It leaves path data alone: rewriting it visibly moved edges on some symbols.
+
 ## Development
 
 ```sh
@@ -225,7 +247,7 @@ Tests run on every pull request (`.github/workflows/test.yml`):
   `docs.spec.js` loads every docs page offline and checks that each component is defined and nothing
   fails to load; the other specs test dropdown menu, accordion and legend behaviour on a blank fixture page.
 
-`demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming)
+`demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming, Symbols)
 and one page per component, A–Z, map components included. Each page shows live previews with their markup
 under a "Code" toggle (captured before the components upgrade), an API table, and an event log.
 

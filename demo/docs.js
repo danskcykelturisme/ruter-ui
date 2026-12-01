@@ -11,7 +11,8 @@
       title: "Getting started",
       items: [
         { name: "Introduction", href: "index.html" },
-        { name: "Theming", href: "theming.html" }
+        { name: "Theming", href: "theming.html" },
+        { name: "Symbols", href: "symbols.html" }
       ]
     },
     {
