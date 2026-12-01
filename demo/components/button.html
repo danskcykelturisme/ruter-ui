@@ -28,6 +28,61 @@
       <ruter-button variant="ghost"><button type="button">Ghost</button></ruter-button>
     </div>
 
+    <h3>Shapes</h3>
+    <p>Rounded corners for everyday actions. <code>shape="pill"</code> fully rounds the ends, for marketing calls to action.</p>
+    <div class="preview" lang="da">
+      <ruter-button><button type="button">Rounded</button></ruter-button>
+      <ruter-button shape="pill"><button type="button">Pill</button></ruter-button>
+      <ruter-button shape="pill" variant="outline"><button type="button">Pill outline</button></ruter-button>
+    </div>
+
+    <h3>Colours</h3>
+    <p><code>color</code> sets the hue, <code>variant</code> how it's applied. Without a colour, primary uses the accent and the other variants are neutral. <code>accent</code> tints an outline, ghost or muted button; <code>neutral</code> fills a primary button with ink; <code>danger</code> is for destructive actions.</p>
+    <div class="preview" lang="da">
+      <ruter-button variant="outline" color="accent"><button type="button">Vis på kort</button></ruter-button>
+      <ruter-button variant="ghost" color="accent"><button type="button">Se alle</button></ruter-button>
+      <ruter-button variant="muted" color="accent"><button type="button">Tips</button></ruter-button>
+      <ruter-button color="neutral"><button type="button">Download GPX</button></ruter-button>
+    </div>
+    <div class="preview" lang="da">
+      <ruter-button color="danger"><button type="button">Slet rute</button></ruter-button>
+      <ruter-button variant="outline" color="danger"><button type="button">Fjern</button></ruter-button>
+      <ruter-button variant="ghost" color="danger"><button type="button">Fortryd</button></ruter-button>
+      <ruter-button variant="muted" color="danger"><button type="button">Afmeld</button></ruter-button>
+    </div>
+
+    <h3>Icon only</h3>
+    <p><code>square</code> makes the button as wide as it is tall: a rounded square, or a circle with <code>shape="pill"</code>. Give it a name: a <code>label</code> on the <code>&lt;ruter-icon&gt;</code>, or <code>aria-label</code> on the button.</p>
+    <div class="preview" lang="da">
+      <ruter-button square variant="outline"><button type="button"><ruter-icon data-part="icon" name="download" label="Hent GPX"></ruter-icon></button></ruter-button>
+      <ruter-button square variant="ghost"><button type="button"><ruter-icon data-part="icon" name="share-2" label="Del"></ruter-icon></button></ruter-button>
+      <ruter-button square shape="pill" variant="outline" color="accent"><button type="button"><ruter-icon data-part="icon" name="chevron-left" label="Forrige"></ruter-icon></button></ruter-button>
+      <ruter-button square shape="pill" variant="outline" color="accent"><button type="button"><ruter-icon data-part="icon" name="chevron-right" label="Næste"></ruter-icon></button></ruter-button>
+      <ruter-button square shape="pill" size="sm" variant="ghost"><button type="button" aria-label="Luk"><ruter-icon data-part="icon" name="x"></ruter-icon></button></ruter-button>
+    </div>
+
+    <h3>Surface</h3>
+    <p><code>variant="surface"</code> is the look of <code>&lt;ruter-map&gt;</code>'s own buttons: white, a 2px border and a shadow. Use it for an app's buttons over a map or a photo, so they match the map's.</p>
+    <div class="preview" data-tone="paper" lang="da">
+      <ruter-button variant="surface" shape="pill"><button type="button"><ruter-icon data-part="icon" name="funnel"></ruter-icon>Filtre</button></ruter-button>
+      <ruter-button variant="surface" shape="pill" square><button type="button"><ruter-icon data-part="icon" name="list" label="Vis liste"></ruter-icon></button></ruter-button>
+      <ruter-button variant="surface" shape="pill" square color="accent"><button type="button"><ruter-icon data-part="icon" name="chevron-left" label="Forrige"></ruter-icon></button></ruter-button>
+      <ruter-button variant="surface" shape="pill" square color="accent"><button type="button"><ruter-icon data-part="icon" name="chevron-right" label="Næste"></ruter-icon></button></ruter-button>
+    </div>
+
+    <h3>Inset</h3>
+    <p>A ghost button has padding you can't see, so its icon or text sits in from the edge. <code>inset</code> pulls it out by that padding, so it lines up with the content around it: bare for all four sides, or any of <code>top</code>, <code>bottom</code>, <code>start</code> and <code>end</code>.</p>
+    <div class="preview" lang="da">
+      <div style="inline-size: min(100%, 20rem); padding: 1rem; border: 1px solid var(--ruter-divider); border-radius: var(--ruter-radius-lg)">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
+          <strong>Filtre</strong>
+          <ruter-button square variant="ghost" size="sm" inset="end"><button type="button" aria-label="Luk"><ruter-icon data-part="icon" name="x"></ruter-icon></button></ruter-button>
+        </div>
+        <p style="margin: 0.5rem 0">Vis kun ruter med fast belægning.</p>
+        <ruter-button variant="ghost" color="accent" inset="start"><button type="button">Nulstil filtre</button></ruter-button>
+      </div>
+    </div>
+
     <h3>Sizes</h3>
     <p>The same three heights as the other controls, so a button lines up with a select or a dropdown menu of the same size.</p>
     <div class="preview" lang="da">
@@ -85,7 +140,11 @@
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
-      <tr><td><code>variant</code></td><td><code>primary</code> | <code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>primary</code></td><td>Accent fill, a border, no fill until hover, or a sunken fill.</td></tr>
+      <tr><td><code>variant</code></td><td><code>primary</code> | <code>outline</code> | <code>ghost</code> | <code>muted</code> | <code>surface</code></td><td><code>primary</code></td><td>A fill, a border, no fill until hover, a sunken fill, or white with a border and shadow like the map's buttons.</td></tr>
+      <tr><td><code>color</code></td><td><code>accent</code> | <code>neutral</code> | <code>danger</code></td><td>none</td><td>The hue the variant is drawn in. Without it, primary is accent and the rest are neutral. <code>neutral</code> only changes primary, to an ink fill.</td></tr>
+      <tr><td><code>shape</code></td><td><code>rounded</code> | <code>pill</code></td><td><code>rounded</code></td><td>Rounded corners (<code>--ruter-radius</code>), or fully rounded ends for marketing calls to action.</td></tr>
+      <tr><td><code>square</code></td><td>boolean</td><td>off</td><td>As wide as it is tall, for an icon on its own. A circle with <code>shape="pill"</code>.</td></tr>
+      <tr><td><code>inset</code></td><td>empty | <code>top</code> <code>bottom</code> <code>start</code> <code>end</code></td><td>off</td><td>Negative margin the size of the padding on those sides (all four when empty), so a ghost button's content lines up with the text around it.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -94,7 +153,7 @@
       <tr><td><code>icon</code></td><td>Optional, before or after the text. An <code>&lt;img&gt;</code> or inline <code>&lt;svg&gt;</code>, sized to 1.25 × the text. An SVG drawn with <code>currentColor</code> takes the variant's text colour.</td></tr>
       </tbody>
     </table>
-    <p>Wrap one native <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. Give buttons a <code>type</code>: inside a form, a button without one submits it. To disable a link, drop its <code>href</code> and set <code>aria-disabled="true"</code>. The primary fill is <code>--ruter-accent-strong</code>, not <code>--ruter-accent</code>, so white text on it reaches 4.5:1.</p>
+    <p>Wrap one native <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. Give buttons a <code>type</code>: inside a form, a button without one submits it. To disable a link, drop its <code>href</code> and set <code>aria-disabled="true"</code>. The primary fill is the colour's strong shade (<code>--ruter-accent-strong</code>, <code>--ruter-danger-strong</code>), not the colour itself, so white text on it reaches 4.5:1.</p>
   </main>
 </body>
 </html>
