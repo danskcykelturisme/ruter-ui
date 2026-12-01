@@ -106,7 +106,7 @@ export class RuterTaxonomyLayer extends RuterOverlay {
     return ["match", suitabilityKeyExpression(this.valueProperty), hidden, false, true]
   }
 
-  // Thin and faint when zoomed out; traffic-weighted from z13 (from lab.ruter.dk).
+  // Thin and faint when zoomed out; traffic-weighted from z13.
   #paint() {
     const base = this.widthBy === "traffic" ? trafficWidthExpression() : 2.5
     return {

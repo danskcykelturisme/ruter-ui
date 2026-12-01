@@ -1,9 +1,8 @@
 name: Pages
 
 # Publishes the docs site (demo/) to GitHub Pages on every push to main.
-# Skipped while the repository is private: GitHub's Free plan has no Pages for
-# private repositories. Once it is public, set Settings → Pages → Source to
-# "GitHub Actions". The site leaves out the licensed Kontrapunkt Miki fonts and
+# Needs Settings → Pages → Source set to "GitHub Actions"; skipped while the
+# repository is private. The site leaves out the Kontrapunkt Miki fonts and
 # glyphs (see scripts/build-pages.mjs).
 
 on:

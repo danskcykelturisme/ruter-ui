@@ -1,16 +1,14 @@
 # ruter-ui
 
-Shared UI for Dansk Cykelturisme's projects: **ruter.dk** (Django `web_app`) and
-**lab.ruter.dk** (Rails, the `frem` repo). Prototype.
-
-ruter.dk's embeddable widgets (`widget_app`) are out of scope and must not load this library.
+Web components, road-taxonomy data and a base theme for Dansk Cykelturisme's route maps and sites.
+Prototype.
 
 ## Three layers
 
 | Layer | What | Where |
 |---|---|---|
-| **Primitives** | Unstyled Web Components: behaviour, structure, accessibility. Light DOM (no Shadow DOM), so any stylesheet — including Tailwind — can style them. | `src/elements/` → `dist/ruter-ui.js` |
-| **Data** | `taxonomy.json`: the road-taxonomy scales (suitability 1–7, traffic, surface, transport) with keys, colours and da/en/de labels. One source of truth for both apps. | `src/data/` → `dist/taxonomy.json` |
+| **Primitives** | Unstyled Web Components: behaviour, structure, accessibility. Light DOM (no Shadow DOM), so any stylesheet can style them. | `src/elements/` → `dist/ruter-ui.js` |
+| **Data** | `taxonomy.json`: the road-taxonomy scales (suitability 1–7, traffic, surface, transport) with keys, colours and da/en/de labels. One source of truth for every app. | `src/data/` → `dist/taxonomy.json` |
 | **Theme** | `ruter.css`: the ruter base theme in cascade layers, extendable per product. `ruter-fonts.css`: Kontrapunkt Miki. | `theme/` → `dist/` |
 
 ## Components
@@ -53,7 +51,7 @@ and re-attach themselves whenever the basemap style changes.
 
 ### Page components
 
-These enhance markup the server renders, so Django and Rails templates keep full control of the HTML,
+These enhance markup the server renders, so templates keep full control of the HTML,
 and most of it works before (or without) JavaScript.
 
 ```html
@@ -84,8 +82,8 @@ and most of it works before (or without) JavaScript.
 </ruter-select>
 
 <ruter-toggle-group aria-label="Sprog">
-  <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
-  <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
+  <form method="post" action="/language"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
+  <form method="post" action="/language"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
 </ruter-toggle-group>
 ```
 
@@ -131,7 +129,7 @@ in three ways, lightest first:
 /* 2. Restyle one part */
 ruter-legend [data-part="swatch"] { border-radius: 3px; }
 
-/* 3. Add your own layer, or use Tailwind */
+/* 3. Add your own layer */
 @layer app { … }
 ```
 
@@ -144,8 +142,6 @@ Map colours are read from CSS custom properties at runtime, so map theming is pu
 data overrides `--ruter-suitability-<key>`, `--ruter-surface-<key>`, `--ruter-transport-<key>`.
 Components re-read tokens when a `class`, `style`, `data-theme` or `lang` attribute changes above
 them; call `refreshTheme()` after other kinds of theme switches.
-
-The base palette is a placeholder taken from ruter.dk. Confirm the brand values with DCT.
 
 **MapLibre's CSS** is imported by `ruter.css` into the `ruter.vendor` layer. Don't also load
 `maplibre-gl.css` with a separate `<link>`: unlayered, it would override the theme's map chrome.
@@ -164,59 +160,24 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 
 ### Releases and vendoring
 
-Pushing a tag that matches `package.json`'s version (`v0.2.0`) runs `.github/workflows/release.yml`,
+Pushing a tag that matches `package.json`'s version (`v0.4.0`) runs `.github/workflows/release.yml`,
 which builds `dist/` and attaches it to a GitHub release as `ruter-ui-<version>.tgz`.
 
-Apps don't install from a registry: each vendors a pinned release into its own repo and commits it,
-so upgrades are reviewable diffs and deploys never depend on a CDN. Keep `dist/` together:
-`ruter.css` loads `maplibre-gl.css` and `fonts/` by relative path, which both Propshaft and Django's
-manifest storage rewrite when fingerprinting.
+There's no registry package: an app vendors a pinned release into its own repo, so upgrades are
+reviewable diffs and deploys never depend on a CDN. Keep `dist/` together: `ruter.css` loads
+`maplibre-gl.css` and `fonts/` by relative path, which fingerprinting asset pipelines rewrite.
 
-### lab.ruter.dk (Rails, importmap, Tailwind 4)
-
-`bin/update-ruter-ui 0.2.0` downloads the release into `vendor/ruter-ui/` (an asset path) and records
-the version in `vendor/ruter-ui/VERSION`.
-
-```ruby
-# config/importmap.rb
-pin "ruter-ui", to: "ruter-ui.js"
+```html
+<link rel="stylesheet" href="/assets/ruter-ui/ruter.css">
+<script type="module" src="/assets/ruter-ui/ruter-ui.js"></script>
 ```
 
-```erb
-<%# Layout <head>. The first statement fixes the layer order: Tailwind's preflight below the ruter
-    theme, Tailwind components and utilities above it. Then ruter.css before Tailwind's stylesheet. %>
-<style>@layer theme, base, ruter, components, utilities;</style>
-<%= stylesheet_link_tag "ruter", "data-turbo-track": "reload" %>
-<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-```
-
-```css
-/* app/assets/tailwind/application.css: lab's extension sets ruter tokens,
-   and Tailwind's theme reads from them */
-:root { --ruter-accent: #043465; --ruter-paper: #fefaf7; }
-@theme { --color-primary: var(--ruter-accent); --color-page: var(--ruter-paper); }
-```
-
-```js
-import maplibregl from "maplibre-gl"
-import { configure, taxonomy } from "ruter-ui"
-configure({ maplibregl })
-```
-
-### ruter.dk (Django `web_app` only)
-
-Load it from a web_app-only partial, e.g. `templates/web_app/partials/ruter_ui.html`, never from
-`base.html` or `css/base.css` (the widgets extend those):
-
-```django
-{% load static %}
-<link rel="stylesheet" href="{% static 'ruter-ui/ruter.css' %}">
-<script type="module" src="{% static 'ruter-ui/ruter-ui.js' %}"></script>
-```
+If the app's own CSS uses cascade layers, declare the order before loading anything, with `ruter`
+where the theme should sit, e.g. `@layer reset, ruter, components, utilities;`.
 
 ### Server-side data
 
-`dist/taxonomy.json` is plain JSON, so Django and Rails can read the same labels and colours for
+`dist/taxonomy.json` is plain JSON, so the server can read the same labels and colours for
 server-rendered text (e.g. a segment's suitability in a detail view).
 
 ## Development
@@ -232,24 +193,20 @@ and one page per component, A–Z, map components included. Each page shows live
 under a "Code" toggle (captured before the components upgrade), an API table, and an event log.
 
 - `demo/docs.js` and `demo/docs.css`: the shell. Add a page by adding it to the `nav` list in `docs.js`.
-- Map pages use lab.ruter.dk's production tile server and a sample route (`demo/sample-route.geojson`).
+- Map pages use the road-taxonomy tile server and a sample route (`demo/sample-route.geojson`).
 
 ### GitHub Pages
 
 `.github/workflows/pages.yml` publishes the docs site on every push to `main`, via `npm run build:pages`
-(`scripts/build-pages.mjs` assembles `_site/`). It is skipped while the repository is private, since the
-Free plan has no Pages for private repositories. To turn it on: make the repository public, set
-Settings → Pages → Source to "GitHub Actions", add the Pages domain to the Protomaps key's allowed
-origins, and check the tile server accepts requests from it.
+(`scripts/build-pages.mjs` assembles `_site/`). It needs Settings → Pages → Source set to "GitHub Actions",
+and the Pages domain allowed by the Protomaps key and the tile server.
 
-The published site leaves out Kontrapunkt Miki (fonts and map glyphs), which is licensed: text falls back to
-the system font and map labels to the basemap's. Check Miki's licence before publishing it.
+The published site leaves out Kontrapunkt Miki (fonts and map glyphs): text falls back to the system
+font and map labels to the basemap's.
 
 ## Not done yet
 
-- Tested against MapLibre 6.20 only. ruter.dk's web_app pages are on 4.7.1.
+- Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
 - No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>`, `<ruter-tabs>` or `<ruter-sheet>` yet.
 - `<ruter-dropdown-menu>`'s JS fallback (for browsers without CSS anchor positioning) is untested.
-- Kontrapunkt Miki (fonts and the demo's map glyphs) is a licensed typeface: keep this repo and
-  package private.

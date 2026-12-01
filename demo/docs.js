@@ -125,7 +125,7 @@
   }
 
   // Demo-only behaviour an app would own: flip aria-pressed in toggle groups,
-  // and keep the Django-style language forms from navigating.
+  // and keep the language-switch forms from navigating.
   function wireDemo() {
     document.addEventListener("click", (e) => {
       const button = e.target.closest("ruter-toggle-group button[aria-pressed]")
