@@ -26,6 +26,28 @@
       </ruter-map>
     </div>
 
+    <h2 id="colours">A colour per edge</h2>
+    <p>A feature's own <code>color</code> wins over the theme colour, so a route of one LineString per edge, each with its colour, draws as one line in many colours over a single casing. Set <code>.data</code> again to recolour it: every assignment redraws, even of the same object changed in place.</p>
+    <div class="docs-toolbar">Colour by
+      <ruter-toggle-group size="sm" id="color-by" aria-label="Colour by">
+        <button type="button" data-part="item" value="suitability" aria-pressed="true">Suitability</button>
+        <button type="button" data-part="item" value="surface" aria-pressed="false">Surface</button>
+      </ruter-toggle-group>
+    </div>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.584,55.687" zoom="14.5" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-route-line id="edges"></ruter-route-line>
+      </ruter-map>
+    </div>
+    <pre class="docs-snippet"><code>edges.data = {
+  type: "FeatureCollection",
+  features: route.edges.map((edge) =&gt; ({
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: coords.slice(edge.start, edge.end + 1) },
+    properties: { color: edge.colors[colorBy], segment_id: edge.segment_id }
+  }))
+}</code></pre>
+
     <h2 id="theming">Theming</h2>
     <p>The line reads <code>--ruter-route-color</code>, <code>--ruter-route-casing</code>, <code>--ruter-route-width</code> and <code>--ruter-route-casing-width</code>. A feature's own <code>color</code> property wins over the theme colour.</p>
 
@@ -34,9 +56,15 @@
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>src</code></td><td>URL</td><td></td><td>A GeoJSON document.</td></tr>
-      <tr><td><code>.data</code></td><td>GeoJSON object</td><td></td><td>Instead of <code>src</code>.</td></tr>
-      <tr><td><code>fit</code></td><td>boolean</td><td></td><td>Fit the map to the route once loaded.</td></tr>
+      <tr><td><code>.data</code></td><td>GeoJSON object</td><td></td><td>Instead of <code>src</code>. Every assignment redraws; <code>null</code> clears.</td></tr>
+      <tr><td><code>fit</code></td><td>boolean</td><td></td><td>Fit the map to the route each time it's loaded or set.</td></tr>
       <tr><td><code>dashed</code></td><td>boolean</td><td></td><td>Draw the line dashed.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.fitMap(options)</code></td><td>Fit the map to the route now; <code>options</code> go to <code>fitBounds</code> (e.g. <code>{ padding }</code>).</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -51,6 +79,30 @@
     document.getElementById("route-style").addEventListener("click", (e) => {
       const value = e.target.closest("button")?.value
       if (value) route.toggleAttribute("dashed", value === "dashed")
+    })
+
+    // Demo edges: the sample route, one feature per stretch, with made-up colours
+    const COLORS = {
+      suitability: ["#1a9850", "#91cf60", "#fee08b", "#1a9850", "#d73027", "#91cf60", "#1a9850", "#fc8d59"],
+      surface: ["#555555", "#555555", "#a6761d", "#a6761d", "#555555", "#e6ab02", "#555555", "#555555"]
+    }
+    const edges = document.getElementById("edges")
+    const sample = await (await fetch("../sample-route.geojson")).json()
+    const coords = sample.features[0].geometry.coordinates
+    const draw = (colorBy) => {
+      edges.data = {
+        type: "FeatureCollection",
+        features: coords.slice(1).map((end, i) => ({
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: [coords[i], end] },
+          properties: { color: COLORS[colorBy][i], segment_id: i + 1 }
+        }))
+      }
+    }
+    draw("suitability")
+    document.getElementById("color-by").addEventListener("click", (e) => {
+      const value = e.target.closest("button")?.value
+      if (value) draw(value)
     })
   </script>
 </body>

@@ -91,6 +91,15 @@ function parseLngLat(value, fallback) {
   return parts.length === 2 && parts.every(Number.isFinite) ? parts : fallback
 }
 
+// max-bounds="west,south,east,north" -> [[west, south], [east, north]]; absent -> null
+function parseBounds(value) {
+  if (value == null || value === "") return null
+  const parts = String(value).split(",").map(Number)
+  if (parts.length === 4 && parts.every(Number.isFinite)) return [parts.slice(0, 2), parts.slice(2)]
+  console.warn(`ruter-map: max-bounds="${value}" is not "west,south,east,north"; ignoring it`)
+  return null
+}
+
 /**
  * <ruter-map> — a MapLibre map with the shared basemap and controls.
  *
@@ -122,6 +131,13 @@ function parseLngLat(value, fallback) {
  * Attributes
  *   center         "lng,lat"                      default "10.4,56.1" (Denmark)
  *   zoom           number                         default 6.5
+ *   min-zoom       number                         default MapLibre's
+ *   max-zoom       number                         default MapLibre's
+ *   max-bounds     "west,south,east,north": the map can't be panned outside them
+ *                  e.g. "6,53.5,16,58.5" (Denmark)              default none
+ *   preserve-drawing-buffer
+ *                  keep the canvas after each frame, so window.print() and
+ *                  canvas.toDataURL() see the map (slower; read at creation only)
  *   basemap        protomaps | carto | none | <style URL>
  *                  default: protomaps when protomaps-key is set, else carto
  *   protomaps-key  Protomaps API key
@@ -143,6 +159,11 @@ function parseLngLat(value, fallback) {
  *
  * Properties / methods
  *   .map           the maplibregl.Map (after ruter:map-ready)
+ *   .mapOptions    extra maplibregl.Map options, read once when the map is
+ *                  created (set it before the element connects). The
+ *                  attributes above win over it; container, style and
+ *                  attributionControl are the element's own. Change
+ *                  min-zoom, max-zoom and max-bounds at runtime by attribute.
  *   .whenReady()   promise resolving to the map once its style has loaded
  *   .gestures      reflects the `gestures` attribute
  *   .isLocked      true while gestures="locked" and the map not yet activated
@@ -195,6 +216,10 @@ export class RuterMap extends LitElement {
     glyphs: { type: String },
     controls: { type: String },
     attribution: { type: String },
+    minZoom: { type: Number, attribute: "min-zoom" },
+    maxZoom: { type: Number, attribute: "max-zoom" },
+    maxBounds: { type: String, attribute: "max-bounds" },
+    preserveDrawingBuffer: { type: Boolean, attribute: "preserve-drawing-buffer" },
     gestures: { type: String, reflect: true },
     lockedText: { type: String, attribute: "locked-text" },
     unlockedText: { type: String, attribute: "unlocked-text" }
@@ -220,6 +245,7 @@ export class RuterMap extends LitElement {
     this.flavor = "light"
     this.controls = "zoom"
     this.map = null
+    // No default for .mapOptions: one set before the element upgrades stays put.
     this.#ready = new Promise((resolve) => (this.#resolveReady = resolve))
   }
 
@@ -347,6 +373,10 @@ export class RuterMap extends LitElement {
   updated(changed) {
     if (changed.has("attribution")) for (const control of this.#controls) control.requestUpdate()
     if (!this.map) return
+    // Bounds and zoom limits before the view, so a new center/zoom lands inside them.
+    if (changed.has("minZoom")) this.map.setMinZoom(this.minZoom ?? null)
+    if (changed.has("maxZoom")) this.map.setMaxZoom(this.maxZoom ?? null)
+    if (changed.has("maxBounds")) this.map.setMaxBounds(parseBounds(this.maxBounds))
     if (changed.has("center") || changed.has("zoom")) {
       this.map.jumpTo({ center: parseLngLat(this.center, this.map.getCenter().toArray()), zoom: this.zoom })
     }
@@ -489,14 +519,7 @@ export class RuterMap extends LitElement {
 
     // Resolved after the first await, so apps can configure() right after importing ruter-ui.
     const maplibregl = getMaplibre()
-    const map = new maplibregl.Map({
-      container: canvas,
-      style,
-      center: parseLngLat(this.center, [10.4, 56.1]),
-      zoom: this.zoom,
-      attributionControl: false,
-      locale: cooperativeLocale(langFor(this))
-    })
+    const map = new maplibregl.Map(this.#options(canvas, style))
     this.map = map
     this.#syncGestures()
 
@@ -518,6 +541,29 @@ export class RuterMap extends LitElement {
       this.#resolveReady(map)
       this.dispatchEvent(new CustomEvent("ruter:map-ready", { bubbles: true, detail: { map } }))
     })
+  }
+
+  // .mapOptions, then the attributes, then what the element needs to own.
+  #options(container, style) {
+    const options = { ...this.mapOptions }
+    if (this.minZoom != null) options.minZoom = this.minZoom
+    if (this.maxZoom != null) options.maxZoom = this.maxZoom
+    const bounds = parseBounds(this.maxBounds)
+    if (bounds) options.maxBounds = bounds
+    if (this.preserveDrawingBuffer) {
+      // MapLibre 5+ reads canvasContextAttributes; 4.x the top-level option.
+      options.canvasContextAttributes = { ...options.canvasContextAttributes, preserveDrawingBuffer: true }
+      options.preserveDrawingBuffer = true
+    }
+    return {
+      ...options,
+      container,
+      style,
+      center: parseLngLat(this.center, options.center ?? [10.4, 56.1]),
+      zoom: this.zoom,
+      attributionControl: false,
+      locale: { ...cooperativeLocale(langFor(this)), ...options.locale }
+    }
   }
 
   async #loadStyle() {

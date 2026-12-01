@@ -12,7 +12,7 @@
 <body>
   <main data-events>
     <h1>Taxonomy Layer</h1>
-    <p class="lede">The road taxonomy (vejtaxonomi) vector tiles, coloured by cycling or hiking suitability and weighted by traffic. Click a road for its properties.</p>
+    <p class="lede">The road taxonomy (vejtaxonomi) vector tiles, coloured by cycling or hiking suitability and weighted by traffic. Hover a road to highlight it; click it to select it.</p>
 
     <div class="docs-toolbar">
       <ruter-toggle-group size="sm" id="mode" aria-label="Mode">
@@ -24,10 +24,14 @@
         <button type="button" data-part="item" value="en" aria-pressed="false">EN</button>
         <button type="button" data-part="item" value="de" aria-pressed="false">DE</button>
       </ruter-toggle-group>
+      <ruter-toggle-group size="sm" id="infra" aria-label="Infrastructure">
+        <button type="button" data-part="item" value="all" aria-pressed="true">All roads</button>
+        <button type="button" data-part="item" value="paths" aria-pressed="false">Cycle paths</button>
+      </ruter-toggle-group>
     </div>
     <div class="preview" data-layout="map" lang="da" id="playground">
       <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen">
-        <ruter-taxonomy-layer id="roads" tiles="https://app-c9155c4e-1573-44e4-9729-574494ea37d1.cleverapps.io/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf"></ruter-taxonomy-layer>
+        <ruter-taxonomy-layer id="roads" interactive tiles="https://app-c9155c4e-1573-44e4-9729-574494ea37d1.cleverapps.io/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf"></ruter-taxonomy-layer>
         <ruter-legend id="filter" scale="suitability" reverse toggle></ruter-legend>
       </ruter-map>
     </div>
@@ -37,6 +41,23 @@
     <pre class="docs-snippet"><code>filter.addEventListener("ruter:legend-change", (e) => {
   roads.hide = e.detail.hidden.join(" ")
 })</code></pre>
+
+    <p>To filter on anything else, set <code>.filter</code> to a MapLibre filter expression. It is ANDed with <code>hide</code>, kept when the basemap style reloads, and applies to the hit area and highlight too, so a hidden road can't be hovered. The <em>Cycle paths</em> toggle above does this:</p>
+    <pre class="docs-snippet"><code>roads.filter = ["in", ["get", "infrastruktur"], ["literal", ["fritliggende_sti", "vej_med_cykelsti"]]]
+roads.filter = null // every road again</code></pre>
+    <p>Hand back the same array after changing it and it applies again.</p>
+
+    <h2 id="selection">Hover and selection</h2>
+    <p>With <code>interactive</code>, hovering a road highlights it and clicking selects it, with a pointer cursor, from zoom <code>interactive-min-zoom</code> (10) up: below that roads are too thin to aim at. The highlight is a solid line over a soft glow (<code>--ruter-map-highlight</code>, <code>--ruter-map-highlight-glow</code> and their <code>-width</code>s), drawn from MapLibre feature-state <code>hover</code> and <code>selected</code>. Every road has a 16px invisible hit area, with or without <code>interactive</code>.</p>
+    <p><code>selected</code> holds the selected road's feature id and reflects clicks, so a server can render a deep link selected. <code>.select(id)</code> and <code>.clearSelection()</code> do it from code. Neither moves the map. Each change after the first render fires <code>ruter:feature-select</code>; <code>feature</code>, <code>properties</code> and <code>lngLat</code> are set only when a click made it.</p>
+    <pre class="docs-snippet"><code>&lt;ruter-taxonomy-layer interactive selected="123" tiles="…"&gt;&lt;/ruter-taxonomy-layer&gt;
+
+roads.addEventListener("ruter:feature-select", (e) =&gt; {
+  if (e.detail.id == null) panel.hide()
+  else showSegment(e.detail.id, e.detail.properties)
+})
+panel.addEventListener("ruter:panel-toggle", (e) =&gt; e.detail.open || roads.clearSelection())</code></pre>
+    <p>Give the layer the global <code>inert</code> attribute while something else owns map clicks (a route planner adding waypoints, say): it then takes no pointer input at all, and leaves the canvas cursor alone.</p>
 
     <h2 id="api">API</h2>
     <table class="api">
@@ -49,15 +70,28 @@
       <tr><td><code>hide</code></td><td>space-separated keys</td><td></td><td>Suitability keys to hide, e.g. <code>illegal unsafe</code>.</td></tr>
       <tr><td><code>width-by</code></td><td><code>traffic</code> | <code>none</code></td><td><code>traffic</code></td><td>Line width.</td></tr>
       <tr><td><code>min-zoom</code></td><td>number</td><td><code>6</code></td><td></td></tr>
+      <tr><td><code>interactive</code></td><td>boolean</td><td></td><td>Hover highlights a road, a click selects it. See <a href="#selection">Hover and selection</a>.</td></tr>
+      <tr><td><code>interactive-min-zoom</code></td><td>number</td><td><code>10</code></td><td>No hover, cursor or click below it.</td></tr>
+      <tr><td><code>selected</code></td><td>feature id</td><td></td><td>The selected road. Reflects.</td></tr>
+      <tr><td><code>inert</code></td><td>boolean</td><td></td><td>No pointer input at all.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Property / method</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.filter</code></td><td>A MapLibre filter expression ANDed with <code>hide</code>; <code>null</code> for none. Expression syntax only.</td></tr>
+      <tr><td><code>.selected</code></td><td>As the attribute.</td></tr>
+      <tr><td><code>.select(id)</code>, <code>.clearSelection()</code></td><td>Select a road by feature id, or none.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
       <tr><td><code>ruter:feature-click</code></td><td><code>{ feature, properties, lngLat, source }</code></td></tr>
+      <tr><td><code>ruter:feature-select</code></td><td><code>{ id, feature, properties, lngLat, source }</code>; <code>id</code> is <code>null</code> when cleared</td></tr>
       </tbody>
     </table>
-    <p>Colours default to <code>taxonomy.json</code>; override one with <code>--ruter-suitability-&lt;key&gt;</code>.</p>
+    <p>Colours default to <code>taxonomy.json</code>; override one with <code>--ruter-suitability-&lt;key&gt;</code>. The highlight reads <code>--ruter-map-highlight</code> (<code>#3b82f6</code>), <code>--ruter-map-highlight-width</code> (4), <code>--ruter-map-highlight-glow</code> (<code>#93c5fd</code> at 50%) and <code>--ruter-map-highlight-glow-width</code> (12).</p>
   </main>
   <script type="module">
     const roads = document.getElementById("roads")
@@ -68,6 +102,9 @@
       })
     pick("mode", (value) => roads.setAttribute("mode", value))
     pick("lang", (value) => (document.getElementById("playground").lang = value))
+    pick("infra", (value) => {
+      roads.filter = value === "paths" ? ["in", ["get", "infrastruktur"], ["literal", ["fritliggende_sti", "vej_med_cykelsti"]]] : null
+    })
     document.getElementById("filter").addEventListener("ruter:legend-change", (e) => {
       roads.setAttribute("hide", e.detail.hidden.join(" "))
     })

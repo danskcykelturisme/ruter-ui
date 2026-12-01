@@ -5,11 +5,18 @@ let counter = 0
 /**
  * Base class for elements that draw into the nearest <ruter-map>.
  * Subclasses implement addLayers(map, beforeId) and layerIds(), and may
- * implement applyTheme(map) and clickLayerId().
+ * implement applyTheme(map), clickLayerId() and wireMap(map) (more
+ * layer-scoped listeners, added once per map, before the click ones).
+ *
+ * clickLayerId()'s features fire ruter:feature-click and show a pointer
+ * cursor. With the global `inert` attribute an overlay takes no pointer
+ * input: no cursor, no events (still drawn). The cursor the canvas had
+ * before (an app's crosshair, say) comes back when the pointer leaves.
  */
 export class RuterOverlay extends LitElement {
   #mapEl = null
   #wiredMap = null
+  #cursorBefore = null
 
   constructor() {
     super()
@@ -74,9 +81,12 @@ export class RuterOverlay extends LitElement {
   #wire(map) {
     if (this.#wiredMap === map) return
     this.#wiredMap = map
+    this.#cursorBefore = null
+    this.wireMap?.(map)
     const layerId = this.clickLayerId?.()
     if (!layerId) return
     map.on("click", layerId, (e) => {
+      if (this.hasAttribute("inert")) return
       const feature = e.features?.[0]
       this.dispatchEvent(
         new CustomEvent("ruter:feature-click", {
@@ -86,7 +96,16 @@ export class RuterOverlay extends LitElement {
         })
       )
     })
-    map.on("mouseenter", layerId, () => (map.getCanvas().style.cursor = "pointer"))
-    map.on("mouseleave", layerId, () => (map.getCanvas().style.cursor = ""))
+    map.on("mouseenter", layerId, () => {
+      if (this.hasAttribute("inert") || this.#cursorBefore !== null) return
+      const style = map.getCanvas().style
+      this.#cursorBefore = style.cursor
+      style.cursor = "pointer"
+    })
+    map.on("mouseleave", layerId, () => {
+      if (this.#cursorBefore === null) return
+      map.getCanvas().style.cursor = this.#cursorBefore
+      this.#cursorBefore = null
+    })
   }
 }

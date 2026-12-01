@@ -21,18 +21,23 @@ function eachCoordinate(geojson, fn) {
  *
  * Attributes / properties
  *   src     URL of a GeoJSON document
- *   .data   GeoJSON object (instead of src)
- *   fit     fit the map to the route once loaded
+ *   .data   GeoJSON object (instead of src). Every assignment redraws, even
+ *           of the same object changed in place; null clears the line.
+ *   fit     fit the map to the route each time it's loaded or set
  *   dashed  draw the line dashed
+ *   .fitMap(options)  fit the map to the route now; options go to fitBounds
  *
- * A feature's own `color` property wins over the theme colour.
+ * A feature's own `color` property wins over the theme colour, so a route of
+ * one LineString per edge, each with its own colour, draws as one line in
+ * many colours (the casing is drawn under all of them).
  * Theme tokens: --ruter-route-color, --ruter-route-casing, --ruter-route-width, --ruter-route-casing-width
  * Events: ruter:feature-click { feature, properties, lngLat }
  */
 export class RuterRouteLine extends RuterOverlay {
   static properties = {
     src: { type: String },
-    data: { attribute: false },
+    // Always an update, so an app may hand back the same object it changed.
+    data: { attribute: false, hasChanged: () => true },
     fit: { type: Boolean },
     dashed: { type: Boolean }
   }

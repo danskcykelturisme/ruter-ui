@@ -32,7 +32,7 @@ Prototype.
 
 | Element | Attributes | Events |
 |---|---|---|
-| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change` |
+| `<ruter-map>` | `size`, `center`, `zoom`, `min-zoom`, `max-zoom`, `max-bounds`, `preserve-drawing-buffer`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change` |
 | `<ruter-map-controls>` | `position` (`top-left` \| `top-right` \| `bottom-left` \| `bottom-right`) (CSS only) | none |
 | `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>`, `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `label` | native `click` |
 | `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error` |
@@ -40,8 +40,8 @@ Prototype.
 | `<ruter-map-attribution>` | `open`, `label` | none |
 | `<ruter-map-terrain>` | `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | none |
 | `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel`, `disabled` | native `click` |
-| `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
-| `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
+| `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
+| `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
 | `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:panel-toggle` |
 | `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
@@ -104,9 +104,24 @@ the old mode down first; an unknown value warns and falls back to the default.
 
 Full attribute docs are in each element's source header. `<ruter-map>` exposes `.map` (the
 `maplibregl.Map`) and `.whenReady()`, so apps keep full MapLibre access for anything app-specific.
+`min-zoom`, `max-zoom` and `max-bounds` (`west,south,east,north`) limit the view and follow attribute changes;
+`preserve-drawing-buffer` keeps the canvas after each frame, so `window.print()` and `toDataURL()` see the map.
+Any other `maplibregl.Map` option goes in `.mapOptions`, set before the element connects; the attributes win over it.
 
 Overlays (`<ruter-taxonomy-layer>`, `<ruter-route-line>`) draw beneath the basemap labels, in DOM order,
-and re-attach themselves whenever the basemap style changes.
+and re-attach themselves whenever the basemap style changes. Their features fire `ruter:feature-click`
+with a pointer cursor; the global `inert` attribute turns all pointer input off (while a route planner owns
+map clicks, say) and leaves the canvas cursor alone.
+
+`<ruter-taxonomy-layer interactive>` highlights the road under the pointer and selects one on click, from
+zoom `interactive-min-zoom` (10) up, as a solid line over a soft glow (`--ruter-map-highlight`,
+`--ruter-map-highlight-glow`). `selected` holds the selected road's feature id and reflects, so a deep link can be
+rendered selected; `.select(id)` / `.clearSelection()` do it from code, and every change fires
+`ruter:feature-select { id, feature, properties, lngLat }` (`feature` and `lngLat` only from a click).
+`.filter` takes a MapLibre filter expression ANDed with `hide`, for filters `hide` can't express (an
+`infrastruktur` code list, say); it is kept across style reloads and covers the hit area and highlight too.
+`<ruter-route-line>` draws each feature in its own `color` property when it has one, so a route of one
+LineString per edge draws in many colours; every `.data` assignment redraws.
 
 `<ruter-panel>` is the panel over the map for what was clicked (a route, a road segment, a host):
 a card at one side of the map, full height, on wider screens, and a bottom sheet on phones (under 640px),
@@ -229,7 +244,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`
-- **State:** `open` on `<ruter-panel>`; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
+- **State:** `open` on `<ruter-panel>`; `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state
+  `hover` / `selected` on its source; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
@@ -240,7 +256,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
-  `ruter:geolocate-error`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
+  `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
 
 ## Theming
@@ -276,7 +292,8 @@ Set `--ruter-control-sm`, `--ruter-control-md` and `--ruter-control-lg` to chang
 heights everywhere at once; use them for an app's own buttons and inputs so they line up with ruter controls.
 Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accordion entries aren't hidden under it.
 Map colours are read from CSS custom properties at runtime, so map theming is pure CSS too:
-`--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, and per-entry
+`--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, the road highlight
+`--ruter-map-highlight`, `--ruter-map-highlight-glow` and their `-width`s, and per-entry
 data overrides `--ruter-suitability-<key>`, `--ruter-surface-<key>`, `--ruter-transport-<key>`.
 `--ruter-map-scrim` tints a locked map and `--ruter-map-hint-scrim` sits behind the cooperative gestures hint.
 Components re-read tokens when a `class`, `style`, `data-theme` or `lang` attribute changes above

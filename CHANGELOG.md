@@ -4,6 +4,39 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-map>`: `min-zoom`, `max-zoom` and `max-bounds="west,south,east,north"` limit the view, and
+  follow attribute changes. `preserve-drawing-buffer` keeps the canvas after each frame, so
+  `window.print()` and `canvas.toDataURL()` see the map; it sets MapLibre 5+'s
+  `canvasContextAttributes.preserveDrawingBuffer` as well as 4.x's top-level option (5+ ignores the
+  top-level one). `.mapOptions` passes any other `maplibregl.Map` option, read when the map is
+  created; the attributes win over it, and `container`, `style` and `attributionControl` stay the
+  element's own.
+- `<ruter-taxonomy-layer interactive>`: hovering a road highlights it and clicking selects it, with a
+  pointer cursor, from `interactive-min-zoom` (default 10) up. The highlight is MapLibre feature-state
+  `hover` / `selected`, drawn as a solid line over a soft glow: new tokens `--ruter-map-highlight`
+  (`#3b82f6`), `--ruter-map-highlight-width` (4), `--ruter-map-highlight-glow` (`#93c5fd` at 50%) and
+  `--ruter-map-highlight-glow-width` (12).
+- `<ruter-taxonomy-layer selected="…">`: the selected road's feature id, reflected, so a deep link can
+  be rendered selected, with or without `interactive`. `.select(id)` and `.clearSelection()` do it from
+  code (without moving the map). Each change after the first render fires
+  `ruter:feature-select { id, feature, properties, lngLat, source }`; `feature`, `properties` and
+  `lngLat` are `null` unless a click made it, `id` is `null` when cleared. The selection survives style
+  reloads.
+- `<ruter-taxonomy-layer>` `.filter`: a MapLibre filter expression ANDed with `hide`, for what `hide`
+  can't express (an `infrastruktur` code list, say). Kept across style reloads and applied to the hit
+  area and highlight too. Assigning the same array again re-applies it.
+- `<ruter-taxonomy-layer>` roads get a 16px invisible hit area, so `ruter:feature-click` no longer needs
+  a pixel-perfect click on a thin line.
+- Overlays (`<ruter-taxonomy-layer>`, `<ruter-route-line>`) honour the global `inert` attribute: no
+  pointer cursor, hover, selection or `ruter:feature-click`, for while an app owns map clicks. Leaving
+  a feature now puts back the canvas cursor the overlay found (an app's `crosshair`, say) instead of
+  clearing it.
+- `<ruter-route-line>`: every `.data` assignment redraws, also of the same object changed in place, so
+  recolouring a route of one LineString per edge (each with its own `color`) is one assignment. `fit`
+  fits on each assignment; `.fitMap(options)` is now documented.
+
 ## 0.8.0
 
 - **Breaking** `<ruter-dropdown-menu>`: the trigger is now any element marked `data-part="trigger"`, and
