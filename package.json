@@ -6,7 +6,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --serve",
-    "build:pages": "node scripts/build.mjs && node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build.mjs && node scripts/build-pages.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test"
   },
   "license": "UNLICENSED",
   "type": "module",
@@ -14,6 +17,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "esbuild": "^0.28.2",
     "maplibre-gl": "^6.20.0"
   },

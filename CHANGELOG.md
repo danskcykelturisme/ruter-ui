@@ -13,6 +13,8 @@ API: changing or removing any of them is a major version.
   Linked cards lift on hover and show the focus ring when the link has keyboard focus.
 - Tokens: `--ruter-text-xl`, `--ruter-space-5`, `--ruter-radius-lg`, `--ruter-card-media-width` and
   `--ruter-card-media-ratio`.
+- Tests: unit tests for `taxonomy.js`, Playwright tests for the docs site and the dropdown menu,
+  accordion and legend, run on every pull request.
 
 ## 0.4.0
 
