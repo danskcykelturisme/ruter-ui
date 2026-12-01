@@ -417,6 +417,31 @@
     transition: border-color 0.15s, background-color 0.15s;
   }
 
+  /* control-icon: our icons in MapLibre's buttons, the same size as the lock icon */
+  ruter-map .maplibregl-ctrl button .maplibregl-ctrl-icon {
+    display: grid;
+    place-items: center;
+    color: var(--ruter-ink);
+  }
+
+  ruter-map .maplibregl-ctrl-icon > [data-part="control-icon"] {
+    --ruter-icon-size: calc(var(--_ruter-control-height) * 0.56 - 4px);
+  }
+
+  ruter-map .maplibregl-ctrl button.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon {
+    color: var(--ruter-accent);
+  }
+
+  ruter-map .maplibregl-ctrl-attrib-button {
+    color: var(--ruter-ink-soft);
+  }
+
+  ruter-map .maplibregl-ctrl-attrib-button > [data-part="control-icon"] {
+    --ruter-icon-size: 16px;
+    display: block;
+    margin: 4px;
+  }
+
   ruter-map .maplibregl-ctrl-group button:hover {
     background-color: var(--ruter-paper);
     border-color: var(--ruter-accent);

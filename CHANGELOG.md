@@ -13,6 +13,11 @@ API: changing or removing any of them is a major version.
   `prefers-reduced-motion`), via `::details-content`; browsers without it still snap. The space
   below the content is now a `::after` on the `content` part instead of padding. Clicking a
   trigger no longer selects its text.
+- `<ruter-map>`: MapLibre's control buttons (zoom, geolocate, fullscreen, the compact attribution's
+  info button, and the same controls an app adds itself) draw a `<ruter-icon>` (`control-icon`
+  part) instead of MapLibre's built-in pictures: `plus`, `minus`, `locate` / `locate-fixed`,
+  `maximize` / `minimize`, `info`. They follow the button's state and take its text colour; the
+  theme sizes them like the lock icon and colours a tracking geolocate button with the accent.
 
 ## 0.7.0
 

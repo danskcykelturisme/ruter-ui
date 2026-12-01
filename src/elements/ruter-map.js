@@ -76,6 +76,25 @@ const LOCK_HANDLERS = [
   "touchPitch"
 ]
 
+// MapLibre's control buttons and the <ruter-icon> each one gets in place of
+// MapLibre's own picture. MapLibre swaps classes as the state changes
+// (fullscreen ↔ shrink, the geolocate states), and the first class that
+// matches wins, so state classes come before the base class.
+const CONTROL_ICONS = [
+  ["maplibregl-ctrl-zoom-in", "plus"],
+  ["maplibregl-ctrl-zoom-out", "minus"],
+  ["maplibregl-ctrl-geolocate-active", "locate-fixed"],
+  ["maplibregl-ctrl-geolocate-background", "locate-fixed"],
+  ["maplibregl-ctrl-geolocate", "locate"],
+  ["maplibregl-ctrl-shrink", "minimize"],
+  ["maplibregl-ctrl-fullscreen", "maximize"],
+  ["maplibregl-ctrl-attrib-button", "info"]
+]
+
+function controlIconName(button) {
+  return CONTROL_ICONS.find(([cls]) => button.classList.contains(cls))?.[1]
+}
+
 function parseLngLat(value, fallback) {
   const parts = String(value ?? "").split(",").map(Number)
   return parts.length === 2 && parts.every(Number.isFinite) ? parts : fallback
@@ -87,6 +106,12 @@ function parseLngLat(value, fallback) {
  * Unstyled: it renders one child, [data-part="canvas"], for MapLibre. Overlay
  * elements inside it (<ruter-taxonomy-layer>, <ruter-route-line>) attach
  * themselves, drawn under the basemap labels in DOM order.
+ *
+ * MapLibre's control buttons (zoom, geolocate, fullscreen, the compact
+ * attribution's info button, and the same controls an app adds itself) draw
+ * a <ruter-icon data-part="control-icon"> instead of MapLibre's picture:
+ * plus, minus, locate / locate-fixed (while tracking), maximize / minimize,
+ * info. They take the button's text colour.
  *
  * Attributes
  *   center         "lng,lat"                      default "10.4,56.1" (Denmark)
@@ -176,6 +201,7 @@ export class RuterMap extends LitElement {
   #unlocked = false
   #suspended = new Set()
   #pulsing = false
+  #controlObserver = null
 
   constructor() {
     super()
@@ -246,6 +272,8 @@ export class RuterMap extends LitElement {
     // A move (e.g. Turbo permanent elements) reconnects in the same task; only tear down on a real removal.
     queueMicrotask(() => {
       if (this.isConnected || !this.map) return
+      this.#controlObserver?.disconnect()
+      this.#controlObserver = null
       this.map.remove()
       this.map = null
       this.#suspended.clear()
@@ -422,12 +450,39 @@ export class RuterMap extends LitElement {
       new maplibregl.AttributionControl({ compact: true, customAttribution: this.attribution || DEFAULT_ATTRIBUTION }),
       "bottom-right"
     )
+    this.#watchControlIcons()
 
     map.on("style.load", () => this.#attachOverlays())
     map.once("load", () => {
       this.#resolveReady(map)
       this.dispatchEvent(new CustomEvent("ruter:map-ready", { bubbles: true, detail: { map } }))
     })
+  }
+
+  // Draws our icons in MapLibre's control buttons, and keeps them in step as
+  // MapLibre changes a button's state or the app adds controls of its own.
+  #watchControlIcons() {
+    const container = this.map.getContainer().querySelector(".maplibregl-control-container")
+    if (!container) return
+    const sync = () => {
+      for (const button of container.querySelectorAll("button, summary")) {
+        const name = controlIconName(button)
+        if (!name) continue
+        // Buttons hold MapLibre's picture in a span; the attribution button draws it itself.
+        const host = button.querySelector(":scope > .maplibregl-ctrl-icon") ?? button
+        let icon = host.querySelector(':scope > ruter-icon[data-part="control-icon"]')
+        if (!icon) {
+          icon = document.createElement("ruter-icon")
+          icon.dataset.part = "control-icon"
+          host.style.backgroundImage = "none"
+          host.append(icon)
+        }
+        if (icon.getAttribute("name") !== name) icon.setAttribute("name", name)
+      }
+    }
+    sync()
+    this.#controlObserver = new MutationObserver(sync)
+    this.#controlObserver.observe(container, { subtree: true, childList: true, attributeFilter: ["class"] })
   }
 
   async #loadStyle() {
