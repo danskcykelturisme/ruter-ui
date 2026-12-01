@@ -235,6 +235,17 @@ theme switch (base theme or the "lab" extension in `demo/lab-extension.css`) car
 - `demo/docs.js` and `demo/docs.css`: the shell. Add a page by adding it to the `nav` list in `docs.js`.
 - Map pages use lab.ruter.dk's production tile server and a sample route (`demo/sample-route.geojson`).
 
+### GitHub Pages
+
+`.github/workflows/pages.yml` publishes the docs site on every push to `main`, via `npm run build:pages`
+(`scripts/build-pages.mjs` assembles `_site/`). It is skipped while the repository is private, since the
+Free plan has no Pages for private repositories. To turn it on: make the repository public, set
+Settings → Pages → Source to "GitHub Actions", add the Pages domain to the Protomaps key's allowed
+origins, and check the tile server accepts requests from it.
+
+The published site leaves out Kontrapunkt Miki (fonts and map glyphs), which is licensed: text falls back to
+the system font and map labels to the basemap's. Check Miki's licence before publishing it.
+
 ## Not done yet
 
 - Tested against MapLibre 6.20 only. ruter.dk's web_app pages are on 4.7.1.
