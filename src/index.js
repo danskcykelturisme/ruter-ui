@@ -42,7 +42,7 @@ export {
 }
 
 // <ruter-map> first, so overlays and controls find an upgraded parent.
-// <ruter-map-controls>, <ruter-badge>, <ruter-button>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
+// <ruter-map-controls>, <ruter-badge>, <ruter-button>, <ruter-button-group>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
 const elements = {
   "ruter-map": RuterMap,
   "ruter-map-zoom-in": RuterMapZoomIn,

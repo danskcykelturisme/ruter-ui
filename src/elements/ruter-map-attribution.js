@@ -67,6 +67,8 @@ export class RuterMapAttribution extends RuterMapControl {
         expanded: this.open,
         controls: this.#id,
         disabled: false,
+        shape: "pill",
+        size: "sm",
         onClick: () => (this.open = !this.open)
       })}<div data-part="text" id=${this.#id} ?hidden=${!this.open}>${unsafeHTML(this.credits.join(" · "))}</div>`
   }

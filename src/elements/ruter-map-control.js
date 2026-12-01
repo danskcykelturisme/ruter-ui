@@ -102,9 +102,10 @@ export class RuterMapControl extends LitElement {
   }
 
   // The button every control draws. pressed / expanded: true, false, or
-  // undefined for no aria-pressed / aria-expanded.
-  renderButton({ icon, label, onClick, disabled = !this.#map, pressed, expanded, controls, iconStyle }) {
-    return html`<button
+  // undefined for no aria-pressed / aria-expanded. shape and size go on the
+  // <ruter-button>; without size it takes the map's.
+  renderButton({ icon, label, onClick, disabled = !this.#map, pressed, expanded, controls, iconStyle, shape, size }) {
+    return html`<ruter-button variant="outline" square shape=${shape || nothing} size=${size || nothing}><button
       type="button"
       data-part="button"
       aria-label=${label}
@@ -114,7 +115,7 @@ export class RuterMapControl extends LitElement {
       aria-controls=${controls || nothing}
       ?disabled=${disabled}
       @click=${onClick}
-    ><ruter-icon data-part="icon" name=${icon} style=${iconStyle || nothing}></ruter-icon></button>`
+    ><ruter-icon data-part="icon" name=${icon} style=${iconStyle || nothing}></ruter-icon></button></ruter-button>`
   }
 
   // data-state on the host, for styling

@@ -19,8 +19,7 @@ API: changing or removing any of them is a major version.
   accent's are.
 - `<ruter-button variant="surface">`: white, a 2px border and a shadow, the look of
   `<ruter-map>`'s lock button, for an app's buttons over a map. The lock button reads the same
-  values, so the two stay alike. (The map controls are cards; an app's own control is a
-  `<ruter-map-button>`.)
+  values, so the two stay alike.
 - `<ruter-button square>`: as wide as it is tall, for an icon on its own; a circle with
   `shape="pill"`.
 - `<ruter-button inset>`: a negative margin the size of the padding (bare for all sides, or any of
@@ -51,9 +50,11 @@ API: changing or removing any of them is a major version.
   `<ruter-map-geolocate>`, `<ruter-map-fullscreen>`, `<ruter-map-scale>`, `<ruter-map-attribution>`,
   `<ruter-map-terrain>`, `<ruter-map-globe>`, and `<ruter-map-button>` for an app's own button (a filter
   panel, a points-of-interest toggle; `pressed` / `expanded` / `panel`). Each draws a native `<button>`
-  (`button` part) with a `<ruter-icon>` (`icon` part), labelled by `lang` (da, en, de) or `label`.
+  (`button` part) with a `<ruter-icon>` (`icon` part) in a `<ruter-button variant="outline" square>`
+  on a white fill with a soft shadow, at the map's `size` (36px at md); pressed or expanded takes the
+  accent, labelled by `lang` (da, en, de) or `label`.
   - Apps place them in `<ruter-map-controls position="top-left|top-right|bottom-left|bottom-right">`
-    (CSS only), which may hold any content; `[data-part="group"]` makes one card of several.
+    (CSS only), which may hold any content; a `<ruter-button-group>` joins several.
   - `controls` still works, as a shorthand for the areas the map draws itself (`data-generated`) until
     the app places its own: `zoom` (as before), `compass`, `geolocate`, `fullscreen`, `globe`, `scale`.
   - The attribution is `<ruter-map-attribution>`: the basemap's credits, then `attribution`. It starts
@@ -63,11 +64,15 @@ API: changing or removing any of them is a major version.
   - Fullscreen covers the window where the browser has no element full screen (iPhone Safari):
     `data-fullscreen="native|pseudo"` on the map, `ruter:map-fullscreen-change { fullscreen }`.
   - Terrain needs elevation data: `source`, or `src` / `tiles` with `encoding`. Globe needs MapLibre 5.
-  - Theme: lab's control cards (surface, 12px radius, shadow, 4px padding, a rule between grouped
-    controls), with the accent's soft tint on hover and on pressed or expanded buttons. The theme no
+  - The theme no
     longer styles MapLibre's own control CSS, so a MapLibre control an app adds keeps MapLibre's look.
+- `<ruter-button-group>` (CSS only): joins buttons into one bar, or a column with
+  `orientation="vertical"`, with one border between buttons and only the ends rounded. It holds
+  `<ruter-button>`s or map controls; a group of surface buttons or map controls casts one shadow.
 - Icons: `navigation-2` (the compass needle), `globe`, `locate-off`.
 - Theme: the `gestures="locked"` lock label drops its grey outer ring; the white ring stays.
+- Theme: a locked map's scrim now covers its controls and legend too, with the lock button on top.
+  An open `<ruter-panel>` stays above it.
 
 ## 0.7.0
 

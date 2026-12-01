@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button Group · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Button Group</h1>
+    <p class="lede">Related <a href="button.html"><code>&lt;ruter-button&gt;</code></a>s joined into one bar: one border between buttons, and only the ends rounded. CSS only.</p>
+
+    <div class="preview" lang="da">
+      <ruter-button-group role="group" aria-label="Rute">
+        <ruter-button variant="outline"><button type="button"><ruter-icon data-part="icon" name="download"></ruter-icon>Hent GPX</button></ruter-button>
+        <ruter-button variant="outline"><button type="button"><ruter-icon data-part="icon" name="share-2"></ruter-icon>Del</button></ruter-button>
+        <ruter-button variant="outline" square><button type="button" aria-label="Udskriv"><ruter-icon data-part="icon" name="printer"></ruter-icon></button></ruter-button>
+      </ruter-button-group>
+    </div>
+    <p>Give the group <code>role="group"</code> and an <code>aria-label</code> when the buttons belong together as one thing.</p>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Vertical</h3>
+    <p><code>orientation="vertical"</code> stacks them: the map's zoom buttons are a vertical group.</p>
+    <div class="preview" lang="da">
+      <ruter-button-group orientation="vertical" role="group" aria-label="Zoom">
+        <ruter-button variant="outline" square><button type="button" aria-label="Zoom ind"><ruter-icon data-part="icon" name="plus"></ruter-icon></button></ruter-button>
+        <ruter-button variant="outline" square><button type="button" aria-label="Zoom ud"><ruter-icon data-part="icon" name="minus"></ruter-icon></button></ruter-button>
+      </ruter-button-group>
+    </div>
+
+    <h3>Surface</h3>
+    <p>Surface buttons over a map or a photo: the group casts one shadow rather than one per button.</p>
+    <div class="preview" data-tone="paper" lang="da">
+      <ruter-button-group role="group" aria-label="Visning">
+        <ruter-button variant="surface"><button type="button" aria-pressed="true"><ruter-icon data-part="icon" name="map-pin"></ruter-icon>Kort</button></ruter-button>
+        <ruter-button variant="surface"><button type="button" aria-pressed="false"><ruter-icon data-part="icon" name="list"></ruter-icon>Liste</button></ruter-button>
+      </ruter-button-group>
+    </div>
+
+    <h3>Map controls</h3>
+    <p>Map controls are <code>&lt;ruter-button&gt;</code>s, so a group joins them too. See <a href="map.html#controls">Map</a>.</p>
+    <div class="preview" lang="da">
+      <ruter-map basemap="none" style="height: 240px; inline-size: 100%">
+        <ruter-map-controls position="top-right">
+          <ruter-button-group orientation="vertical">
+            <ruter-map-zoom-in></ruter-map-zoom-in>
+            <ruter-map-zoom-out></ruter-map-zoom-out>
+          </ruter-button-group>
+          <ruter-button-group orientation="vertical">
+            <ruter-map-compass></ruter-map-compass>
+            <ruter-map-fullscreen></ruter-map-fullscreen>
+          </ruter-button-group>
+        </ruter-map-controls>
+      </ruter-map>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>orientation</code></td><td><code>horizontal</code> | <code>vertical</code></td><td><code>horizontal</code></td><td>A bar or a column.</td></tr>
+      </tbody>
+    </table>
+    <p>Children are <code>&lt;ruter-button&gt;</code>s or map controls. Size, variant and colour stay on each button.</p>
+  </main>
+</body>
+</html>

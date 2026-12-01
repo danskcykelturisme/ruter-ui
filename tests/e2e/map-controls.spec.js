@@ -27,7 +27,7 @@ test.describe("placement", () => {
     await mount(page, `<ruter-map basemap="none" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
     await ready(page)
 
-    await expect(page.locator('ruter-map-controls[position="top-right"][data-generated] > [data-part="group"] > *')).toHaveCount(2)
+    await expect(page.locator('ruter-map-controls[position="top-right"][data-generated] > ruter-button-group[orientation="vertical"] > *')).toHaveCount(2)
     await expect(page.locator("ruter-map-zoom-in")).toHaveCount(1)
     await expect(page.locator("ruter-map-zoom-out")).toHaveCount(1)
     await expect(page.locator('ruter-map-controls[position="bottom-right"][data-generated] > ruter-map-attribution')).toHaveCount(1)
@@ -45,8 +45,8 @@ test.describe("placement", () => {
     await ready(page)
 
     const topRight = page.locator('ruter-map-controls[position="top-right"] > *')
-    expect(await topRight.evaluateAll((els) => els.map((el) => el.localName === "div" ? "group" : el.localName))).toEqual([
-      "group",
+    expect(await topRight.evaluateAll((els) => els.map((el) => el.localName))).toEqual([
+      "ruter-button-group",
       "ruter-map-compass",
       "ruter-map-geolocate",
       "ruter-map-fullscreen",
@@ -123,6 +123,20 @@ test.describe("placement", () => {
     expect([map.x + map.width - (topRight.x + topRight.width), topRight.y - map.y]).toEqual([inset, inset])
     expect([bottomLeft.x - map.x, map.y + map.height - (bottomLeft.y + bottomLeft.height)]).toEqual([inset, inset])
     expect(map.x + map.width - (bottomRight.x + bottomRight.width)).toBe(inset)
+  })
+
+  test("controls are outline buttons at the map's size", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" controls="zoom compass" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    await expect(page.locator('ruter-map-compass > ruter-button[variant="outline"][square] > button[data-part="button"]')).toHaveCount(1)
+
+    const box = () =>
+      page.locator('ruter-map-compass [data-part="button"]').evaluate((b) => [b.offsetWidth, b.offsetHeight])
+    expect(await box()).toEqual([36, 36])
+    for (const [size, px] of [["sm", 28], ["lg", 44]]) {
+      await page.locator("ruter-map").evaluate((map, size) => map.setAttribute("size", size), size)
+      expect(await box()).toEqual([px, px])
+    }
   })
 
   test("a control outside a map warns and stays disabled", async ({ page }) => {

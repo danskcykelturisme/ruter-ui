@@ -5,7 +5,7 @@ const LABEL = { da: "Zoom ind", en: "Zoom in", de: "Vergrößern" }
 /**
  * <ruter-map-zoom-in> — zooms the map in one level. Disabled at the map's
  * maximum zoom. Place it in a <ruter-map-controls>, usually in a
- * [data-part="group"] with <ruter-map-zoom-out>.
+ * <ruter-button-group orientation="vertical"> with <ruter-map-zoom-out>.
  *
  * Attributes: label (default by lang: "Zoom ind" / "Zoom in")
  * Parts: button, icon (plus)
