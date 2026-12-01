@@ -18,8 +18,9 @@ API: changing or removing any of them is a major version.
   and `--ruter-on-danger`; the strong and soft shades are worked out from `--ruter-danger` as the
   accent's are.
 - `<ruter-button variant="surface">`: white, a 2px border and a shadow, the look of
-  `<ruter-map>`'s own buttons, for an app's buttons over a map. The map's buttons now read the
-  same values, so the two stay alike.
+  `<ruter-map>`'s lock button, for an app's buttons over a map. The lock button reads the same
+  values, so the two stay alike. (The map controls are cards; an app's own control is a
+  `<ruter-map-button>`.)
 - `<ruter-button square>`: as wide as it is tall, for an icon on its own; a circle with
   `shape="pill"`.
 - `<ruter-button inset>`: a negative margin the size of the padding (bare for all sides, or any of
@@ -45,16 +46,27 @@ API: changing or removing any of them is a major version.
   trigger no longer selects its text.
 - Theme: hovering a locked `<ruter-map gestures="locked">` shows the lock button's hover styles
   (icon and label), since a click anywhere on it activates the map.
-- `<ruter-map>`: MapLibre's control buttons (zoom, geolocate, fullscreen, the compact attribution's
-  info button, and the same controls an app adds itself) draw a `<ruter-icon>` (`control-icon`
-  part) instead of MapLibre's built-in pictures: `plus`, `minus`, `locate` / `locate-fixed`,
-  `maximize` / `minimize`, `info`. They follow the button's state and take its text colour; the
-  theme sizes them like the lock icon and colours a tracking geolocate button with the accent.
-- `<ruter-map>`: the attribution starts shut, as just its info button; MapLibre used to open it
-  until the first drag.
-- Theme: the attribution's info button no longer jumps 4px when toggled on pages with a
-  `box-sizing: border-box` reset, and a hovered or focused zoom-out button shows its accent border
-  and focus ring all round instead of losing the top edge to the zoom-in button.
+- `<ruter-map>`'s controls are now our own elements instead of MapLibre's, so ruter.dk and lab show
+  the same ones: `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>`,
+  `<ruter-map-geolocate>`, `<ruter-map-fullscreen>`, `<ruter-map-scale>`, `<ruter-map-attribution>`,
+  `<ruter-map-terrain>`, `<ruter-map-globe>`, and `<ruter-map-button>` for an app's own button (a filter
+  panel, a points-of-interest toggle; `pressed` / `expanded` / `panel`). Each draws a native `<button>`
+  (`button` part) with a `<ruter-icon>` (`icon` part), labelled by `lang` (da, en, de) or `label`.
+  - Apps place them in `<ruter-map-controls position="top-left|top-right|bottom-left|bottom-right">`
+    (CSS only), which may hold any content; `[data-part="group"]` makes one card of several.
+  - `controls` still works, as a shorthand for the areas the map draws itself (`data-generated`) until
+    the app places its own: `zoom` (as before), `compass`, `geolocate`, `fullscreen`, `globe`, `scale`.
+  - The attribution is `<ruter-map-attribution>`: the basemap's credits, then `attribution`. It starts
+    shut, as before. The map draws one bottom-right unless the app places its own.
+  - Geolocate follows the position until the map is moved (`data-state="off|locating|active|background|error|unavailable"`),
+    draws `user-location` and `accuracy` parts on the map, and fires `ruter:geolocate` and `ruter:geolocate-error`.
+  - Fullscreen covers the window where the browser has no element full screen (iPhone Safari):
+    `data-fullscreen="native|pseudo"` on the map, `ruter:map-fullscreen-change { fullscreen }`.
+  - Terrain needs elevation data: `source`, or `src` / `tiles` with `encoding`. Globe needs MapLibre 5.
+  - Theme: lab's control cards (surface, 12px radius, shadow, 4px padding, a rule between grouped
+    controls), with the accent's soft tint on hover and on pressed or expanded buttons. The theme no
+    longer styles MapLibre's own control CSS, so a MapLibre control an app adds keeps MapLibre's look.
+- Icons: `navigation-2` (the compass needle), `globe`, `locate-off`.
 - Theme: the `gestures="locked"` lock label drops its grey outer ring; the white ring stays.
 
 ## 0.7.0

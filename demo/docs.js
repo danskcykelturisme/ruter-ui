@@ -32,7 +32,7 @@
     {
       title: "Map",
       items: [
-        { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and controls." },
+        { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and our own controls." },
         { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
         { name: "Panel", href: "components/panel.html", text: "A panel over the map for what was clicked." },
         { name: "Route Line", href: "components/route-line.html", text: "One or more routes drawn on a map." },
@@ -44,6 +44,9 @@
   const EVENTS = [
     "ruter:map-ready",
     "ruter:map-lock-change",
+    "ruter:map-fullscreen-change",
+    "ruter:geolocate",
+    "ruter:geolocate-error",
     "ruter:feature-click",
     "ruter:legend-change",
     "ruter:accordion-toggle",

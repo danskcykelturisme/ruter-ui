@@ -20,9 +20,6 @@ const CARTO_STYLE = {
   layers: [{ id: "basemap", type: "raster", source: "carto" }]
 }
 
-const DEFAULT_ATTRIBUTION =
-  '&copy; <a href="https://cykelturisme.dk" target="_blank" rel="noopener">Dansk Cykelturisme</a>'
-
 // gestures="…": what each mode turns on. A mode is a set of features, so a
 // future hybrid (e.g. "locked-cooperative": locked until clicked, then
 // cooperative) is one more entry here.
@@ -76,24 +73,18 @@ const LOCK_HANDLERS = [
   "touchPitch"
 ]
 
-// MapLibre's control buttons and the <ruter-icon> each one gets in place of
-// MapLibre's own picture. MapLibre swaps classes as the state changes
-// (fullscreen ↔ shrink, the geolocate states), and the first class that
-// matches wins, so state classes come before the base class.
-const CONTROL_ICONS = [
-  ["maplibregl-ctrl-zoom-in", "plus"],
-  ["maplibregl-ctrl-zoom-out", "minus"],
-  ["maplibregl-ctrl-geolocate-active", "locate-fixed"],
-  ["maplibregl-ctrl-geolocate-background", "locate-fixed"],
-  ["maplibregl-ctrl-geolocate", "locate"],
-  ["maplibregl-ctrl-shrink", "minimize"],
-  ["maplibregl-ctrl-fullscreen", "maximize"],
-  ["maplibregl-ctrl-attrib-button", "info"]
-]
-
-function controlIconName(button) {
-  return CONTROL_ICONS.find(([cls]) => button.classList.contains(cls))?.[1]
+// controls="…": the shorthand's names and the controls each one stands for.
+// zoom is the zoom-in / zoom-out pair, in one group.
+const SHORTHAND = {
+  zoom: html`<div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>`,
+  compass: html`<ruter-map-compass></ruter-map-compass>`,
+  geolocate: html`<ruter-map-geolocate></ruter-map-geolocate>`,
+  fullscreen: html`<ruter-map-fullscreen></ruter-map-fullscreen>`,
+  globe: html`<ruter-map-globe></ruter-map-globe>`
 }
+
+// Elements whose arrival or departure changes what the map draws itself
+const OWN_CONTROLS = new Set(["ruter-map-controls", "ruter-map-attribution"])
 
 function parseLngLat(value, fallback) {
   const parts = String(value ?? "").split(",").map(Number)
@@ -107,12 +98,26 @@ function parseLngLat(value, fallback) {
  * elements inside it (<ruter-taxonomy-layer>, <ruter-route-line>) attach
  * themselves, drawn under the basemap labels in DOM order.
  *
- * MapLibre's control buttons (zoom, geolocate, fullscreen, the compact
- * attribution's info button, and the same controls an app adds itself) draw
- * a <ruter-icon data-part="control-icon"> instead of MapLibre's picture:
- * plus, minus, locate / locate-fixed (while tracking), maximize / minimize,
- * info. They take the button's text colour. The attribution starts shut:
- * the info button opens it.
+ * Controls are our own elements, not MapLibre's: <ruter-map-zoom-in>,
+ * <ruter-map-zoom-out>, <ruter-map-compass>, <ruter-map-geolocate>,
+ * <ruter-map-fullscreen>, <ruter-map-scale>, <ruter-map-attribution>,
+ * <ruter-map-terrain>, <ruter-map-globe> and <ruter-map-button> for an app's
+ * own. An app places them in corner areas; a [data-part="group"] makes one
+ * card of several:
+ *
+ *   <ruter-map>
+ *     <ruter-map-controls position="top-right">
+ *       <div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>
+ *       <ruter-map-fullscreen></ruter-map-fullscreen>
+ *     </ruter-map-controls>
+ *   </ruter-map>
+ *
+ * <ruter-map-controls position="top-left|top-right|bottom-left|bottom-right">
+ * is CSS only (default top-right) and may hold any content, a logo say.
+ * Until the app places a <ruter-map-controls> of its own, the map draws the
+ * ones `controls` lists, marked data-generated. It always draws an
+ * attribution in the bottom-right corner, unless the app places its own
+ * <ruter-map-attribution>.
  *
  * Attributes
  *   center         "lng,lat"                      default "10.4,56.1" (Denmark)
@@ -122,8 +127,11 @@ function parseLngLat(value, fallback) {
  *   protomaps-key  Protomaps API key
  *   flavor         Protomaps flavour              default "light"
  *   glyphs         glyph URL template; with --ruter-map-font, labels use that font
- *   controls       space-separated: zoom geolocate fullscreen   default "zoom"
- *   attribution    extra attribution HTML
+ *   controls       shorthand, space-separated: zoom compass geolocate fullscreen globe
+ *                  in a top-right area, scale bottom-left   default "zoom"
+ *                  Ignored once the app places a <ruter-map-controls> itself.
+ *   attribution    the map's own credit (HTML) in <ruter-map-attribution>,
+ *                  after the basemap's       default Dansk Cykelturisme
  *   gestures       how the map takes wheel, drag and touch input (see below)
  *                  absent: MapLibre's default, every gesture on
  *                  locked: click to activate; the map starts locked
@@ -202,7 +210,9 @@ export class RuterMap extends LitElement {
   #unlocked = false
   #suspended = new Set()
   #pulsing = false
-  #controlObserver = null
+  #controls = new Set()
+  #styleLoaded = false
+  #childObserver = null
 
   constructor() {
     super()
@@ -218,6 +228,34 @@ export class RuterMap extends LitElement {
   }
 
   render() {
+    return html`${this.#renderControls()}${this.#renderLock()}`
+  }
+
+  // The areas `controls` asks for, while the app places none of its own, and
+  // the attribution, unless the app places its own.
+  #renderControls() {
+    const own = (selector) => [...this.querySelectorAll(selector)].some((el) => !el.closest("[data-generated]"))
+    const names = own(":scope > ruter-map-controls")
+      ? []
+      : (this.controls || "").split(/\s+/).filter(Boolean)
+    for (const name of names) {
+      if (name !== "scale" && !Object.hasOwn(SHORTHAND, name)) console.warn(`ruter-map: unknown control "${name}" in controls`)
+    }
+    const top = names.filter((name) => Object.hasOwn(SHORTHAND, name)).map((name) => SHORTHAND[name])
+    return html`
+      ${top.length
+        ? html`<ruter-map-controls position="top-right" data-generated>${top}</ruter-map-controls>`
+        : nothing}
+      ${names.includes("scale")
+        ? html`<ruter-map-controls position="bottom-left" data-generated><ruter-map-scale></ruter-map-scale></ruter-map-controls>`
+        : nothing}
+      ${own("ruter-map-attribution")
+        ? nothing
+        : html`<ruter-map-controls position="bottom-right" data-generated><ruter-map-attribution></ruter-map-attribution></ruter-map-controls>`}
+    `
+  }
+
+  #renderLock() {
     if (!this.#mode.lock) return nothing
     const unlocked = this.#unlocked
     const label = unlocked
@@ -262,6 +300,12 @@ export class RuterMap extends LitElement {
     // Passive: while locked, wheel and touch must keep scrolling the page.
     this.addEventListener("wheel", this.#onWheel, { passive: true })
     this.addEventListener("touchstart", this.#onTouchStart, { passive: true })
+    // An app's own control areas or attribution replace the ones the map draws
+    this.#childObserver = new MutationObserver((records) => {
+      const relevant = (nodes) => [...nodes].some((n) => OWN_CONTROLS.has(n.localName) || n.querySelector?.("ruter-map-attribution"))
+      if (records.some((r) => relevant(r.addedNodes) || relevant(r.removedNodes))) this.requestUpdate()
+    })
+    this.#childObserver.observe(this, { childList: true, subtree: true })
     if (!this.map) this.#create()
   }
 
@@ -270,11 +314,13 @@ export class RuterMap extends LitElement {
     this.#unsubscribeTheme?.()
     this.removeEventListener("wheel", this.#onWheel)
     this.removeEventListener("touchstart", this.#onTouchStart)
+    this.#childObserver?.disconnect()
+    this.#childObserver = null
     // A move (e.g. Turbo permanent elements) reconnects in the same task; only tear down on a real removal.
     queueMicrotask(() => {
       if (this.isConnected || !this.map) return
-      this.#controlObserver?.disconnect()
-      this.#controlObserver = null
+      for (const control of this.#controls) control.unbindMap()
+      this.#styleLoaded = false
       this.map.remove()
       this.map = null
       this.#suspended.clear()
@@ -299,6 +345,7 @@ export class RuterMap extends LitElement {
   }
 
   updated(changed) {
+    if (changed.has("attribution")) for (const control of this.#controls) control.requestUpdate()
     if (!this.map) return
     if (changed.has("center") || changed.has("zoom")) {
       this.map.jumpTo({ center: parseLngLat(this.center, this.map.getCenter().toArray()), zoom: this.zoom })
@@ -306,6 +353,17 @@ export class RuterMap extends LitElement {
     if (["basemap", "protomapsKey", "flavor", "glyphs"].some((k) => changed.has(k))) {
       this.#loadStyle()
     }
+  }
+
+  // Controls register themselves; the map hands each one the maplibregl.Map.
+  registerControl(control) {
+    this.#controls.add(control)
+    if (this.map) control.bindMap(this.map, this.#styleLoaded)
+  }
+
+  unregisterControl(control) {
+    this.#controls.delete(control)
+    control.unbindMap()
   }
 
   // Overlays register themselves; the map (re)attaches them on every style load.
@@ -329,6 +387,7 @@ export class RuterMap extends LitElement {
   refreshTheme() {
     if (this.map && this.#styleLang && this.#styleLang !== langFor(this)) this.#loadStyle()
     for (const overlay of this.#overlays) overlay.applyTheme?.(this.map)
+    for (const control of this.#controls) control.requestUpdate() // labels follow lang
     if (this.#mode.lock) this.requestUpdate() // the lock label follows lang
     this.#localiseCooperativeHint()
   }
@@ -441,54 +500,24 @@ export class RuterMap extends LitElement {
     this.map = map
     this.#syncGestures()
 
-    const controls = new Set((this.controls || "").split(/\s+/).filter(Boolean))
-    if (controls.has("zoom")) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right")
-    if (controls.has("geolocate")) {
-      map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), "top-right")
-    }
-    if (controls.has("fullscreen")) map.addControl(new maplibregl.FullscreenControl({ container: this }), "top-right")
-    map.addControl(
-      new maplibregl.AttributionControl({ compact: true, customAttribution: this.attribution || DEFAULT_ATTRIBUTION }),
-      "bottom-right"
-    )
-    // Start with the attribution shut, just its info button. MapLibre opens it
-    // once on its own (until the first drag), and never again once it's compact.
-    const attribution = canvas.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")
-    attribution?.classList.remove("maplibregl-compact-show")
-    attribution?.removeAttribute("open")
-    this.#watchControlIcons()
+    for (const control of this.#controls) control.bindMap(map, false)
 
-    map.on("style.load", () => this.#attachOverlays())
+    map.on("style.load", () => {
+      this.#styleLoaded = true
+      this.#attachOverlays()
+      // One control's failure mustn't keep the others from their new style
+      for (const control of this.#controls) {
+        try {
+          control.notifyStyleLoaded()
+        } catch (error) {
+          console.error(error)
+        }
+      }
+    })
     map.once("load", () => {
       this.#resolveReady(map)
       this.dispatchEvent(new CustomEvent("ruter:map-ready", { bubbles: true, detail: { map } }))
     })
-  }
-
-  // Draws our icons in MapLibre's control buttons, and keeps them in step as
-  // MapLibre changes a button's state or the app adds controls of its own.
-  #watchControlIcons() {
-    const container = this.map.getContainer().querySelector(".maplibregl-control-container")
-    if (!container) return
-    const sync = () => {
-      for (const button of container.querySelectorAll("button, summary")) {
-        const name = controlIconName(button)
-        if (!name) continue
-        // Buttons hold MapLibre's picture in a span; the attribution button draws it itself.
-        const host = button.querySelector(":scope > .maplibregl-ctrl-icon") ?? button
-        let icon = host.querySelector(':scope > ruter-icon[data-part="control-icon"]')
-        if (!icon) {
-          icon = document.createElement("ruter-icon")
-          icon.dataset.part = "control-icon"
-          host.style.backgroundImage = "none"
-          host.append(icon)
-        }
-        if (icon.getAttribute("name") !== name) icon.setAttribute("name", name)
-      }
-    }
-    sync()
-    this.#controlObserver = new MutationObserver(sync)
-    this.#controlObserver.observe(container, { subtree: true, childList: true, attributeFilter: ["class"] })
   }
 
   async #loadStyle() {

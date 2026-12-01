@@ -18,7 +18,12 @@ Prototype.
 ## Components
 
 ```html
-<ruter-map center="12.578,55.686" zoom="13" protomaps-key="…" controls="zoom geolocate fullscreen">
+<ruter-map center="12.578,55.686" zoom="13" protomaps-key="…">
+  <ruter-map-controls position="top-right">
+    <div data-part="group"><ruter-map-zoom-in></ruter-map-zoom-in><ruter-map-zoom-out></ruter-map-zoom-out></div>
+    <ruter-map-geolocate></ruter-map-geolocate>
+    <ruter-map-fullscreen></ruter-map-fullscreen>
+  </ruter-map-controls>
   <ruter-taxonomy-layer tiles="https://…/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf" mode="cycling"></ruter-taxonomy-layer>
   <ruter-route-line src="/routes/42.geojson" fit></ruter-route-line>
   <ruter-legend scale="suitability" reverse toggle></ruter-legend>
@@ -27,7 +32,14 @@ Prototype.
 
 | Element | Attributes | Events |
 |---|---|---|
-| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change` |
+| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change` |
+| `<ruter-map-controls>` | `position` (`top-left` \| `top-right` \| `bottom-left` \| `bottom-right`) (CSS only) | none |
+| `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>`, `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `label` | native `click` |
+| `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error` |
+| `<ruter-map-scale>` | `unit` (`metric` \| `imperial` \| `nautical`), `max-width` | none |
+| `<ruter-map-attribution>` | `open`, `label` | none |
+| `<ruter-map-terrain>` | `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | none |
+| `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel`, `disabled` | native `click` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
@@ -49,7 +61,7 @@ the map buttons; on `<ruter-dropdown-menu>` both the trigger and the items in it
 
 `variant` picks the button style: `primary` (filled), `outline`, `ghost` (no fill until hover)
 or `muted` (a sunken fill). `<ruter-button>` takes all four, plus `surface` (white with a 2px border and a
-shadow, the look of `<ruter-map>`'s own buttons), and defaults to `primary`; `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
+shadow, the look of `<ruter-map>`'s lock button), and defaults to `primary`; `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
 selected one. Selected pills are filled with the accent in every variant.
 
@@ -63,6 +75,16 @@ everyday actions and forms, or `pill` (fully rounded ends) for marketing calls t
 `square` makes a button as wide as it is tall, for an icon on its own (a circle with `shape="pill"`); give it a
 name with the icon's `label` or the button's `aria-label`. `inset` (bare for all sides, or any of `top`, `bottom`,
 `start`, `end`) pulls a ghost button out by its padding, so its content lines up with the text around it.
+
+The map controls are ruter-ui elements, not MapLibre's, so every site gets the same ones: a native
+`<button>` with a `<ruter-icon>`, drawn as cards in the lab style. Place them in `<ruter-map-controls>`
+areas in the map's corners; a `[data-part="group"]` makes one card of several (zoom in and out), and an area
+takes any other content too, a logo say. `<ruter-map-button>` draws an app's own button (a filter panel, a
+points-of-interest toggle) the same way: listen for `click` and set its `expanded` or `pressed`. Until a map
+has a `<ruter-map-controls>` of its own, `controls="zoom compass geolocate fullscreen globe scale"` is a
+shorthand for the common ones (default `zoom`). The map always shows a `<ruter-map-attribution>` bottom-right,
+unless the app places one: the basemap's credits, then the map's `attribution` (default Dansk Cykelturisme).
+Labels default by `lang` (da, en, de); `label` overrides them.
 
 `gestures` keeps a map in the flow of a page from catching the wheel or a swipe meant for the page.
 Without it, every MapLibre gesture is on. `gestures="locked"` is click-to-activate: the map starts
@@ -189,7 +211,9 @@ the same links reachable elsewhere for no-JS visitors (a footer or the mobile me
 
 Because primitives are unstyled, this is their public API. Changing it is a breaking change.
 
-- **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
+- **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
+  `button`, `icon` (every map control); `group` (several controls in one card); `user-location`, `accuracy` (geolocate,
+  inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
@@ -201,13 +225,17 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`
 - **State:** `open` on `<ruter-panel>`; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
-  `data-pulse` on its `lock` button; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
+  `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
+  `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
+  `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
+  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
-- **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
+- **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
+  `ruter:geolocate-error`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
 
 ## Theming
@@ -251,6 +279,8 @@ them; call `refreshTheme()` after other kinds of theme switches.
 
 **MapLibre's CSS** is imported by `ruter.css` into the `ruter.vendor` layer. Don't also load
 `maplibre-gl.css` with a separate `<link>`: unlayered, it would override the theme's map chrome.
+The map controls don't use MapLibre's control CSS; a MapLibre control an app adds with `map.addControl()`
+keeps MapLibre's own look.
 
 ## Using it
 

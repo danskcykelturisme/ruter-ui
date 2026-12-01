@@ -152,8 +152,11 @@ test("two maps on one page lock independently", async ({ page }) => {
   await expect(page.locator("#b")).toHaveAttribute("data-state", "locked")
   expect(await handlers(page, "#a")).toEqual(all(true))
   expect(await handlers(page, "#b")).toEqual(all(false))
-  // No ids in the lock's markup, so nothing clashes between maps
-  expect(await page.locator("ruter-map [id]").count()).toBe(0)
+  // No ids in the lock's markup, and the controls' own (the attribution's) are unique, so nothing clashes between maps
+  await expect(page.locator('ruter-map [data-part^="lock"][id], ruter-map [data-part^="lock"] [id]')).toHaveCount(0)
+  const ids = await page.locator("ruter-map [id]").evaluateAll((els) => els.map((el) => el.id))
+  expect(ids.length).toBeGreaterThan(0)
+  expect(new Set(ids).size).toBe(ids.length)
 })
 
 test("removing gestures turns the lock off; setting it again locks again", async ({ page }) => {
