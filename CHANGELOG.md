@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.9.0
 
 - `<ruter-map>`: `min-zoom`, `max-zoom` and `max-bounds="west,south,east,north"` limit the view, and
   follow attribute changes. `preserve-drawing-buffer` keeps the canvas after each frame, so
