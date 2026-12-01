@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symbols · ruter-ui</title>
+  <link rel="stylesheet" href="../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../dist/ruter.css">
+  <link rel="stylesheet" href="./docs.css">
+  <script src="./docs.js"></script>
+  <style>
+    .symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+    .symbol-grid li { display: grid; justify-items: center; gap: 0.5rem; padding: 0.75rem 0.5rem; border: 1px solid var(--ruter-border, #ddd); border-radius: 6px; text-align: center; }
+    /* Mid grey, so the white variants (RDK-*-A.svg, drawn for a coloured marker) show too */
+    .symbol-grid img { box-sizing: content-box; block-size: 40px; inline-size: auto; max-inline-size: calc(100% - 1rem); padding: 0.5rem; border-radius: 4px; background: #8f948f; }
+    .symbol-grid code { font-size: 0.7rem; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Symbols</h1>
+    <p class="lede">The map and listing symbols drawn for ruter.dk: POIs, facilities, route types, certifications and landmarks. Full colour SVG files, not a UI icon set.</p>
+
+    <div class="preview" lang="da">
+      <img src="../dist/symbols/NRUT-c5.svg" alt="" width="32" height="32">
+      <img src="../dist/symbols/RDK-tur-A.svg" alt="" width="32" height="32">
+      <ruter-badge><img data-part="icon" src="../dist/symbols/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
+    </div>
+
+    <h2 id="using">Using them</h2>
+    <p>Each symbol is a file in <code>dist/symbols/</code>. Its path is the icon value the ruter.dk database stores (<code>NRUT-c5.svg</code>, <code>icons/nyhavn.svg</code>), so an app serves the folder and joins its URL with the value. Use them as <code>&lt;img&gt;</code>; they keep their own colours.</p>
+    <p><code>dist/symbols.json</code> lists every symbol with its group and <code>viewBox</code>, for admin pickers and server-side sizing:</p>
+    <pre class="docs-snippet"><code>{
+  "NRUT-c5.svg": { "group": "poi", "viewBox": "0 0 32 32", "width": 32, "height": 32 },
+  "icons/nyhavn.svg": { "group": "landmark", "viewBox": "0 0 64 64", "width": 64, "height": 64 }
+}</code></pre>
+    <p>File names are public API: renaming or removing one breaks the rows that point at it.</p>
+
+    <h2 id="all">All symbols</h2>
+    <div data-symbols><p>Loading <code>symbols.json</code>…</p></div>
+  </main>
+  <script>
+    ;(async () => {
+      const target = document.querySelector("[data-symbols]")
+      const manifest = await (await fetch("../dist/symbols.json")).json()
+      const groups = {}
+      for (const [path, symbol] of Object.entries(manifest)) (groups[symbol.group] ??= []).push(path)
+      const titles = { poi: "POIs", facility: "Facilities", "route-type": "Route types", certification: "Certifications", landmark: "Landmarks" }
+      target.replaceChildren()
+      for (const [group, paths] of Object.entries(groups)) {
+        const heading = document.createElement("h3")
+        heading.textContent = `${titles[group] ?? group} (${paths.length})`
+        const list = document.createElement("ul")
+        list.className = "symbol-grid"
+        for (const path of paths) {
+          const item = document.createElement("li")
+          const img = document.createElement("img")
+          img.src = `../dist/symbols/${path}`
+          img.alt = ""
+          const label = document.createElement("code")
+          label.textContent = path
+          item.append(img, label)
+          list.append(item)
+        }
+        target.append(heading, list)
+      }
+    })()
+  </script>
+</body>
+</html>

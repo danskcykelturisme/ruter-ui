@@ -4,6 +4,14 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- Symbols: the ruter.dk map and listing symbols (75 SVGs: POIs, facilities, route types,
+  certifications, landmarks) in `dist/symbols/`, at the paths the ruter.dk database stores, with
+  `dist/symbols.json` listing each one's group and `viewBox`. Exported as `ruter-ui/symbols/*` and
+  `ruter-ui/symbols.json`. `npm run import:symbols` refreshes them from ruter.dk through SVGO.
+  Docs page: Symbols.
+
 ## 0.5.0
 
 - `<ruter-badge>`: CSS-only label with an optional `icon` part, for facilities and certifications
