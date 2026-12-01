@@ -229,8 +229,7 @@ npm run build   # dist/
 
 `demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming)
 and one page per component, A–Z, map components included. Each page shows live previews with their markup
-under a "Code" toggle (captured before the components upgrade), an API table, and an event log. The header's
-theme switch (base theme or the "lab" extension in `demo/lab-extension.css`) carries between pages.
+under a "Code" toggle (captured before the components upgrade), an API table, and an event log.
 
 - `demo/docs.js` and `demo/docs.css`: the shell. Add a page by adding it to the `nav` list in `docs.js`.
 - Map pages use lab.ruter.dk's production tile server and a sample route (`demo/sample-route.geojson`).
