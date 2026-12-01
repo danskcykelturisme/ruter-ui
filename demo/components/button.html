@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Button</h1>
+    <p class="lede">A native <code>&lt;button&gt;</code> or link in the ruter style. CSS only, so it keeps the browser's focus, keyboard and form behaviour.</p>
+
+    <div class="preview" lang="da">
+      <ruter-button><button type="button">Planlæg rute</button></ruter-button>
+      <ruter-button variant="outline"><button type="button">Annuller</button></ruter-button>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Variants</h3>
+    <div class="preview" lang="da">
+      <ruter-button><button type="button">Primary</button></ruter-button>
+      <ruter-button variant="outline"><button type="button">Outline</button></ruter-button>
+      <ruter-button variant="muted"><button type="button">Muted</button></ruter-button>
+      <ruter-button variant="ghost"><button type="button">Ghost</button></ruter-button>
+    </div>
+
+    <h3>Sizes</h3>
+    <p>The same three heights as the other controls, so a button lines up with a select or a dropdown menu of the same size.</p>
+    <div class="preview" lang="da">
+      <ruter-button size="sm"><button type="button">Small</button></ruter-button>
+      <ruter-button><button type="button">Medium</button></ruter-button>
+      <ruter-button size="lg"><button type="button">Large</button></ruter-button>
+    </div>
+
+    <h3>As a link</h3>
+    <p>Wrap an <code>&lt;a&gt;</code> when the button goes somewhere. It stays a link for screen readers, middle-click and "open in new tab". The theme is layered, so an app's own unlayered link rule (<code>a { color: … }</code>) beats it: exclude <code>ruter-button &gt; a</code> from that rule.</p>
+    <div class="preview" lang="da">
+      <ruter-button>
+        <a href="#gpx">
+          <svg data-part="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+          Hent GPX
+        </a>
+      </ruter-button>
+      <ruter-button variant="ghost">
+        <a href="#ruter">
+          Se alle ruter
+          <svg data-part="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </ruter-button>
+    </div>
+
+    <h3>In a form, next to a select</h3>
+    <div class="preview" lang="da">
+      <form style="display: flex; flex-wrap: wrap; gap: 0.5rem" onsubmit="event.preventDefault()">
+        <ruter-select>
+          <select name="region" aria-label="Region">
+            <option>Hele Danmark</option>
+            <option>Sjælland</option>
+            <option>Fyn</option>
+            <option>Jylland</option>
+          </select>
+        </ruter-select>
+        <ruter-button><button type="submit">Vis ruter</button></ruter-button>
+      </form>
+    </div>
+
+    <h3>Full width</h3>
+    <p>The button fills <code>&lt;ruter-button&gt;</code>, so give the host a width (or <code>display: flex</code>) to widen it.</p>
+    <div class="preview" lang="da">
+      <ruter-button size="lg" style="display: flex; inline-size: min(100%, 20rem)"><button type="button">Book overnatning</button></ruter-button>
+    </div>
+
+    <h3>Disabled</h3>
+    <div class="preview" lang="da">
+      <ruter-button><button type="button" disabled>Gem</button></ruter-button>
+      <ruter-button variant="outline"><a aria-disabled="true">Hent GPX</a></ruter-button>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      <tr><td><code>variant</code></td><td><code>primary</code> | <code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>primary</code></td><td>Accent fill, a border, no fill until hover, or a sunken fill.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>icon</code></td><td>Optional, before or after the text. An <code>&lt;img&gt;</code> or inline <code>&lt;svg&gt;</code>, sized to 1.25 × the text. An SVG drawn with <code>currentColor</code> takes the variant's text colour.</td></tr>
+      </tbody>
+    </table>
+    <p>Wrap one native <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. Give buttons a <code>type</code>: inside a form, a button without one submits it. To disable a link, drop its <code>href</code> and set <code>aria-disabled="true"</code>. The primary fill is <code>--ruter-accent-strong</code>, not <code>--ruter-accent</code>, so white text on it reaches 4.5:1.</p>
+  </main>
+</body>
+</html>
