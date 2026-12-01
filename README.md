@@ -125,7 +125,8 @@ LineString per edge draws in many colours; every `.data` assignment redraws.
 
 `<ruter-panel>` is the panel over the map for what was clicked (a route, a road segment, a host):
 a card at one side of the map, full height, on wider screens, and a bottom sheet on phones (under 640px),
-as tall as its content up to `--ruter-panel-height`. Its `header` and `footer` parts stay put while
+as tall as its content up to `--ruter-panel-height`. It's `--ruter-panel-width` wide (`22rem`); set that on
+a panel to give it its own width, a length or a percentage of the map, capped to fit the map. Its `header` and `footer` parts stay put while
 `content` scrolls. It belongs inside `<ruter-map>` (a wrapper such as a `<turbo-frame>` in between is fine).
 While it's open it sets the map's padding to the edge it covers, so `<ruter-route-line fit>`, `fitBounds`,
 `flyTo` and `easeTo` centre in the part of the map that shows; setting the padding doesn't move the map.
@@ -254,7 +255,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`
-- **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
+- **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
   `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`

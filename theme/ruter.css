@@ -90,8 +90,9 @@
     --ruter-card-media-width: 10rem;
     --ruter-card-media-ratio: 16 / 9;
 
-    /* Panels: width beside the map, and the most of the map a bottom sheet
-       (phones) may cover before its content scrolls */
+    /* Panels: width beside the map (set it on a panel for its own width),
+       and the most of the map a bottom sheet (phones) may cover before its
+       content scrolls */
     --ruter-panel-width: 22rem;
     --ruter-panel-height: 60%;
 

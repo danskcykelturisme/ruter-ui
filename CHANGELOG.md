@@ -4,6 +4,14 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-panel>`: each panel can have its own width. Set `--ruter-panel-width` on the panel
+  (`style="--ruter-panel-width: 30rem"`, or a rule for a class) to any length or a percentage of the
+  map; the theme's `22rem` stays the default. It's capped to fit the map, and the map's padding
+  follows the panel's width, including when it changes while open. On phones the bottom sheet
+  stays full width. `--ruter-panel-width` is now a per-item value in the markup contract.
+
 ## 0.9.1
 
 - `<ruter-dropdown-menu>`: the `chevron` part is our `chevron-down` icon, the same chevron as

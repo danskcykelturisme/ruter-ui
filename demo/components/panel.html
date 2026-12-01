@@ -66,6 +66,37 @@
       </ruter-map>
     </div>
 
+    <h3>Its own width</h3>
+    <p>Every panel is <code>--ruter-panel-width</code> wide, <code>22rem</code> unless the theme says otherwise. Set it on a panel to give that panel its own width: a length, or a percentage of the map. A width wider than the map is capped to fit, and the map pads to whatever width the panel ends up. Here a narrow panel of details sits beside a wider one.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="14" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-panel open style="--ruter-panel-width: 14rem">
+          <div data-part="header">
+            <h2 data-part="title">Vejsegment</h2>
+            <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+          </div>
+          <div data-part="content">
+            <dl class="docs-details">
+              <dt>Infrastruktur</dt><dd>Fritliggende sti</dd>
+              <dt>Underlag</dt><dd>Asfalt</dd>
+            </dl>
+          </div>
+        </ruter-panel>
+        <ruter-panel side="end" open style="--ruter-panel-width: 40%">
+          <div data-part="header">
+            <h2 data-part="title">Havnerunden</h2>
+            <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+          </div>
+          <div data-part="content">
+            <img class="docs-panel-image" src="../card-photo.svg" alt="">
+            <p>En rolig tur langs havnen fra Nyhavn til Islands Brygge.</p>
+          </div>
+        </ruter-panel>
+      </ruter-map>
+    </div>
+    <p>Inline styles suit one-off widths. For a kind of panel, set it in the app's CSS:</p>
+    <pre class="docs-snippet"><code>ruter-panel.route-planner { --ruter-panel-width: 28rem; }</code></pre>
+
     <h2 id="usage">Usage</h2>
     <p>Put it inside <code>&lt;ruter-map&gt;</code>; a wrapper in between, such as a <code>&lt;turbo-frame&gt;</code>, is fine. It sits above the map's controls, legend and lock button. Its header and footer stay put while the content scrolls. The <code>open</code> attribute shows it, so a panel the server renders open works before (or without) JavaScript. Open it from a <code>ruter:feature-click</code> handler and close it from <code>ruter:panel-toggle</code>: reset a highlight, update the URL.</p>
     <pre class="docs-snippet"><code>map.addEventListener("ruter:feature-click", (e) =&gt; {
@@ -112,7 +143,7 @@ panel.addEventListener("ruter:panel-toggle", (e) =&gt; {
     <table class="api">
       <thead><tr><th>Custom property</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>--ruter-panel-width</code></td><td><code>22rem</code></td><td>Width beside the map.</td></tr>
+      <tr><td><code>--ruter-panel-width</code></td><td><code>22rem</code></td><td>Width beside the map. Set it on a panel to give that panel its own: a length, or a percentage of the map. Capped to fit the map; bottom sheets are full width.</td></tr>
       <tr><td><code>--ruter-panel-height</code></td><td><code>60%</code></td><td>Most of the map a bottom sheet covers before its content scrolls.</td></tr>
       <tr><td><code>--ruter-map-inset</code></td><td><code>0.75rem</code></td><td>Gap to the map's edges, shared with the map controls.</td></tr>
       </tbody>
