@@ -144,7 +144,7 @@ main > h3 {
 main > p,
 main > ul { max-width: 42rem; }
 
-main a:not([data-part]) { color: var(--ruter-accent-strong); }
+main a:not([data-part], ruter-button > a) { color: var(--ruter-accent-strong); }
 
 code { font-size: 0.875em; }
 

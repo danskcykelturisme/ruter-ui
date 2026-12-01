@@ -31,6 +31,7 @@ Prototype.
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
 | `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant` (CSS only) | none |
+| `<ruter-button>` | `size`, `variant` (CSS only) | native `click` / form submit |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
 | `<ruter-dropdown-menu>` | `size`, `variant`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
@@ -44,7 +45,7 @@ a dropdown-menu trigger, pills, a select and a toggle group of one size line up 
 the map buttons; on `<ruter-dropdown-menu>` both the trigger and the items in its content.
 
 `variant` picks the button style: `primary` (filled accent), `outline`, `ghost` (no fill until hover)
-or `muted` (a sunken fill). `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
+or `muted` (a sunken fill). `<ruter-button>` takes all four and defaults to `primary`; `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
 selected one. Selected pills are filled with the accent in every variant.
 
@@ -84,6 +85,10 @@ and most of it works before (or without) JavaScript.
 <ruter-pills>
   <a data-part="item" href="#forberedelse">Forberedelse og planlægning</a>
 </ruter-pills>
+
+<!-- CSS only. Wraps one native <button> or <a>; icon parts are optional. -->
+<ruter-button><button type="submit">Vis ruter</button></ruter-button>
+<ruter-button variant="outline"><a href="/ruter/42/gpx"><svg data-part="icon" …></svg>Hent GPX</a></ruter-button>
 
 <!-- CSS only. Wraps a native <select>; the theme draws the chevron. -->
 <ruter-select>
@@ -133,11 +138,11 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 
 - **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
-  `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge); a native `<select>` child (select);
+  `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
-- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
   `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
-- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
+- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-button>`, `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`

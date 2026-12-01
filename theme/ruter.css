@@ -161,6 +161,21 @@
     flex: none;
   }
 
+  ruter-button {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  /* Fills the host, so widening <ruter-button> widens the button */
+  ruter-button > :is(button, a) {
+    flex: auto;
+  }
+
+  ruter-button [data-part="icon"] {
+    display: block;
+    flex: none;
+  }
+
   ruter-icon {
     --_ruter-icon-size: var(--ruter-icon-size, 1em);
     display: inline-block;
@@ -258,32 +273,33 @@
      The --_ruter-control-* properties are internal: set the
      --ruter-control-<size> tokens instead.                      */
 
-  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map) {
+  :is(ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map) {
     --_ruter-control-height: var(--ruter-control-md);
     --_ruter-control-text: var(--ruter-text-sm);
     --_ruter-control-padding: 14px;
   }
 
-  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="sm"] {
+  :is(ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="sm"] {
     --_ruter-control-height: var(--ruter-control-sm);
     --_ruter-control-text: var(--ruter-text-xs);
     --_ruter-control-padding: 10px;
   }
 
-  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="lg"] {
+  :is(ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="lg"] {
     --_ruter-control-height: var(--ruter-control-lg);
     --_ruter-control-text: var(--ruter-text-base);
     --_ruter-control-padding: 18px;
   }
 
   /* Button variants. variant="primary|outline|ghost|muted" on
-     <ruter-dropdown-menu> (its trigger); outline|ghost|muted on <ruter-pills>
-     (primary would leave nothing to show selection with) and
-     <ruter-select>. Defaults: ghost for dropdown menus, outline for pills
-     and selects. The --_ruter-button-* properties are internal.  */
+     <ruter-button> and <ruter-dropdown-menu> (its trigger);
+     outline|ghost|muted on <ruter-pills> (primary would leave nothing
+     to show selection with) and <ruter-select>. Defaults: primary for
+     buttons, ghost for dropdown menus, outline for pills and selects.
+     The --_ruter-button-* properties are internal.               */
 
   ruter-dropdown-menu,
-  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="ghost"] {
+  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="ghost"] {
     --_ruter-button-bg: transparent;
     --_ruter-button-fg: var(--ruter-ink-soft);
     --_ruter-button-border: transparent;
@@ -294,7 +310,7 @@
 
   ruter-pills,
   ruter-select,
-  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="outline"] {
+  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="outline"] {
     --_ruter-button-bg: transparent;
     --_ruter-button-fg: var(--ruter-ink);
     --_ruter-button-border: var(--ruter-outline);
@@ -303,13 +319,25 @@
     --_ruter-button-hover-border: var(--ruter-outline-strong);
   }
 
-  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="muted"] {
+  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="muted"] {
     --_ruter-button-bg: var(--ruter-sunken);
     --_ruter-button-fg: var(--ruter-ink);
     --_ruter-button-border: transparent;
     --_ruter-button-hover-bg: color-mix(in srgb, var(--ruter-accent-strong) 12%, transparent);
     --_ruter-button-hover-fg: var(--ruter-ink);
     --_ruter-button-hover-border: transparent;
+  }
+
+  /* A standalone button fills with accent-strong: white bold text on
+     --ruter-accent is under 4.5:1 at control sizes. */
+  ruter-button,
+  ruter-button[variant="primary"] {
+    --_ruter-button-bg: var(--ruter-accent-strong);
+    --_ruter-button-fg: var(--ruter-on-accent);
+    --_ruter-button-border: var(--ruter-accent-strong);
+    --_ruter-button-hover-bg: color-mix(in srgb, var(--ruter-accent-strong) 80%, var(--ruter-ink));
+    --_ruter-button-hover-fg: var(--ruter-on-accent);
+    --_ruter-button-hover-border: color-mix(in srgb, var(--ruter-accent-strong) 80%, var(--ruter-ink));
   }
 
   ruter-dropdown-menu[variant="primary"] {
@@ -659,6 +687,65 @@
 
   ruter-badge:has(> [data-part="icon"]:first-child) {
     padding-inline-start: 2px;
+  }
+
+  /* Button. Wraps one native <button> or <a>, which keeps its own
+     semantics, focus and form behaviour. Optional icon parts sit
+     before or after the text, sized to it.                      */
+
+  ruter-button {
+    font-family: var(--ruter-font);
+  }
+
+  ruter-button > :is(button, a) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ruter-space-2);
+    block-size: var(--_ruter-control-height);
+    margin: 0;
+    padding: 0 var(--_ruter-control-padding);
+    font: inherit;
+    font-size: var(--_ruter-control-text);
+    font-weight: var(--ruter-weight-bold);
+    line-height: var(--ruter-leading);
+    white-space: nowrap;
+    color: var(--_ruter-button-fg);
+    text-decoration: none;
+    background: var(--_ruter-button-bg);
+    border: 1px solid var(--_ruter-button-border);
+    border-radius: var(--ruter-radius-pill);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+
+  ruter-button > :is(button, a):hover {
+    color: var(--_ruter-button-hover-fg);
+    border-color: var(--_ruter-button-hover-border);
+    background: var(--_ruter-button-hover-bg);
+  }
+
+  ruter-button > :is(button, a):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ruter-focus);
+  }
+
+  /* A link can't be disabled natively: aria-disabled="true" (and no href)
+     greys it out and stops clicks. */
+  ruter-button > :is(button:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  ruter-button > a[aria-disabled="true"] {
+    pointer-events: none;
+  }
+
+  ruter-button [data-part="icon"] {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    object-fit: contain;
   }
 
   /* Icon. 1em by default, so it follows the text it sits in;
@@ -1225,8 +1312,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
-    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
+    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
+    :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
       transition: none !important;
     }
 
