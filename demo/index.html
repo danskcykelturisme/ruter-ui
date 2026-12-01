@@ -9,29 +9,8 @@
   <link rel="stylesheet" href="../dist/ruter-fonts.css">
   <link rel="stylesheet" href="../dist/ruter.css">
 
-  <!-- 2. A product extension. Unlayered, so it beats the base theme without
-          !important or heavier selectors. This one mimics lab.ruter.dk. -->
-  <style>
-    :root.theme-lab {
-      --ruter-accent: #043465;
-      --ruter-accent-strong: #021f3d;
-      --ruter-accent-soft: #e8eef5;
-      --ruter-paper: #fefaf7;
-      --ruter-paper-deep: #f4efe9;
-      --ruter-ink: #0d0d0d;
-      --ruter-ink-soft: #4a4a4a;
-      --ruter-border: #ececec;
-      --ruter-route-color: #e4572e;
-      --ruter-map-control-size: 34px;
-    }
-
-    /* Restyle one part: square swatches in lab's legends */
-    :root.theme-lab ruter-legend:not([data-kind="width"]) [data-part="item"]:not([data-dashed]) [data-part="swatch"] {
-      width: 0.75rem;
-      height: 0.75rem;
-      border-radius: 3px;
-    }
-  </style>
+  <!-- 2. A product extension (unlayered, so it beats the base theme) -->
+  <link rel="stylesheet" href="./lab-extension.css">
 
   <!-- 3. The demo page's own layout, built on the same tokens -->
   <style>
@@ -52,6 +31,7 @@
     }
     h1 { margin: 0; font-size: var(--ruter-text-lg); font-weight: var(--ruter-weight-heavy); }
     h1 span { color: var(--ruter-accent); }
+    header nav { margin-left: auto; }
     label { display: inline-flex; align-items: center; gap: var(--ruter-space-2); font-size: var(--ruter-text-sm); }
     select {
       font: inherit;
@@ -102,6 +82,12 @@
         <option value="de">Deutsch</option>
       </select>
     </label>
+    <nav>
+      <ruter-segmented aria-label="Demo pages">
+        <a data-part="item" href="./" aria-current="page">Map</a>
+        <a data-part="item" href="./components.html">Components</a>
+      </ruter-segmented>
+    </nav>
   </header>
 
   <main>
@@ -139,10 +125,16 @@
     const html = document.documentElement
     const roads = document.getElementById("roads")
 
-    document.getElementById("theme").addEventListener("change", (e) => {
+    // The theme choice carries over between the demo pages.
+    const themeSelect = document.getElementById("theme")
+    const applyTheme = (value) => {
       html.classList.remove("theme-lab")
-      if (e.target.value) html.classList.add(e.target.value)
-    })
+      if (value) html.classList.add(value)
+      themeSelect.value = value
+      localStorage.setItem("ruter-demo-theme", value)
+    }
+    applyTheme(localStorage.getItem("ruter-demo-theme") ?? "")
+    themeSelect.addEventListener("change", (e) => applyTheme(e.target.value))
     document.getElementById("mode").addEventListener("change", (e) => (roads.mode = e.target.value))
     document.getElementById("lang").addEventListener("change", (e) => (html.lang = e.target.value))
 

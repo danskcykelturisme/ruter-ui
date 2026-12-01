@@ -4,6 +4,17 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## 0.3.0
+
+- `<ruter-accordion>`: native `<details>` group with `exclusive` and open-on-link (`#id`), plus
+  `ruter:accordion-toggle`.
+- `<ruter-menu>`: popover disclosure menu with anchor positioning, arrow-key navigation and
+  `ruter:menu-toggle` / `ruter:menu-select`.
+- `<ruter-pills>` and `<ruter-segmented>`: CSS-only groups of links, buttons or labelled inputs.
+- New tokens: `--ruter-divider`, `--ruter-outline`, `--ruter-outline-strong`, `--ruter-wash`,
+  `--ruter-sunken`, `--ruter-highlight`, `--ruter-scroll-offset`.
+- Demo: `demo/components.html`; the lab extension moved to `demo/lab-extension.css`.
+
 ## 0.2.0
 
 - Renamed from dct-ui to ruter-ui: package `ruter-ui`, elements `<ruter-*>`, tokens `--ruter-*`,

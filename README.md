@@ -1,7 +1,7 @@
 # ruter-ui
 
 Shared UI for Dansk Cykelturisme's projects: **ruter.dk** (Django `web_app`) and
-**lab.ruter.dk** (Rails, the `frem` repo). Prototype, `0.2.0`.
+**lab.ruter.dk** (Rails, the `frem` repo). Prototype.
 
 ruter.dk's embeddable widgets (`widget_app`) are out of scope and must not load this library.
 
@@ -29,6 +29,10 @@ ruter.dk's embeddable widgets (`widget_app`) are out of scope and must not load 
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
+| `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
+| `<ruter-menu>` | `placement` (`start` \| `end`) | `ruter:menu-toggle`, `ruter:menu-select` |
+| `<ruter-pills>` | none (CSS only) | none |
+| `<ruter-segmented>` | none (CSS only) | none |
 
 Full attribute docs are in each element's source header. `<ruter-map>` exposes `.map` (the
 `maplibregl.Map`) and `.whenReady()`, so apps keep full MapLibre access for anything app-specific.
@@ -36,14 +40,60 @@ Full attribute docs are in each element's source header. `<ruter-map>` exposes `
 Overlays (`<ruter-taxonomy-layer>`, `<ruter-route-line>`) draw beneath the basemap labels, in DOM order,
 and re-attach themselves whenever the basemap style changes.
 
+### Page components
+
+These enhance markup the server renders, so Django and Rails templates keep full control of the HTML,
+and most of it works before (or without) JavaScript.
+
+```html
+<!-- Native <details>. exclusive = one open at a time. Links to #tip-faerger open that entry. -->
+<ruter-accordion exclusive>
+  <details data-part="item" id="tip-faerger">
+    <summary data-part="trigger">Kan jeg tage cyklen med på færgen?<span data-part="marker" aria-hidden="true"></span></summary>
+    <div data-part="content">…</div>
+  </details>
+</ruter-accordion>
+
+<!-- A popover menu, positioned with CSS anchor positioning (JS fallback for older browsers) -->
+<ruter-menu>
+  <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+  <div data-part="panel">
+    <a data-part="item" href="/ruter/national" aria-current="page"><span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute</a>
+  </div>
+</ruter-menu>
+
+<!-- CSS only. Items can be links, buttons or <label>s wrapping a radio/checkbox. -->
+<ruter-pills>
+  <a data-part="item" href="#forberedelse">Forberedelse og planlægning</a>
+</ruter-pills>
+
+<ruter-segmented aria-label="Sprog">
+  <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
+  <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
+</ruter-segmented>
+```
+
+Pills and segmented items are "on" when they carry `aria-current` (links), `aria-pressed="true"`
+(toggle buttons), `aria-selected="true"` (tabs), `data-state="on"`, or wrap a checked input. The theme
+reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
+
+`<ruter-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
+navigation and keeps links behaving as links. Its panel stays hidden until the element upgrades, so keep
+the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu).
+
 ## The markup contract
 
 Because primitives are unstyled, this is their public API. Changing it is a breaking change.
 
-- **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend)
+- **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
+  `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `panel`, `item`, `swatch`,
+  `separator` (menu); `item` (pills, segmented)
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
+  (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
+  `<ruter-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, segmented)
 - **Per-item values:** `--ruter-swatch`, `--ruter-swatch-width`
-- **Events:** `ruter:map-ready`, `ruter:feature-click`, `ruter:legend-change`
+- **Events:** `ruter:map-ready`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
+  `ruter:menu-toggle`, `ruter:menu-select`
 
 ## Theming
 
@@ -68,6 +118,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
 ```
 
 Tokens are named by role (`--ruter-accent`, `--ruter-surface`, `--ruter-route-color`), not by colour.
+Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accordion entries aren't hidden under it.
 Map colours are read from CSS custom properties at runtime, so map theming is pure CSS too:
 `--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, and per-entry
 data overrides `--ruter-suitability-<key>`, `--ruter-surface-<key>`, `--ruter-transport-<key>`.
@@ -156,14 +207,17 @@ npm run dev     # builds, watches, serves http://localhost:5180/demo/
 npm run build   # dist/
 ```
 
-The demo (`demo/index.html`) shows the base theme and a "lab" extension side by side, cycling and
-hiking modes, da/en/de labels, the legend as a filter, and `ruter:feature-click`. Its route is sample
-data; the road layer uses lab.ruter.dk's production tile server.
+Two demo pages share a theme switch between the base theme and a "lab" extension (`demo/lab-extension.css`):
+
+- `demo/index.html`: the map, cycling and hiking modes, da/en/de labels, the legend as a filter, and
+  `ruter:feature-click`. Its route is sample data; the road layer uses lab.ruter.dk's production tile server.
+- `demo/components.html`: accordion, menu, pills and segmented controls in every markup variant, with an event log.
 
 ## Not done yet
 
 - Tested against MapLibre 6.20 only. ruter.dk's web_app pages are on 4.7.1.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
 - No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>`, `<ruter-tabs>` or `<ruter-sheet>` yet.
+- `<ruter-menu>`'s JS fallback (for browsers without CSS anchor positioning) is untested.
 - Kontrapunkt Miki (fonts and the demo's map glyphs) is a licensed typeface: keep this repo and
   package private.

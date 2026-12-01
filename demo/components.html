@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ruter-ui components</title>
+
+  <link rel="stylesheet" href="../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../dist/ruter.css">
+  <link rel="stylesheet" href="./lab-extension.css">
+
+  <!-- The demo page's own layout, built on the same tokens -->
+  <style>
+    * { box-sizing: border-box; }
+    :root { --ruter-scroll-offset: 5rem; } /* the sticky header below */
+    body {
+      margin: 0;
+      font-family: var(--ruter-font);
+      background: var(--ruter-paper);
+      color: var(--ruter-ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ruter-space-2) var(--ruter-space-4);
+      padding: var(--ruter-space-3) var(--ruter-space-6);
+      background: color-mix(in srgb, var(--ruter-paper) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--ruter-border);
+    }
+    h1 { margin: 0 var(--ruter-space-4) 0 0; font-size: var(--ruter-text-lg); font-weight: var(--ruter-weight-heavy); }
+    h1 span { color: var(--ruter-accent); }
+    header .spacer { flex: 1; }
+    label.field { display: inline-flex; align-items: center; gap: var(--ruter-space-2); font-size: var(--ruter-text-sm); }
+    select {
+      font: inherit;
+      color: inherit;
+      padding: var(--ruter-space-1) var(--ruter-space-2);
+      border: 1px solid var(--ruter-border);
+      border-radius: var(--ruter-radius);
+      background: var(--ruter-surface);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: var(--ruter-space-6);
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: var(--ruter-space-6);
+    }
+    .stack { display: grid; gap: var(--ruter-space-6); align-content: start; }
+    section {
+      background: var(--ruter-surface);
+      border-radius: var(--ruter-radius);
+      box-shadow: var(--ruter-shadow-1);
+      padding: var(--ruter-space-6);
+    }
+    section > h2 { margin: 0 0 var(--ruter-space-1); font-size: var(--ruter-text-lg); }
+    section > p.lede { margin: 0 0 var(--ruter-space-4); color: var(--ruter-ink-soft); font-size: var(--ruter-text-sm); }
+    h3 {
+      margin: var(--ruter-space-6) 0 var(--ruter-space-2);
+      font-size: var(--ruter-text-xs);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ruter-ink-faint);
+    }
+    h3:first-of-type { margin-top: var(--ruter-space-2); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruter-space-4); }
+    .faux-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ruter-space-1);
+      padding: var(--ruter-space-2);
+      background: var(--ruter-paper);
+      border-radius: var(--ruter-radius-pill);
+    }
+    .faux-nav a.link {
+      padding: 0.4rem 0.9rem;
+      font-size: var(--ruter-text-sm);
+      font-weight: var(--ruter-weight-bold);
+      color: var(--ruter-ink-soft);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .faux-nav .spacer { flex: 1; }
+    code { font-size: 0.85em; }
+    aside { position: sticky; top: 5rem; align-self: start; }
+    #log { margin: 0; font-size: var(--ruter-text-xs); white-space: pre-wrap; color: var(--ruter-ink-soft); min-height: 8rem; }
+    @media (max-width: 860px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: var(--ruter-space-4); }
+      aside { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>ruter</span>-ui components</h1>
+    <label class="field">Theme
+      <select id="theme">
+        <option value="">Ruter base theme</option>
+        <option value="theme-lab">Ruter + lab extension</option>
+      </select>
+    </label>
+    <span class="spacer"></span>
+    <ruter-segmented aria-label="Demo pages">
+      <a data-part="item" href="./">Map</a>
+      <a data-part="item" href="./components.html" aria-current="page">Components</a>
+    </ruter-segmented>
+  </header>
+
+  <main>
+    <div class="stack">
+
+      <!-- Menu ───────────────────────────────────────────── -->
+      <section>
+        <h2>&lt;ruter-menu&gt;</h2>
+        <p class="lede">A button that opens a popover of links. Arrow keys move between items, Escape or a click outside closes it.</p>
+
+        <h3>Navigation dropdown</h3>
+        <nav class="faux-nav" aria-label="Demo navigation">
+          <ruter-menu>
+            <button type="button" data-part="trigger">
+              Ruter <span data-part="chevron" aria-hidden="true"></span>
+            </button>
+            <div data-part="panel">
+              <a data-part="item" href="#national" aria-current="page">
+                <span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute
+              </a>
+              <a data-part="item" href="#lokal">
+                <span data-part="swatch" style="--ruter-swatch: #ea8a2c"></span>Lokal Cykelrute
+              </a>
+              <a data-part="item" href="#regional">
+                <span data-part="swatch" style="--ruter-swatch: #3e9b4f"></span>Regional Cykelrute
+              </a>
+              <a data-part="item" href="#eurovelo">
+                <span data-part="swatch" style="--ruter-swatch: #7a4fa3"></span>EuroVelo
+              </a>
+            </div>
+          </ruter-menu>
+          <a class="link" href="#kort">Kort</a>
+          <a class="link" href="#faq">Gode råd</a>
+          <span class="spacer"></span>
+
+          <!-- Same markup Django's set_language needs: one form per language -->
+          <ruter-segmented aria-label="Sprog">
+            <form method="post" action="#"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
+            <form method="post" action="#"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
+            <form method="post" action="#"><button data-part="item" name="language" value="de" aria-pressed="false">DE</button></form>
+          </ruter-segmented>
+        </nav>
+
+        <h3>Actions, aligned to the end</h3>
+        <div class="row" style="justify-content: flex-end">
+          <ruter-menu placement="end">
+            <button type="button" data-part="trigger">
+              Download rute <span data-part="chevron" aria-hidden="true"></span>
+            </button>
+            <div data-part="panel">
+              <button type="button" data-part="item">GPX</button>
+              <button type="button" data-part="item">KML</button>
+              <div data-part="separator" role="separator"></div>
+              <button type="button" data-part="item" aria-disabled="true">Print (kommer snart)</button>
+            </div>
+          </ruter-menu>
+        </div>
+      </section>
+
+      <!-- Segmented ──────────────────────────────────────── -->
+      <section>
+        <h2>&lt;ruter-segmented&gt;</h2>
+        <p class="lede">CSS only. Items can be links, toggle buttons or labelled radios; the theme reads the native state.</p>
+
+        <h3>Toggle buttons (<code>aria-pressed</code>)</h3>
+        <ruter-segmented id="lang-buttons" role="group" aria-label="Sprog">
+          <button type="button" data-part="item" aria-pressed="true">DA</button>
+          <button type="button" data-part="item" aria-pressed="false">EN</button>
+          <button type="button" data-part="item" aria-pressed="false">DE</button>
+        </ruter-segmented>
+
+        <h3>Radios (no JavaScript at all)</h3>
+        <ruter-segmented role="radiogroup" aria-label="Kortlag">
+          <label data-part="item"><input type="radio" name="layer" value="suitability" checked>Cykelvenlighed</label>
+          <label data-part="item"><input type="radio" name="layer" value="traffic">Trafik</label>
+          <label data-part="item"><input type="radio" name="layer" value="surface">Belægning</label>
+        </ruter-segmented>
+      </section>
+
+      <!-- Pills ──────────────────────────────────────────── -->
+      <section>
+        <h2>&lt;ruter-pills&gt;</h2>
+        <p class="lede">CSS only. Links to sections, or checkboxes as filter chips.</p>
+
+        <h3>Links</h3>
+        <ruter-pills>
+          <a data-part="item" href="#forberedelse">Forberedelse og planlægning</a>
+          <a data-part="item" href="#cykel">Klargør cykel</a>
+          <a data-part="item" href="#undervejs">Undervejs</a>
+          <a data-part="item" href="#ruterne">Om ruterne</a>
+        </ruter-pills>
+
+        <h3>Filter chips (checkboxes)</h3>
+        <ruter-pills role="group" aria-label="Rutetyper">
+          <label data-part="item"><input type="checkbox" checked>National</label>
+          <label data-part="item"><input type="checkbox" checked>Regional</label>
+          <label data-part="item"><input type="checkbox">Lokal</label>
+          <label data-part="item"><input type="checkbox">EuroVelo</label>
+          <label data-part="item"><input type="checkbox" disabled>MTB</label>
+        </ruter-pills>
+      </section>
+
+      <!-- Accordion ──────────────────────────────────────── -->
+      <section id="faq">
+        <h2>&lt;ruter-accordion&gt;</h2>
+        <p class="lede">
+          Native <code>&lt;details&gt;</code>, so it works without JavaScript. The element adds
+          <code>exclusive</code> (one open at a time) and opens the entry a link points to —
+          try <a href="#tip-faerger">#tip-faerger</a> or <a href="#tip-lys">#tip-lys</a>.
+        </p>
+
+        <h3 id="forberedelse">Forberedelse og planlægning</h3>
+        <ruter-accordion exclusive>
+          <details data-part="item" id="tip-planlaegning">
+            <summary data-part="trigger">
+              Hvor langt kan jeg nå at cykle på en dag?
+              <span data-part="marker" aria-hidden="true"></span>
+            </summary>
+            <div data-part="content">
+              <p>De fleste cykelturister kører 40–70 km om dagen med oppakning. Planlæg kortere etaper de første dage, og læg pauser ind ved seværdigheder undervejs.</p>
+            </div>
+          </details>
+          <details data-part="item" id="tip-overnatning">
+            <summary data-part="trigger">
+              Skal jeg booke overnatning på forhånd?
+              <span data-part="marker" aria-hidden="true"></span>
+            </summary>
+            <div data-part="content">
+              <p>I højsæsonen (juli) er det en god idé at booke de første nætter. Uden for sæsonen kan du ofte finde plads samme dag.</p>
+            </div>
+          </details>
+          <details data-part="item" id="tip-faerger">
+            <summary data-part="trigger">
+              Kan jeg tage cyklen med på de danske færger?
+              <span data-part="marker" aria-hidden="true"></span>
+            </summary>
+            <div data-part="content">
+              <p>Ja, cykler kan komme med på stort set alle danske færger. Nogle ruter kræver billet til cyklen, og på små ø-færger er pladsen begrænset i sommerferien.</p>
+            </div>
+          </details>
+        </ruter-accordion>
+
+        <h3 id="undervejs">Undervejs</h3>
+        <ruter-accordion>
+          <details data-part="item" id="tip-lys">
+            <summary data-part="trigger">
+              Hvornår skal jeg have lys på cyklen?
+              <span data-part="marker" aria-hidden="true"></span>
+            </summary>
+            <div data-part="content">
+              <p>Fra solnedgang til solopgang og i dårlig sigtbarhed. Forlygten skal lyse hvidt eller gult, baglygten rødt.</p>
+            </div>
+          </details>
+          <details data-part="item" id="tip-vand">
+            <summary data-part="trigger">
+              Hvor kan jeg fylde min vandflaske?
+              <span data-part="marker" aria-hidden="true"></span>
+            </summary>
+            <div data-part="content">
+              <p>På kirkegårde, ved mange rastepladser og i de fleste butikker og caféer, hvis du spørger pænt.</p>
+            </div>
+          </details>
+        </ruter-accordion>
+      </section>
+    </div>
+
+    <aside>
+      <section>
+        <h2 style="font-size: var(--ruter-text-sm)">Events</h2>
+        <pre id="log">Use a component.</pre>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module">
+    import "../dist/ruter-ui.js"
+
+    const html = document.documentElement
+    const themeSelect = document.getElementById("theme")
+    const applyTheme = (value) => {
+      html.classList.remove("theme-lab")
+      if (value) html.classList.add(value)
+      themeSelect.value = value
+      localStorage.setItem("ruter-demo-theme", value)
+    }
+    applyTheme(localStorage.getItem("ruter-demo-theme") ?? "")
+    themeSelect.addEventListener("change", (e) => applyTheme(e.target.value))
+
+    // Toggle buttons are the app's job: flip aria-pressed, the theme follows.
+    document.getElementById("lang-buttons").addEventListener("click", (e) => {
+      const button = e.target.closest("button")
+      if (!button) return
+      for (const b of e.currentTarget.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === button))
+    })
+
+    // The demo's DA/EN/DE forms shouldn't navigate.
+    for (const form of document.querySelectorAll("ruter-segmented form")) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault()
+        const group = form.closest("ruter-segmented")
+        for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.submitter))
+      })
+    }
+
+    const log = document.getElementById("log")
+    const lines = []
+    const describe = (detail) =>
+      Object.entries(detail)
+        .map(([k, v]) => `${k}: ${v instanceof Element ? (v.id ? `#${v.id}` : v.textContent.trim()) : v}`)
+        .join(", ")
+    for (const type of ["ruter:menu-toggle", "ruter:menu-select", "ruter:accordion-toggle"]) {
+      document.addEventListener(type, (e) => {
+        lines.unshift(`${type}\n  ${describe(e.detail)}`)
+        log.textContent = lines.slice(0, 8).join("\n")
+      })
+    }
+  </script>
+</body>
+</html>
