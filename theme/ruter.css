@@ -129,6 +129,17 @@
     display: block;
   }
 
+  ruter-badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  ruter-badge [data-part="icon"] {
+    display: block;
+    flex: none;
+  }
+
   ruter-pills {
     display: flex;
     flex-wrap: wrap;
@@ -526,6 +537,71 @@
 
   ruter-accordion [data-part="content"] > :last-child {
     margin-bottom: 0;
+  }
+
+  /* Badge. A static label (a facility, a certification), not a control,
+     so its sizes sit below the control heights: sm 22px, md 28px,
+     lg 36px (lines up with md controls). An optional icon part
+     comes first; inline SVGs drawn with currentColor follow the
+     variant. The --_ruter-badge-* properties are internal.       */
+
+  ruter-badge {
+    --_ruter-badge-height: 28px;
+    --_ruter-badge-text: var(--ruter-text-sm);
+    --_ruter-badge-padding: 12px;
+    --_ruter-badge-gap: 6px;
+    --_ruter-badge-fg: var(--ruter-accent-strong);
+    --_ruter-badge-bg: transparent;
+    --_ruter-badge-border: var(--ruter-accent-strong);
+    box-sizing: border-box;
+    gap: var(--_ruter-badge-gap);
+    block-size: var(--_ruter-badge-height);
+    padding: 0 var(--_ruter-badge-padding);
+    font-family: var(--ruter-font);
+    font-size: var(--_ruter-badge-text);
+    font-weight: var(--ruter-weight-bold);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--_ruter-badge-fg);
+    background: var(--_ruter-badge-bg);
+    border: 1px solid var(--_ruter-badge-border);
+    border-radius: var(--ruter-radius-pill);
+  }
+
+  ruter-badge[size="sm"] {
+    --_ruter-badge-height: 22px;
+    --_ruter-badge-text: var(--ruter-text-xs);
+    --_ruter-badge-padding: 8px;
+    --_ruter-badge-gap: 4px;
+  }
+
+  ruter-badge[size="lg"] {
+    --_ruter-badge-height: var(--ruter-control-md);
+    --_ruter-badge-text: var(--ruter-text-base);
+    --_ruter-badge-padding: 14px;
+    --_ruter-badge-gap: 8px;
+  }
+
+  ruter-badge[variant="primary"] {
+    --_ruter-badge-fg: var(--ruter-on-accent);
+    --_ruter-badge-bg: var(--ruter-accent-strong);
+  }
+
+  ruter-badge[variant="muted"] {
+    --_ruter-badge-bg: var(--ruter-sunken);
+    --_ruter-badge-border: transparent;
+  }
+
+  /* The icon is a circle's worth of the badge: a 2px ring inside the
+     border all round, so a round logo sits evenly in the pill end. */
+  ruter-badge [data-part="icon"] {
+    inline-size: calc(var(--_ruter-badge-height) - 6px);
+    block-size: calc(var(--_ruter-badge-height) - 6px);
+    object-fit: contain;
+  }
+
+  ruter-badge:has(> [data-part="icon"]:first-child) {
+    padding-inline-start: 2px;
   }
 
   /* Pills and toggle groups share the "on" selector:

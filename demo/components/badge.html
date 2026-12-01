@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Badge · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Badge</h1>
+    <p class="lede">A small static label with an optional icon: a facility, a certification, a route's status. CSS only.</p>
+
+    <div class="preview" lang="da">
+      <ruter-badge>
+        <img data-part="icon" src="../images/cykelvaert.svg" alt="">
+        God Cykelvært
+      </ruter-badge>
+      <ruter-badge>
+        <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24.25,13c0,8.81-.94,12.5-6.75,12.5h-7v-1l2-.5v-11h5v11c3.62,0,4.99-1.24,5.22-8.5h-1.22v-2.5h2.75ZM14,8v3.5h2v-3.5h3.5c.28,0,.5-.22.5-.5v-1h-10v1c0,.28.22.5.5.5h3.5Z"/></svg>
+        Luftpumpe
+      </ruter-badge>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Facilities</h3>
+    <p>A list of badges. Lay the list out yourself; the badge only styles itself.</p>
+    <div class="preview" lang="da">
+      <ul aria-label="Faciliteter" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+        <li><ruter-badge>
+          <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24,19.5v1.5c0,.28-.22.5-.5.5H6.5c-.28,0-.5-.22-.5-.5v-10c0-.28.22-.5.5-.5h17c.28,0,.5.22.5.5v8.5ZM14,16.5l1,3,6.5-5.5-5.5,2-1-3-6.5,5.5,5.5-2ZM26.91,14.59c-.36-.37-.86-.59-1.41-.59h-.5v4h.5c.55,0,1.05-.22,1.41-.59.37-.36.59-.86.59-1.41s-.22-1.05-.59-1.41Z"/></svg>
+          Opladning
+        </ruter-badge></li>
+        <li><ruter-badge>
+          <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M8,17.5l1.44,7.84c.07.38.4.66.79.66h3.6c.39,0,.72-.28.79-.66l1.38-7.84h-8Z"/><path d="M24,10.5v2h-4v.5c0,.28-.22.5-.5.5h-2.5c-.28,0-.5-.22-.5-.5v-.5h-1.5c-1.1,0-2,.9-2,2v1.5h-2v-1.5c0-2.21,1.79-4,4-4h1.5v-.5c0-.28.22-.5.5-.5h.5v-2h-2.5c-.28,0-.5-.22-.5-.5v-1h7.5v1c0,.28-.22.5-.5.5h-2.5v2h.5c.28,0,.5.22.5.5v.5h4Z"/></svg>
+          Drikkevand
+        </ruter-badge></li>
+        <li><ruter-badge>
+          <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24.25,13c0,8.81-.94,12.5-6.75,12.5h-7v-1l2-.5v-11h5v11c3.62,0,4.99-1.24,5.22-8.5h-1.22v-2.5h2.75ZM14,8v3.5h2v-3.5h3.5c.28,0,.5-.22.5-.5v-1h-10v1c0,.28.22.5.5.5h3.5Z"/></svg>
+          Luftpumpe
+        </ruter-badge></li>
+        <li><ruter-badge>
+          <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M6,16h20v6h-1.5l-.43-1.73c-.33-1.34-1.69-2.27-3.07-2.27h-12.5v4h-2.5v-6ZM8,14.5c1.1,0,2-.9,2-2s-.9-2-2-2-2,.9-2,2,.9,2,2,2ZM15,10c-3,0-4,2-4,4.5h15v-2.5s-5.5-2-11-2Z"/></svg>
+          Overnatning
+        </ruter-badge></li>
+      </ul>
+    </div>
+
+    <h3>Variants</h3>
+    <div class="preview" lang="da">
+      <ruter-badge>Outline</ruter-badge>
+      <ruter-badge variant="primary">Primary</ruter-badge>
+      <ruter-badge variant="muted">Muted</ruter-badge>
+      <ruter-badge variant="primary">
+        <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24.25,13c0,8.81-.94,12.5-6.75,12.5h-7v-1l2-.5v-11h5v11c3.62,0,4.99-1.24,5.22-8.5h-1.22v-2.5h2.75ZM14,8v3.5h2v-3.5h3.5c.28,0,.5-.22.5-.5v-1h-10v1c0,.28.22.5.5.5h3.5Z"/></svg>
+        Luftpumpe
+      </ruter-badge>
+    </div>
+
+    <h3>Sizes</h3>
+    <div class="preview" lang="da">
+      <ruter-badge size="sm"><img data-part="icon" src="../images/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
+      <ruter-badge><img data-part="icon" src="../images/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
+      <ruter-badge size="lg"><img data-part="icon" src="../images/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 22, 28 or 36px. <code>lg</code> lines up with <code>md</code> controls.</td></tr>
+      <tr><td><code>variant</code></td><td><code>outline</code> | <code>primary</code> | <code>muted</code></td><td><code>outline</code></td><td>Accent border, accent fill, or a sunken fill.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>icon</code></td><td>Optional, first child. An <code>&lt;img&gt;</code> or inline <code>&lt;svg&gt;</code>, sized to the badge. An SVG drawn with <code>currentColor</code> takes the variant's text colour.</td></tr>
+      </tbody>
+    </table>
+    <p>A badge is a label, not a control: it has no hover or focus styles. Give a decorative icon an empty <code>alt</code> (or <code>aria-hidden="true"</code>) so the text alone is read out.</p>
+  </main>
+</body>
+</html>

@@ -28,6 +28,7 @@ Prototype.
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
 | `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
+| `<ruter-badge>` | `size`, `variant` (CSS only) | none |
 | `<ruter-dropdown-menu>` | `size`, `variant`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
@@ -42,6 +43,10 @@ the map buttons; on `<ruter-dropdown-menu>` both the trigger and the items in it
 or `muted` (a sunken fill). `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
 selected one. Selected pills are filled with the accent in every variant.
+
+`<ruter-badge>` is a label, not a control, so its sizes sit below the control heights: 22, 28 and 36px
+(`lg` lines up with `md` controls). Its variants are `outline` (default, accent border and text), `primary`
+(accent fill) and `muted`.
 
 Full attribute docs are in each element's source header. `<ruter-map>` exposes `.map` (the
 `maplibregl.Map`) and `.whenReady()`, so apps keep full MapLibre access for anything app-specific.
@@ -81,6 +86,9 @@ and most of it works before (or without) JavaScript.
   <select name="region"><option>Hele Danmark</option><option>Sjælland</option></select>
 </ruter-select>
 
+<!-- CSS only. A static label; the icon part is optional. -->
+<ruter-badge><img data-part="icon" src="/icons/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
+
 <ruter-toggle-group aria-label="Sprog">
   <form method="post" action="/language"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
   <form method="post" action="/language"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
@@ -101,9 +109,9 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 
 - **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
-  `separator` (dropdown menu); `item` (pills, toggle group); a native `<select>` child (select)
-- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`
-- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`
+  `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge); a native `<select>` child (select)
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`, `<ruter-badge>`
+- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`; `outline|primary|muted` on `<ruter-badge>`
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)

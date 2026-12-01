@@ -18,6 +18,7 @@
       title: "Components",
       items: [
         { name: "Accordion", href: "components/accordion.html", text: "Native <details> with one-at-a-time and open-on-link." },
+        { name: "Badge", href: "components/badge.html", text: "A small label with an optional icon. CSS only." },
         { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "A button that opens a popover of links or actions." },
         { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
         { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and controls." },

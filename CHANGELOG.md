@@ -4,6 +4,12 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-badge>`: CSS-only label with an optional `icon` part, for facilities and certifications
+  (God Cykelvært, Luftpumpe). `size="sm|md|lg"` (22, 28, 36px) and `variant="outline|primary|muted"`,
+  default `outline` in the accent colour.
+
 ## 0.4.0
 
 - Breaking: `<ruter-segmented>` is renamed `<ruter-toggle-group>`, after shadcn's Toggle Group. Markup,
