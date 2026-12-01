@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.6.0
 
 - `<ruter-button>`: CSS-only wrapper for one native `<button>` or `<a>`, with optional `icon` parts
   before or after the text. `size="sm|md|lg"` (the shared 28, 36 and 44px control heights) and
