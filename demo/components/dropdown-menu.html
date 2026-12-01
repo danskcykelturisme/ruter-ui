@@ -40,7 +40,7 @@
 
     <h2 id="examples">Examples</h2>
     <h3>The trigger</h3>
-    <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. The <code>chevron</code> part is an optional caret that turns over while open.</p>
+    <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. The <code>chevron</code> part is an optional caret, our <code>chevron-down</code> icon in the trigger's text colour, that turns over while open.</p>
 
     <h3>Actions, aligned to the end</h3>
     <p><code>placement="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
@@ -131,7 +131,7 @@
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>trigger</code></td><td>Any element that opens the content, unstyled by the menu: usually a <code>&lt;button&gt;</code> inside a <code>&lt;ruter-button&gt;</code>. Gets <code>aria-expanded</code> and <code>aria-controls</code>; anything but a button also gets <code>role="button"</code> and <code>tabindex="0"</code>. <code>aria-disabled="true"</code> disables it.</td></tr>
-      <tr><td><code>chevron</code></td><td>An optional caret, anywhere in the trigger. Turns over while open.</td></tr>
+      <tr><td><code>chevron</code></td><td>An optional caret, anywhere in the trigger: the <code>chevron-down</code> icon, 1.25 × the text and in its colour, drawn in CSS. Turns over while open.</td></tr>
       <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
       <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables.</td></tr>
       <tr><td><code>swatch</code></td><td>A colour dot from <code>--ruter-swatch</code>.</td></tr>

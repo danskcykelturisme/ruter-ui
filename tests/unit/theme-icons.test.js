@@ -2,8 +2,8 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFile, readdir } from "node:fs/promises"
 
-// ruter.css draws some icons as CSS masks (the accordion marker, the select
-// chevron) so they show without JavaScript. Their path data is copied from
+// ruter.css draws some icons as CSS masks (the accordion marker, the select and
+// dropdown-menu chevrons) so they show without JavaScript. Their path data is copied from
 // icons/; this keeps the copies in step when the icons are re-imported.
 test("every icon path masked in ruter.css is a path in icons/", async () => {
   const css = await readFile("theme/ruter.css", "utf8")

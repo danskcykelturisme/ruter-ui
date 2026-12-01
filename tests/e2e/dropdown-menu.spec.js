@@ -210,3 +210,58 @@ test.describe("a trigger that isn't a button", () => {
     await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "closed")
   })
 })
+
+test("the chevron is the chevron-down icon in the text colour, and turns over while open", async ({ page }) => {
+  const chevron = page.locator('[data-part="chevron"]')
+  const style = () =>
+    chevron.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return {
+        mask: cs.maskImage || cs.webkitMaskImage,
+        width: parseFloat(cs.width),
+        fontSize: parseFloat(cs.fontSize),
+        background: cs.backgroundColor,
+        color: cs.color,
+        transform: cs.transform
+      }
+    })
+
+  const closed = await style()
+  expect(closed.mask).toContain("m6 9 6 6 6-6")
+  expect(closed.width).toBeCloseTo(closed.fontSize * 1.25, 1)
+  expect(closed.background).toBe(closed.color)
+
+  await page.locator('[data-part="trigger"]').click()
+  await expect.poll(async () => (await style()).transform).toBe("matrix(-1, 0, 0, -1, 0, 0)")
+})
+
+// getComputedStyle reports the author colours even where forced colours paint
+// over them, so compare pixels: each icon must change the picture when hidden.
+test("masked icons stay visible in forced colours", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  await mount(
+    page,
+    `<div style="padding: 8px; width: 320px">
+      <ruter-dropdown-menu>
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron"></span></button>
+        <div data-part="content"><a data-part="item" href="#a">A</a></div>
+      </ruter-dropdown-menu>
+      <ruter-accordion>
+        <details data-part="item"><summary data-part="trigger">Q <span data-part="marker"></span></summary><div data-part="content">A</div></details>
+      </ruter-accordion>
+      <ruter-select><select aria-label="Region"><option>Fyn</option></select></ruter-select>
+    </div>`
+  )
+  const icons = {
+    chevron: { shoot: "ruter-dropdown-menu [data-part=trigger]", hide: "[data-part=chevron]" },
+    marker: { shoot: "ruter-accordion summary", hide: "[data-part=marker]" },
+    select: { shoot: "ruter-select", hide: "ruter-select", pseudo: "::after" }
+  }
+  for (const [name, { shoot, hide, pseudo }] of Object.entries(icons)) {
+    const before = await page.locator(shoot).screenshot()
+    const style = await page.addStyleTag({ content: `${hide}${pseudo ?? ""} { visibility: hidden !important }` })
+    const after = await page.locator(shoot).screenshot()
+    await style.evaluate((el) => el.remove())
+    expect(before.equals(after), `${name} draws nothing in forced colours`).toBe(false)
+  }
+})
