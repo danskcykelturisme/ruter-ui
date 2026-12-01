@@ -567,7 +567,9 @@
     transition: border-color 0.15s, background-color 0.15s;
   }
 
-  ruter-map > [data-part="lock"]:hover [data-part="lock-icon"] {
+  /* Hovering the locked map hovers the button too: a click anywhere activates it */
+  ruter-map > [data-part="lock"]:hover [data-part="lock-icon"],
+  ruter-map[data-state="locked"] > [data-part="lock-scrim"]:hover ~ [data-part="lock"] [data-part="lock-icon"] {
     background-color: var(--ruter-paper);
     border-color: var(--ruter-accent);
   }
@@ -588,7 +590,8 @@
     white-space: nowrap;
   }
 
-  ruter-map > [data-part="lock"]:hover [data-part="lock-label"] {
+  ruter-map > [data-part="lock"]:hover [data-part="lock-label"],
+  ruter-map[data-state="locked"] > [data-part="lock-scrim"]:hover ~ [data-part="lock"] [data-part="lock-label"] {
     background: var(--ruter-accent-strong);
   }
 
