@@ -9,6 +9,8 @@ API: changing or removing any of them is a major version.
 - `<ruter-badge>`: CSS-only label with an optional `icon` part, for facilities and certifications
   (God Cykelvært, Luftpumpe). `size="sm|md|lg"` (22, 28, 36px) and `variant="outline|primary|muted"`,
   default `outline` in the accent colour.
+- Tests: unit tests for `taxonomy.js`, Playwright tests for the docs site and the dropdown menu,
+  accordion and legend, run on every pull request.
 
 ## 0.4.0
 

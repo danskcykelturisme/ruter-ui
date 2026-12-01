@@ -194,7 +194,15 @@ server-rendered text (e.g. a segment's suitability in a detail view).
 npm install
 npm run dev     # builds, watches, serves http://localhost:5180/demo/
 npm run build   # dist/
+npm test        # unit tests, then browser tests
 ```
+
+Tests run on every pull request (`.github/workflows/test.yml`):
+
+- `tests/unit/`: `taxonomy.js` with Node's test runner (`npm run test:unit`).
+- `tests/e2e/`: Playwright in Chromium (`npm run test:e2e`; first run `npx playwright install chromium`).
+  `docs.spec.js` loads every docs page offline and checks that each component is defined and nothing
+  fails to load; the other specs test dropdown menu, accordion and legend behaviour on a blank fixture page.
 
 `demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming)
 and one page per component, A–Z, map components included. Each page shows live previews with their markup
