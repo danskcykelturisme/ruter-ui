@@ -170,10 +170,13 @@ code { font-size: 0.875em; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  /* safe: content wider than the preview starts at its edge and scrolls,
+     instead of spilling out of both sides */
+  justify-content: safe center;
   gap: var(--ruter-space-3);
   min-height: 10rem;
   padding: 2.5rem var(--ruter-space-6);
+  overflow-x: auto;
   background: var(--ruter-surface);
   border: 1px solid var(--ruter-divider);
   border-radius: var(--ruter-radius) var(--ruter-radius) 0 0;
