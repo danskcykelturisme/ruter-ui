@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxonomy Layer · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Taxonomy Layer</h1>
+    <p class="lede">The road taxonomy (vejtaxonomi) vector tiles, coloured by cycling or hiking suitability and weighted by traffic. Click a road for its properties.</p>
+
+    <div class="docs-toolbar">
+      <ruter-toggle-group size="sm" id="mode" aria-label="Mode">
+        <button type="button" data-part="item" value="cycling" aria-pressed="true">Cycling</button>
+        <button type="button" data-part="item" value="hiking" aria-pressed="false">Hiking</button>
+      </ruter-toggle-group>
+      <ruter-toggle-group size="sm" id="lang" aria-label="Language">
+        <button type="button" data-part="item" value="da" aria-pressed="true">DA</button>
+        <button type="button" data-part="item" value="en" aria-pressed="false">EN</button>
+        <button type="button" data-part="item" value="de" aria-pressed="false">DE</button>
+      </ruter-toggle-group>
+    </div>
+    <div class="preview" data-layout="map" lang="da" id="playground">
+      <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen">
+        <ruter-taxonomy-layer id="roads" tiles="https://app-c9155c4e-1573-44e4-9729-574494ea37d1.cleverapps.io/public.roadtaxonomy_tiles/{z}/{x}/{y}.pbf"></ruter-taxonomy-layer>
+        <ruter-legend id="filter" scale="suitability" reverse toggle></ruter-legend>
+      </ruter-map>
+    </div>
+
+    <h2 id="filtering">Filtering</h2>
+    <p>The legend is the filter UI and the layer does the filtering: hand the legend's <code>hidden</code> keys to the layer's <code>hide</code>.</p>
+    <pre class="docs-snippet"><code>filter.addEventListener("ruter:legend-change", (e) => {
+  roads.hide = e.detail.hidden.join(" ")
+})</code></pre>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>tiles</code></td><td>URL template</td><td></td><td>Vector tile URL, e.g. <code>…/{z}/{x}/{y}.pbf</code>.</td></tr>
+      <tr><td><code>source-layer</code></td><td>MVT layer name</td><td><code>public.roadtaxonomy_tiles</code></td><td></td></tr>
+      <tr><td><code>mode</code></td><td><code>cycling</code> | <code>hiking</code></td><td><code>cycling</code></td><td>Which suitability to colour by.</td></tr>
+      <tr><td><code>property</code></td><td>property name</td><td></td><td>Overrides <code>mode</code>.</td></tr>
+      <tr><td><code>hide</code></td><td>space-separated keys</td><td></td><td>Suitability keys to hide, e.g. <code>illegal unsafe</code>.</td></tr>
+      <tr><td><code>width-by</code></td><td><code>traffic</code> | <code>none</code></td><td><code>traffic</code></td><td>Line width.</td></tr>
+      <tr><td><code>min-zoom</code></td><td>number</td><td><code>6</code></td><td></td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:feature-click</code></td><td><code>{ feature, properties, lngLat, source }</code></td></tr>
+      </tbody>
+    </table>
+    <p>Colours default to <code>taxonomy.json</code>; override one with <code>--ruter-suitability-&lt;key&gt;</code>.</p>
+  </main>
+  <script type="module">
+    const roads = document.getElementById("roads")
+    const pick = (id, apply) =>
+      document.getElementById(id).addEventListener("click", (e) => {
+        const value = e.target.closest("button")?.value
+        if (value) apply(value)
+      })
+    pick("mode", (value) => roads.setAttribute("mode", value))
+    pick("lang", (value) => (document.getElementById("playground").lang = value))
+    document.getElementById("filter").addEventListener("ruter:legend-change", (e) => {
+      roads.setAttribute("hide", e.detail.hidden.join(" "))
+    })
+  </script>
+</body>
+</html>

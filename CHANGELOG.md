@@ -4,6 +4,30 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## 0.4.0
+
+- Breaking: `<ruter-segmented>` is renamed `<ruter-toggle-group>`, after shadcn's Toggle Group. Markup,
+  parts and states are unchanged; rename the element.
+- Breaking: `<ruter-menu>` is renamed `<ruter-dropdown-menu>` (shadcn's Dropdown Menu): its
+  `panel` part is now `content`, the `.panel` property `.content`, and the events
+  `ruter:dropdown-menu-toggle` and `ruter:dropdown-menu-select`. `RuterMenu` is exported as
+  `RuterDropdownMenu`.
+- Control sizes: `size="sm|md|lg"` on `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-dropdown-menu>` and
+  `<ruter-map>` (map buttons), default `md`. Each size is a fixed height from the new tokens
+  `--ruter-control-sm` (28px), `--ruter-control-md` (36px) and `--ruter-control-lg` (44px), with
+  matching text size and inline padding.
+- Button variants: `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>` (default `ghost`) and
+  `variant="outline|ghost|muted"` on `<ruter-pills>` and `<ruter-select>` (default `outline`). The dropdown-menu trigger now has a
+  1px border (transparent unless outlined), so it keeps its height across variants.
+- `<ruter-select>`: CSS-only wrapper for a native `<select>`, with `size` and
+  `variant="outline|ghost|muted"` and the dropdown menu's chevron. Demo headers use it.
+- Breaking: removed `--ruter-map-control-size`; map buttons follow `size` (md is 36px, was 38px).
+  Set `--ruter-control-md` or use `size` instead.
+- Demo: a shadcn-style docs site, one page per component (map components included) with a sidebar,
+  live previews, generated code and API tables. Replaces `demo/components.html`.
+- Default controls changed to md: pills 36px (was ~34px), dropdown-menu trigger and items 36px (was ~32px and
+  ~36px), toggle group 36px with 14px text (was ~31px with 12px text). Items no longer wrap their label.
+
 ## 0.3.0
 
 - `<ruter-accordion>`: native `<details>` group with `exclusive` and open-on-link (`#id`), plus

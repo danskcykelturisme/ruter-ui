@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Map</h1>
+    <p class="lede">A MapLibre map with the shared basemap and controls. Overlays inside it attach themselves; <code>.map</code> gives apps full MapLibre access.</p>
+
+    <div class="docs-toolbar">Control size
+      <ruter-toggle-group size="sm" id="map-size" aria-label="Control size">
+        <button type="button" data-part="item" value="sm" aria-pressed="false">sm</button>
+        <button type="button" data-part="item" value="md" aria-pressed="true">md</button>
+        <button type="button" data-part="item" value="lg" aria-pressed="false">lg</button>
+      </ruter-toggle-group>
+    </div>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map id="map" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen"></ruter-map>
+    </div>
+
+    <h2 id="basemap">Basemap</h2>
+    <p>With a <code>protomaps-key</code> the basemap is Protomaps (light flavour), otherwise Carto. <code>basemap</code> takes <code>none</code> or any style URL. Labels use the page's language and, with <code>glyphs</code>, the <code>--ruter-map-font</code>.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The map buttons' size.</td></tr>
+      <tr><td><code>center</code></td><td><code>lng,lat</code></td><td><code>10.4,56.1</code></td><td>Starting centre (Denmark).</td></tr>
+      <tr><td><code>zoom</code></td><td>number</td><td><code>6.5</code></td><td>Starting zoom.</td></tr>
+      <tr><td><code>basemap</code></td><td><code>protomaps</code> | <code>carto</code> | <code>none</code> | style URL</td><td>see above</td><td>The basemap.</td></tr>
+      <tr><td><code>protomaps-key</code></td><td>key</td><td></td><td>Protomaps API key.</td></tr>
+      <tr><td><code>flavor</code></td><td>Protomaps flavour</td><td><code>light</code></td><td></td></tr>
+      <tr><td><code>glyphs</code></td><td>URL template</td><td></td><td>Glyphs for label fonts.</td></tr>
+      <tr><td><code>controls</code></td><td><code>zoom</code> <code>geolocate</code> <code>fullscreen</code></td><td><code>zoom</code></td><td>Space-separated.</td></tr>
+      <tr><td><code>attribution</code></td><td>HTML</td><td></td><td>Extra attribution.</td></tr>
+      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Basemap label language.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Property</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.map</code></td><td>The <code>maplibregl.Map</code>, after <code>ruter:map-ready</code>.</td></tr>
+      <tr><td><code>.whenReady()</code></td><td>Resolves to the map once its style has loaded.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:map-ready</code></td><td><code>{ map }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script type="module">
+    const map = document.getElementById("map")
+    document.getElementById("map-size").addEventListener("click", (e) => {
+      const value = e.target.closest("button")?.value
+      if (value) map.setAttribute("size", value)
+    })
+  </script>
+</body>
+</html>

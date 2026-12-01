@@ -14,7 +14,6 @@
   --ruter-border: #ececec;
   --ruter-sunken: rgb(4 52 101 / 0.07);
   --ruter-route-color: #e4572e;
-  --ruter-map-control-size: 34px;
 }
 
 /* Restyle one part: square swatches in lab's legends */
@@ -25,6 +24,6 @@
 }
 
 /* Lab's tabs and switches are squarer than ruter.dk's pills */
-:root.theme-lab :is(ruter-segmented, ruter-segmented [data-part="item"]) {
+:root.theme-lab :is(ruter-toggle-group, ruter-toggle-group [data-part="item"]) {
   border-radius: 6px;
 }

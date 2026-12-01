@@ -55,7 +55,7 @@
     --ruter-outline: rgb(0 0 0 / 0.15);        /* outlined controls */
     --ruter-outline-strong: rgb(0 0 0 / 0.4);
     --ruter-wash: rgb(0 0 0 / 0.04);           /* hover on outlined controls */
-    --ruter-sunken: rgb(12 59 38 / 0.06);      /* track behind segmented controls */
+    --ruter-sunken: rgb(12 59 38 / 0.06);      /* track behind toggle groups */
     --ruter-highlight: color-mix(in srgb, var(--ruter-accent-strong) 9%, transparent);
 
     /* Shape & space */
@@ -66,6 +66,13 @@
     --ruter-space-3: 0.75rem;
     --ruter-space-4: 1rem;
     --ruter-space-6: 1.5rem;
+
+    /* Control sizes: every control (pills, toggle group, select, dropdown-menu trigger
+       and items, map buttons) is one of these fixed heights, picked
+       with size="sm|md|lg" on the element. md is the default.     */
+    --ruter-control-sm: 28px;
+    --ruter-control-md: 36px;
+    --ruter-control-lg: 44px;
 
     /* Elevation & motion */
     --ruter-shadow-1: 0 1px 2px rgb(18 41 29 / 0.06), 0 4px 12px -6px rgb(18 41 29 / 0.2);
@@ -82,7 +89,6 @@
        here only to override.                                       */
     --ruter-map-font: "Miki";
     --ruter-map-inset: var(--ruter-space-3);
-    --ruter-map-control-size: 38px;
     --ruter-route-color: var(--ruter-accent);
     --ruter-route-casing: var(--ruter-paper);
     --ruter-route-width: 5;
@@ -128,21 +134,21 @@
     flex-wrap: wrap;
   }
 
-  ruter-segmented {
+  ruter-toggle-group {
     display: inline-flex;
   }
 
   /* One <form> per option (e.g. Django's set_language) */
-  ruter-segmented form {
+  ruter-toggle-group form {
     display: contents;
   }
 
   /* Items can be <label>s wrapping a radio or checkbox: hide the input, keep it focusable */
-  :is(ruter-pills, ruter-segmented) [data-part="item"]:has(> input) {
+  :is(ruter-pills, ruter-toggle-group) [data-part="item"]:has(> input) {
     position: relative;
   }
 
-  :is(ruter-pills, ruter-segmented) [data-part="item"] > input {
+  :is(ruter-pills, ruter-toggle-group) [data-part="item"] > input {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -151,12 +157,27 @@
     pointer-events: none;
   }
 
-  ruter-menu {
+  ruter-dropdown-menu {
     display: inline-block;
   }
 
-  /* Until the element upgrades and makes the panel a popover */
-  ruter-menu:not(:defined) [data-part="panel"] {
+  /* The theme draws the chevron on the host, over the select */
+  ruter-select {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  ruter-select > select {
+    appearance: none;
+  }
+
+  ruter-select::after {
+    pointer-events: none;
+  }
+
+  /* Until the element upgrades and makes the content a popover */
+  ruter-dropdown-menu:not(:defined) [data-part="content"] {
     display: none;
   }
 }
@@ -164,6 +185,74 @@
 /* ── Components ──────────────────────────────────────────── */
 
 @layer ruter.components {
+  /* Control sizes. size="sm|md|lg" on a control element picks its
+     fixed height, text size and inline padding; md is the default.
+     The --_ruter-control-* properties are internal: set the
+     --ruter-control-<size> tokens instead.                      */
+
+  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map) {
+    --_ruter-control-height: var(--ruter-control-md);
+    --_ruter-control-text: var(--ruter-text-sm);
+    --_ruter-control-padding: 14px;
+  }
+
+  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="sm"] {
+    --_ruter-control-height: var(--ruter-control-sm);
+    --_ruter-control-text: var(--ruter-text-xs);
+    --_ruter-control-padding: 10px;
+  }
+
+  :is(ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-map)[size="lg"] {
+    --_ruter-control-height: var(--ruter-control-lg);
+    --_ruter-control-text: var(--ruter-text-base);
+    --_ruter-control-padding: 18px;
+  }
+
+  /* Button variants. variant="primary|outline|ghost|muted" on
+     <ruter-dropdown-menu> (its trigger); outline|ghost|muted on <ruter-pills>
+     (primary would leave nothing to show selection with) and
+     <ruter-select>. Defaults: ghost for dropdown menus, outline for pills
+     and selects. The --_ruter-button-* properties are internal.  */
+
+  ruter-dropdown-menu,
+  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="ghost"] {
+    --_ruter-button-bg: transparent;
+    --_ruter-button-fg: var(--ruter-ink-soft);
+    --_ruter-button-border: transparent;
+    --_ruter-button-hover-bg: var(--ruter-accent-soft);
+    --_ruter-button-hover-fg: var(--ruter-accent-strong);
+    --_ruter-button-hover-border: transparent;
+  }
+
+  ruter-pills,
+  ruter-select,
+  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="outline"] {
+    --_ruter-button-bg: transparent;
+    --_ruter-button-fg: var(--ruter-ink);
+    --_ruter-button-border: var(--ruter-outline);
+    --_ruter-button-hover-bg: var(--ruter-wash);
+    --_ruter-button-hover-fg: var(--ruter-ink);
+    --_ruter-button-hover-border: var(--ruter-outline-strong);
+  }
+
+  :is(ruter-dropdown-menu, ruter-pills, ruter-select)[variant="muted"] {
+    --_ruter-button-bg: var(--ruter-sunken);
+    --_ruter-button-fg: var(--ruter-ink);
+    --_ruter-button-border: transparent;
+    --_ruter-button-hover-bg: color-mix(in srgb, var(--ruter-accent-strong) 12%, transparent);
+    --_ruter-button-hover-fg: var(--ruter-ink);
+    --_ruter-button-hover-border: transparent;
+  }
+
+  ruter-dropdown-menu[variant="primary"] {
+    --_ruter-button-bg: var(--ruter-accent);
+    --_ruter-button-fg: var(--ruter-on-accent);
+    --_ruter-button-border: var(--ruter-accent);
+    --_ruter-button-hover-bg: var(--ruter-accent-strong);
+    --_ruter-button-hover-fg: var(--ruter-on-accent);
+    --_ruter-button-hover-border: var(--ruter-accent-strong);
+  }
+
   /* Map */
 
   ruter-map {
@@ -193,8 +282,9 @@
   }
 
   ruter-map .maplibregl-ctrl-group button {
-    width: var(--ruter-map-control-size);
-    height: var(--ruter-map-control-size);
+    box-sizing: border-box;
+    width: var(--_ruter-control-height);
+    height: var(--_ruter-control-height);
     background-color: var(--ruter-surface);
     border: 2px solid var(--ruter-border);
     border-radius: var(--ruter-radius-pill);
@@ -438,7 +528,7 @@
     margin-bottom: 0;
   }
 
-  /* Pills and segmented controls share the "on" selector:
+  /* Pills and toggle groups share the "on" selector:
      links           aria-current="page"
      toggle buttons  aria-pressed="true"
      tabs            aria-selected="true"
@@ -450,7 +540,7 @@
   ruter-pills {
     gap: var(--ruter-space-2);
     font-family: var(--ruter-font);
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
     line-height: var(--ruter-leading);
   }
 
@@ -459,21 +549,24 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ruter-space-2);
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 6px 14px;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
-    color: var(--ruter-ink);
+    white-space: nowrap;
+    color: var(--_ruter-button-fg);
     text-decoration: none;
-    background: transparent;
-    border: 1px solid var(--ruter-outline);
+    background: var(--_ruter-button-bg);
+    border: 1px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius-pill);
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
 
   ruter-pills [data-part="item"]:hover {
-    border-color: var(--ruter-outline-strong);
-    background: var(--ruter-wash);
+    color: var(--_ruter-button-hover-fg);
+    border-color: var(--_ruter-button-hover-border);
+    background: var(--_ruter-button-hover-bg);
   }
 
   ruter-pills [data-part="item"]:is(:focus-visible, :has(> input:focus-visible)) {
@@ -498,29 +591,35 @@
     cursor: not-allowed;
   }
 
-  /* Segmented control */
+  /* Toggle group */
 
-  ruter-segmented {
+  /* The track is the control height; items sit inside its inset */
+  ruter-toggle-group {
+    --_ruter-toggle-group-inset: 3px;
+    box-sizing: border-box;
+    block-size: var(--_ruter-control-height);
     gap: 2px;
-    padding: 3px;
+    padding: var(--_ruter-toggle-group-inset);
     font-family: var(--ruter-font);
     background: var(--ruter-sunken);
     border-radius: var(--ruter-radius-pill);
   }
 
-  ruter-segmented [data-part="item"] {
+  ruter-toggle-group [data-part="item"] {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--ruter-space-1);
+    block-size: calc(var(--_ruter-control-height) - 2 * var(--_ruter-toggle-group-inset));
     margin: 0;
-    padding: 4px 9px;
+    padding: 0 calc(var(--_ruter-control-padding) - var(--_ruter-toggle-group-inset));
     font: inherit;
-    font-size: var(--ruter-text-xs);
+    font-size: var(--_ruter-control-text);
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
     letter-spacing: 0.04em;
+    white-space: nowrap;
     color: var(--ruter-accent-strong);
     text-decoration: none;
     background: transparent;
@@ -530,16 +629,16 @@
     transition: background-color 0.15s, color 0.15s;
   }
 
-  ruter-segmented [data-part="item"]:hover {
+  ruter-toggle-group [data-part="item"]:hover {
     background: color-mix(in srgb, var(--ruter-surface) 90%, transparent);
   }
 
-  ruter-segmented [data-part="item"]:is(:focus-visible, :has(> input:focus-visible)) {
+  ruter-toggle-group [data-part="item"]:is(:focus-visible, :has(> input:focus-visible)) {
     outline: none;
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  ruter-segmented [data-part="item"]:is(
+  ruter-toggle-group [data-part="item"]:is(
       [aria-current]:not([aria-current="false"]),
       [aria-pressed="true"],
       [aria-selected="true"],
@@ -550,47 +649,51 @@
     background: var(--ruter-accent);
   }
 
-  ruter-segmented [data-part="item"]:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
+  ruter-toggle-group [data-part="item"]:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
-  /* Menu */
+  /* Dropdown menu */
 
-  ruter-menu {
+  ruter-dropdown-menu {
     font-family: var(--ruter-font);
   }
 
-  ruter-menu [data-part="trigger"] {
+  ruter-dropdown-menu [data-part="trigger"] {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--ruter-space-2);
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 0.4rem 0.9rem;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
+    white-space: nowrap;
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
-    color: var(--ruter-ink-soft);
-    background: transparent;
-    border: 0;
+    color: var(--_ruter-button-fg);
+    background: var(--_ruter-button-bg);
+    border: 1px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius-pill);
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
 
-  ruter-menu [data-part="trigger"]:hover,
-  ruter-menu[data-state="open"] [data-part="trigger"] {
-    color: var(--ruter-accent-strong);
-    background: var(--ruter-accent-soft);
+  ruter-dropdown-menu [data-part="trigger"]:hover,
+  ruter-dropdown-menu[data-state="open"] [data-part="trigger"] {
+    color: var(--_ruter-button-hover-fg);
+    border-color: var(--_ruter-button-hover-border);
+    background: var(--_ruter-button-hover-bg);
   }
 
-  ruter-menu [data-part="trigger"]:focus-visible {
+  ruter-dropdown-menu [data-part="trigger"]:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  ruter-menu [data-part="chevron"] {
+  ruter-dropdown-menu [data-part="chevron"] {
     width: 0;
     height: 0;
     border-inline: 4px solid transparent;
@@ -598,13 +701,13 @@
     transition: transform 0.2s var(--ruter-ease-out);
   }
 
-  ruter-menu[data-state="open"] [data-part="chevron"] {
+  ruter-dropdown-menu[data-state="open"] [data-part="chevron"] {
     transform: rotate(180deg);
   }
 
-  /* The panel is a popover in the top layer, placed under the
+  /* The content is a popover in the top layer, placed under the
      trigger by anchor positioning; it flips when it would overflow. */
-  ruter-menu [data-part="panel"] {
+  ruter-dropdown-menu [data-part="content"] {
     box-sizing: border-box;
     inset: auto;
     margin: 6px 0 0;
@@ -622,25 +725,26 @@
     box-shadow: var(--ruter-shadow-2);
   }
 
-  ruter-menu[placement="end"] [data-part="panel"] {
+  ruter-dropdown-menu[placement="end"] [data-part="content"] {
     position-area: block-end span-inline-start;
   }
 
-  ruter-menu [data-part="panel"]:popover-open {
+  ruter-dropdown-menu [data-part="content"]:popover-open {
     display: grid;
     gap: 2px;
   }
 
-  ruter-menu [data-part="item"] {
+  ruter-dropdown-menu [data-part="item"] {
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: var(--ruter-space-2);
     width: 100%;
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 0.5rem 1rem;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
     color: var(--ruter-ink-soft);
@@ -653,23 +757,23 @@
     cursor: pointer;
   }
 
-  ruter-menu [data-part="item"]:is(:hover, :focus-visible, [aria-current]:not([aria-current="false"])) {
+  ruter-dropdown-menu [data-part="item"]:is(:hover, :focus-visible, [aria-current]:not([aria-current="false"])) {
     outline: none;
     color: var(--ruter-accent-strong);
     background: var(--ruter-accent-soft);
   }
 
-  ruter-menu [data-part="item"]:focus-visible {
+  ruter-dropdown-menu [data-part="item"]:focus-visible {
     box-shadow: inset 0 0 0 2px var(--ruter-focus);
   }
 
-  ruter-menu [data-part="item"]:is(:disabled, [aria-disabled="true"]) {
+  ruter-dropdown-menu [data-part="item"]:is(:disabled, [aria-disabled="true"]) {
     color: var(--ruter-ink-faint);
     background: transparent;
     cursor: not-allowed;
   }
 
-  ruter-menu [data-part="swatch"] {
+  ruter-dropdown-menu [data-part="swatch"] {
     flex: none;
     width: 8px;
     height: 8px;
@@ -677,15 +781,71 @@
     background: var(--ruter-swatch, currentColor);
   }
 
-  ruter-menu [data-part="separator"] {
+  ruter-dropdown-menu [data-part="separator"] {
     height: 1px;
     margin: var(--ruter-space-1) 0;
     background: var(--ruter-divider);
   }
 
+  /* Select */
+
+  ruter-select {
+    font-family: var(--ruter-font);
+  }
+
+  ruter-select > select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    block-size: var(--_ruter-control-height);
+    margin: 0;
+    /* room for the chevron: its width plus the gap to the text */
+    padding: 0 calc(var(--_ruter-control-padding) + 8px + var(--ruter-space-2)) 0 var(--_ruter-control-padding);
+    font: inherit;
+    font-size: var(--_ruter-control-text);
+    line-height: var(--ruter-leading);
+    color: var(--_ruter-button-fg);
+    background: var(--_ruter-button-bg);
+    border: 1px solid var(--_ruter-button-border);
+    border-radius: var(--ruter-radius-pill);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+
+  ruter-select > select:hover {
+    color: var(--_ruter-button-hover-fg);
+    border-color: var(--_ruter-button-hover-border);
+    background: var(--_ruter-button-hover-bg);
+  }
+
+  ruter-select > select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ruter-focus);
+  }
+
+  ruter-select > select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Same chevron as <ruter-dropdown-menu>'s */
+  ruter-select::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--_ruter-control-padding);
+    top: 50%;
+    translate: 0 -50%;
+    border-inline: 4px solid transparent;
+    border-top: 5px solid var(--_ruter-button-fg);
+  }
+
+  ruter-select:has(> select:disabled)::after {
+    opacity: 0.5;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :is(ruter-accordion, ruter-pills, ruter-segmented, ruter-menu),
-    :is(ruter-accordion, ruter-pills, ruter-segmented, ruter-menu) * {
+    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select),
+    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select) * {
       transition: none !important;
     }
   }

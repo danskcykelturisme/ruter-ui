@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Route Line · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Route Line</h1>
+    <p class="lede">One or more routes drawn as casing and line, with a wide invisible hit area so thin lines stay tappable.</p>
+
+    <div class="docs-toolbar">Line
+      <ruter-toggle-group size="sm" id="route-style" aria-label="Line style">
+        <button type="button" data-part="item" value="solid" aria-pressed="true">Solid</button>
+        <button type="button" data-part="item" value="dashed" aria-pressed="false">Dashed</button>
+      </ruter-toggle-group>
+    </div>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-route-line id="route" src="../sample-route.geojson" fit></ruter-route-line>
+      </ruter-map>
+    </div>
+
+    <h2 id="theming">Theming</h2>
+    <p>The line reads <code>--ruter-route-color</code>, <code>--ruter-route-casing</code>, <code>--ruter-route-width</code> and <code>--ruter-route-casing-width</code>. A feature's own <code>color</code> property wins over the theme colour.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>src</code></td><td>URL</td><td></td><td>A GeoJSON document.</td></tr>
+      <tr><td><code>.data</code></td><td>GeoJSON object</td><td></td><td>Instead of <code>src</code>.</td></tr>
+      <tr><td><code>fit</code></td><td>boolean</td><td></td><td>Fit the map to the route once loaded.</td></tr>
+      <tr><td><code>dashed</code></td><td>boolean</td><td></td><td>Draw the line dashed.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:feature-click</code></td><td><code>{ feature, properties, lngLat, source }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script type="module">
+    const route = document.getElementById("route")
+    document.getElementById("route-style").addEventListener("click", (e) => {
+      const value = e.target.closest("button")?.value
+      if (value) route.toggleAttribute("dashed", value === "dashed")
+    })
+  </script>
+</body>
+</html>

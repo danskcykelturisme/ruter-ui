@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legend · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Legend</h1>
+    <p class="lede">One taxonomy scale as a legend, labelled in the page's language. With <code>toggle</code> it becomes a filter.</p>
+
+    <div class="preview" lang="da">
+      <ruter-legend scale="suitability" reverse></ruter-legend>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>As a filter</h3>
+    <p>With <code>toggle</code>, items are toggle buttons and the legend fires <code>ruter:legend-change</code>. Hand <code>hidden</code> to a taxonomy layer's <code>hide</code>, as on <a href="taxonomy-layer.html">Taxonomy Layer</a>.</p>
+    <div class="preview" lang="da">
+      <ruter-legend scale="suitability" reverse toggle keys="nice lovely neutral"></ruter-legend>
+    </div>
+
+    <h3>Every scale</h3>
+    <p>Step scales show colours, <code>traffic</code> shows line widths, <code>transport</code> shows dashed categories.</p>
+    <div class="preview" lang="da" style="align-items: flex-start; gap: 3rem">
+      <ruter-legend scale="traffic"></ruter-legend>
+      <ruter-legend scale="surface"></ruter-legend>
+      <ruter-legend scale="transport"></ruter-legend>
+    </div>
+
+    <h3>Horizontal, in English</h3>
+    <div class="preview" lang="en">
+      <ruter-legend scale="suitability" orientation="horizontal" include-missing no-heading></ruter-legend>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>scale</code></td><td><code>suitability</code> | <code>traffic</code> | <code>surface</code> | <code>transport</code></td><td><code>suitability</code></td><td>Which scale to show.</td></tr>
+      <tr><td><code>heading</code></td><td>text</td><td>the scale's label</td><td>Heading text.</td></tr>
+      <tr><td><code>no-heading</code></td><td>boolean</td><td></td><td>Hide the heading.</td></tr>
+      <tr><td><code>include-missing</code></td><td>boolean</td><td></td><td>Also list a step scale's "unknown" entry.</td></tr>
+      <tr><td><code>reverse</code></td><td>boolean</td><td></td><td>List from the highest step down.</td></tr>
+      <tr><td><code>toggle</code></td><td>boolean</td><td></td><td>Items become toggle buttons.</td></tr>
+      <tr><td><code>keys</code></td><td>space-separated keys</td><td>all</td><td>Which items are on.</td></tr>
+      <tr><td><code>orientation</code></td><td><code>vertical</code> | <code>horizontal</code></td><td><code>vertical</code></td><td>Layout.</td></tr>
+      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Label language.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Parts</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>heading</code>, <code>list</code>, <code>item</code>, <code>toggle</code>, <code>swatch</code>, <code>label</code></td><td>The rendered markup. Items carry <code>data-key</code>, <code>data-state="on|off"</code> and <code>data-dashed</code>; the legend carries <code>data-kind="step|width|category"</code>. Swatches read <code>--ruter-swatch</code> and <code>--ruter-swatch-width</code>.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:legend-change</code></td><td><code>{ keys, hidden }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

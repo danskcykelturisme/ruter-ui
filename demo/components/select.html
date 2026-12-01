@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Select</h1>
+    <p class="lede">A native <code>&lt;select&gt;</code> in the ruter style. CSS only, so it keeps the browser's picker, keyboard support and <code>change</code> events.</p>
+
+    <div class="preview" lang="da">
+      <ruter-select>
+        <select name="region" aria-label="Region">
+          <option>Hele Danmark</option>
+          <option>Sjælland</option>
+          <option>Fyn</option>
+          <option>Jylland</option>
+        </select>
+      </ruter-select>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>With a label, muted</h3>
+    <div class="preview" lang="da">
+      <label style="display: inline-flex; align-items: center; gap: 0.5rem">Sprog
+        <ruter-select variant="muted">
+          <select name="language">
+            <option value="da">Dansk</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </ruter-select>
+      </label>
+    </div>
+
+    <h3>Disabled</h3>
+    <div class="preview" lang="da">
+      <ruter-select>
+        <select aria-label="Region" disabled><option>Hele Danmark</option></select>
+      </ruter-select>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      <tr><td><code>variant</code></td><td><code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>outline</code></td><td>The select's style.</td></tr>
+      </tbody>
+    </table>
+    <p>Wrap one native <code>&lt;select&gt;</code>; the theme hides the browser's arrow and draws the same chevron as the dropdown menu.</p>
+  </main>
+</body>
+</html>

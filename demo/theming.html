@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theming · ruter-ui</title>
+  <link rel="stylesheet" href="../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../dist/ruter.css">
+  <link rel="stylesheet" href="./lab-extension.css">
+  <link rel="stylesheet" href="./docs.css">
+  <script src="./docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Theming</h1>
+    <p class="lede">Everything in <code>ruter.css</code> sits in cascade layers, so a product can change tokens, restyle one part, or add its own layer, without fighting specificity.</p>
+
+    <h2 id="extending">Extending the base theme</h2>
+    <p>The theme switch in the header loads <code>lab-extension.css</code>, an unlayered stylesheet that sets lab.ruter.dk's tokens and restyles a couple of parts.</p>
+    <pre class="docs-snippet"><code>@layer ruter.vendor, ruter.tokens, ruter.base, ruter.components;
+
+/* 1. Change tokens */
+:root { --ruter-accent: #043465; }
+
+/* 2. Restyle one part */
+ruter-legend [data-part="swatch"] { border-radius: 3px; }
+
+/* 3. Add your own layer, or use Tailwind */
+@layer app { … }</code></pre>
+
+    <h2 id="colours">Colours</h2>
+    <p>Tokens are named by role, not by colour. These follow the theme switch.</p>
+    <div class="swatches">
+      <div><span style="--c: var(--ruter-paper)"></span><code>--ruter-paper</code></div>
+      <div><span style="--c: var(--ruter-paper-deep)"></span><code>--ruter-paper-deep</code></div>
+      <div><span style="--c: var(--ruter-surface)"></span><code>--ruter-surface</code></div>
+      <div><span style="--c: var(--ruter-ink)"></span><code>--ruter-ink</code></div>
+      <div><span style="--c: var(--ruter-ink-soft)"></span><code>--ruter-ink-soft</code></div>
+      <div><span style="--c: var(--ruter-ink-faint)"></span><code>--ruter-ink-faint</code></div>
+      <div><span style="--c: var(--ruter-accent)"></span><code>--ruter-accent</code></div>
+      <div><span style="--c: var(--ruter-accent-strong)"></span><code>--ruter-accent-strong</code></div>
+      <div><span style="--c: var(--ruter-accent-soft)"></span><code>--ruter-accent-soft</code></div>
+      <div><span style="--c: var(--ruter-outline)"></span><code>--ruter-outline</code></div>
+      <div><span style="--c: var(--ruter-sunken)"></span><code>--ruter-sunken</code></div>
+      <div><span style="--c: var(--ruter-route-color)"></span><code>--ruter-route-color</code></div>
+    </div>
+
+    <h2 id="sizes">Sizes</h2>
+    <p>Every control takes <code>size="sm|md|lg"</code>, default <code>md</code>: a fixed height from <code>--ruter-control-sm</code>, <code>-md</code> and <code>-lg</code> (28, 36 and 44px), with matching text size and padding. Controls of one size line up in a row.</p>
+    <h3>sm · 28px</h3>
+    <div class="preview">
+      <ruter-dropdown-menu size="sm">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills size="sm">
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-toggle-group size="sm" aria-label="Sprog">
+        <button type="button" data-part="item" aria-pressed="true">DA</button>
+        <button type="button" data-part="item" aria-pressed="false">EN</button>
+      </ruter-toggle-group>
+      <ruter-select size="sm">
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option><option>Fyn</option></select>
+      </ruter-select>
+    </div>
+    <h3>md · 36px (default)</h3>
+    <div class="preview">
+      <ruter-dropdown-menu>
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills>
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-toggle-group aria-label="Sprog">
+        <button type="button" data-part="item" aria-pressed="true">DA</button>
+        <button type="button" data-part="item" aria-pressed="false">EN</button>
+      </ruter-toggle-group>
+      <ruter-select>
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option><option>Fyn</option></select>
+      </ruter-select>
+    </div>
+    <h3>lg · 44px</h3>
+    <div class="preview">
+      <ruter-dropdown-menu size="lg">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills size="lg">
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-toggle-group size="lg" aria-label="Sprog">
+        <button type="button" data-part="item" aria-pressed="true">DA</button>
+        <button type="button" data-part="item" aria-pressed="false">EN</button>
+      </ruter-toggle-group>
+      <ruter-select size="lg">
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option><option>Fyn</option></select>
+      </ruter-select>
+    </div>
+
+    <h2 id="variants">Variants</h2>
+    <p><code>variant="primary|outline|ghost|muted"</code> on a dropdown menu (its trigger), pills or a select. Pills and selects have no primary: a row of filled pills leaves nothing to show selection with.</p>
+    <h3>primary (dropdown menu only)</h3>
+    <div class="preview">
+      <ruter-dropdown-menu variant="primary">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+    <h3>outline (pills and select default)</h3>
+    <div class="preview">
+      <ruter-dropdown-menu variant="outline">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills variant="outline">
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-select variant="outline">
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option></select>
+      </ruter-select>
+    </div>
+    <h3>ghost (dropdown menu default)</h3>
+    <div class="preview">
+      <ruter-dropdown-menu variant="ghost">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills variant="ghost">
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-select variant="ghost">
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option></select>
+      </ruter-select>
+    </div>
+    <h3>muted</h3>
+    <div class="preview">
+      <ruter-dropdown-menu variant="muted">
+        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <div data-part="content">
+          <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-pills variant="muted">
+        <a data-part="item" href="#cykel">Klargør cykel</a>
+        <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+      </ruter-pills>
+      <ruter-select variant="muted">
+        <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option></select>
+      </ruter-select>
+    </div>
+  </main>
+</body>
+</html>

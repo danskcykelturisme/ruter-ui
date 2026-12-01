@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accordion · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../lab-extension.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Accordion</h1>
+    <p class="lede">Native <code>&lt;details&gt;</code>, so it works without JavaScript. The element adds one-open-at-a-time and opens the entry a link points to.</p>
+
+    <div class="preview" data-layout="stack" lang="da">
+      <ruter-accordion exclusive>
+        <details data-part="item" id="tip-planlaegning">
+          <summary data-part="trigger">
+            Hvor langt kan jeg nå at cykle på en dag?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>De fleste cykelturister kører 40–70 km om dagen med oppakning. Planlæg kortere etaper de første dage.</p>
+          </div>
+        </details>
+        <details data-part="item" id="tip-overnatning">
+          <summary data-part="trigger">
+            Skal jeg booke overnatning på forhånd?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>I højsæsonen (juli) er det en god idé at booke de første nætter. Uden for sæsonen kan du ofte finde plads samme dag.</p>
+          </div>
+        </details>
+        <details data-part="item" id="tip-faerger">
+          <summary data-part="trigger">
+            Kan jeg tage cyklen med på de danske færger?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>Ja, cykler kan komme med på stort set alle danske færger. Nogle ruter kræver billet til cyklen.</p>
+          </div>
+        </details>
+      </ruter-accordion>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Independent items</h3>
+    <p>Without <code>exclusive</code>, items open and close on their own.</p>
+    <div class="preview" data-layout="stack" lang="da">
+      <ruter-accordion>
+        <details data-part="item" id="tip-lys">
+          <summary data-part="trigger">
+            Hvornår skal jeg have lys på cyklen?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>Fra solnedgang til solopgang og i dårlig sigtbarhed. Forlygten skal lyse hvidt eller gult, baglygten rødt.</p>
+          </div>
+        </details>
+        <details data-part="item" id="tip-vand">
+          <summary data-part="trigger">
+            Hvor kan jeg fylde min vandflaske?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>På kirkegårde, ved mange rastepladser og i de fleste butikker og caféer.</p>
+          </div>
+        </details>
+      </ruter-accordion>
+    </div>
+
+    <h3>Open on link</h3>
+    <p>Links to an item's id open it, scroll to it and mark it with <code>data-state="targeted"</code> for a moment. Try <a href="#tip-faerger">#tip-faerger</a> or <a href="#tip-vand">#tip-vand</a>. Set <code>--ruter-scroll-offset</code> to the height of a sticky header.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>exclusive</code></td><td>boolean</td><td></td><td>Only one item open at a time (native <code>&lt;details name&gt;</code>).</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>item</code></td><td>A <code>&lt;details&gt;</code>; <code>data-state="targeted"</code> just after a link opened it.</td></tr>
+      <tr><td><code>trigger</code></td><td>Its <code>&lt;summary&gt;</code>.</td></tr>
+      <tr><td><code>marker</code></td><td>The plus/minus inside the trigger.</td></tr>
+      <tr><td><code>content</code></td><td>The body.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:accordion-toggle</code></td><td><code>{{ item, open }}</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
