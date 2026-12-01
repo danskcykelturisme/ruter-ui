@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+  <style>
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+    .icon-grid li { display: grid; justify-items: center; gap: 0.5rem; padding: 1rem 0.5rem 0.75rem; border: 1px solid var(--ruter-border, #ddd); border-radius: 6px; }
+    .icon-grid code { font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Icon</h1>
+    <p class="lede">The shared UI icons, drawn inline in the text colour. Copied from Lucide into ruter-ui, so nothing loads from Lucide.</p>
+
+    <div class="preview" lang="da">
+      <ruter-icon name="search" size="lg"></ruter-icon>
+      <ruter-icon name="map-pin" size="lg"></ruter-icon>
+      <ruter-icon name="layers" size="lg"></ruter-icon>
+      <ruter-icon name="bike" size="lg"></ruter-icon>
+      <ruter-icon name="download" size="lg"></ruter-icon>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Next to text</h3>
+    <p>Without <code>size</code> an icon is 1em, so it follows the text it sits in.</p>
+    <div class="preview" lang="da">
+      <p style="margin: 0"><ruter-icon name="clock"></ruter-icon> 3 t 20 min · <ruter-icon name="trending-up"></ruter-icon> 412 m · <ruter-icon name="ruler"></ruter-icon> 68 km</p>
+    </div>
+
+    <h3>In a button</h3>
+    <p>An icon-only button needs a name: put <code>label</code> on the icon, or <code>aria-label</code> on the button.</p>
+    <div class="preview" lang="da">
+      <ruter-pills>
+        <button data-part="item" type="button"><ruter-icon name="funnel" size="sm"></ruter-icon> Filtre</button>
+        <button data-part="item" type="button"><ruter-icon name="locate" size="sm" label="Find min position"></ruter-icon></button>
+      </ruter-pills>
+    </div>
+
+    <h3>In a badge</h3>
+    <div class="preview" lang="da">
+      <ruter-badge variant="primary"><ruter-icon data-part="icon" name="circle-check"></ruter-icon>Skiltet</ruter-badge>
+      <ruter-badge><ruter-icon data-part="icon" name="signpost"></ruter-icon>Rute 9</ruter-badge>
+    </div>
+
+    <h3>Sizes and stroke</h3>
+    <div class="preview" lang="da">
+      <ruter-icon name="info" size="sm"></ruter-icon>
+      <ruter-icon name="info" size="md"></ruter-icon>
+      <ruter-icon name="info" size="lg"></ruter-icon>
+      <ruter-icon name="info" style="--ruter-icon-size: 40px; --ruter-icon-stroke: 1.5"></ruter-icon>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>name</code></td><td>an icon name (below)</td><td></td><td>Unknown names draw nothing and log a warning.</td></tr>
+      <tr><td><code>label</code></td><td>text</td><td></td><td>Accessible name. Without it the icon is <code>aria-hidden</code>.</td></tr>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td>1em</td><td>16, 20 or 24px.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part / token</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>svg</code></td><td>The drawn <code>&lt;svg&gt;</code>, 24×24 units, stroked in <code>currentColor</code>.</td></tr>
+      <tr><td><code>--ruter-icon-size</code></td><td>Size when <code>size</code> isn't set. Default <code>1em</code>.</td></tr>
+      <tr><td><code>--ruter-icon-stroke</code></td><td>Stroke width in icon units. Default <code>2</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>The icons ship inside <code>ruter-ui.js</code>, so nothing is fetched. For a page without JavaScript, inline <code>dist/icons/&lt;name&gt;.svg</code> on the server: the same files, one per icon.</p>
+
+    <h2 id="all">All icons</h2>
+    <p>To add one, find it on <a href="https://lucide.dev/icons">lucide.dev</a>, add its name to <code>icons/lucide.json</code> and run <code>npm run import:icons</code>.</p>
+    <ul class="icon-grid" data-icons></ul>
+  </main>
+  <script type="module">
+    await customElements.whenDefined("ruter-icon")
+    const list = document.querySelector("[data-icons]")
+    for (const name of customElements.get("ruter-icon").names) {
+      const item = document.createElement("li")
+      const icon = document.createElement("ruter-icon")
+      icon.setAttribute("name", name)
+      icon.setAttribute("size", "lg")
+      const label = document.createElement("code")
+      label.textContent = name
+      item.append(icon, label)
+      list.append(item)
+    }
+  </script>
+</body>
+</html>

@@ -6,6 +6,12 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- `<ruter-icon name="…">`: the shared UI icons, drawn inline in `currentColor`. 1em by default,
+  `size="sm|md|lg"` (16, 20, 24px), `label` for an accessible name (otherwise `aria-hidden`),
+  part `svg`, tokens `--ruter-icon-size` and `--ruter-icon-stroke`. 44 icons copied from Lucide
+  1.73.0 into `icons/` (lab's current set plus ruter.dk's map and route UI), bundled into
+  `ruter-ui.js` and shipped as `dist/icons/<name>.svg` with `dist/icons.json` and Lucide's licence.
+  `npm run import:icons` adds icons listed in `icons/lucide.json`. Docs page: Icon.
 - Symbols: the ruter.dk map and listing symbols (75 SVGs: POIs, facilities, route types,
   certifications, landmarks) in `dist/symbols/`, at the paths the ruter.dk database stores, with
   `dist/symbols.json` listing each one's group and `viewBox`. Exported as `ruter-ui/symbols/*` and
