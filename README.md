@@ -32,6 +32,7 @@ Prototype.
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
 | `<ruter-select>` | `size`, `variant` (CSS only) | native `change` |
+| `<ruter-card>` | `variant`, `size`, `orientation` (CSS only) | none |
 
 `size` (`sm` \| `md` \| `lg`, default `md`) gives every control one of three shared fixed heights:
 28, 36 and 44px (`--ruter-control-sm`, `-md`, `-lg`). It also sets the text size and inline padding, so
@@ -81,6 +82,16 @@ and most of it works before (or without) JavaScript.
   <select name="region"><option>Hele Danmark</option><option>Sjælland</option></select>
 </ruter-select>
 
+<!-- CSS only. Parts after shadcn's Card; a link part makes the whole card clickable. -->
+<ruter-card>
+  <div data-part="media"><img src="/routes/42.jpg" alt=""></div>
+  <div data-part="header">
+    <h3 data-part="title"><a data-part="link" href="/ruter/42">Østersøruten</a></h3>
+    <p data-part="description">National Cykelrute · 912 km</p>
+  </div>
+  <div data-part="footer"><a href="/ruter/42/gpx">Hent GPX →</a></div>
+</ruter-card>
+
 <ruter-toggle-group aria-label="Sprog">
   <form method="post" action="/language"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
   <form method="post" action="/language"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
@@ -90,6 +101,12 @@ and most of it works before (or without) JavaScript.
 Pills and toggle-group items are "on" when they carry `aria-current` (links), `aria-pressed="true"`
 (toggle buttons), `aria-selected="true"` (tabs), `data-state="on"`, or wrap a checked input. The theme
 reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
+
+`<ruter-card>` takes `variant="surface|outline|muted"` (default `surface`: filled, bordered, a shadow),
+`size="sm|md|lg"` (padding and title size, not a control height) and `orientation="horizontal"` (media at
+the start). The header lays out an optional `icon` (dot, icon or thumbnail) before the title and an
+`action` after it. A `link` part stretches over the card, so the card is one link with one accessible name;
+other links and buttons inside stay clickable above it.
 
 `<ruter-dropdown-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
 navigation and keeps links behaving as links. Its content stays hidden until the element upgrades, so keep
@@ -101,13 +118,17 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 
 - **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
-  `separator` (dropdown menu); `item` (pills, toggle group); a native `<select>` child (select)
-- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`
-- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`
+  `separator` (dropdown menu); `item` (pills, toggle group); a native `<select>` child (select);
+  `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card)
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
+  `<ruter-card>` (padding)
+- **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
+  `surface|outline|muted` on `<ruter-card>`
+- **Orientation:** `orientation="horizontal"` on `<ruter-card>`
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
-- **Per-item values:** `--ruter-swatch`, `--ruter-swatch-width`
+- **Per-item values:** `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
 - **Events:** `ruter:map-ready`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`
 

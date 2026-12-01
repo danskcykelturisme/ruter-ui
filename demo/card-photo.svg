@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <!-- A placeholder photo for the docs: coast, fields and a cycle path -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cc6e4"/>
+      <stop offset="1" stop-color="#dcecf2"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5e9bbf"/>
+      <stop offset="1" stop-color="#3f7fa6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <circle cx="500" cy="78" r="30" fill="#fdf4d8" opacity="0.9"/>
+  <rect y="190" width="640" height="60" fill="url(#sea)"/>
+  <path d="M0 214 C120 196 220 224 340 206 S560 196 640 214 V400 H0 Z" fill="#8db36b"/>
+  <path d="M0 262 C160 240 300 280 460 254 S600 246 640 252 V400 H0 Z" fill="#6f9a50"/>
+  <path d="M0 318 C140 300 320 336 640 300 V400 H0 Z" fill="#567f3d"/>
+  <path d="M250 400 C300 330 360 290 470 232 L486 236 C392 296 340 340 316 400 Z" fill="#d9cdb4"/>
+  <g fill="#3f6a2d">
+    <circle cx="96" cy="236" r="22"/><circle cx="124" cy="244" r="17"/><circle cx="70" cy="246" r="15"/>
+    <circle cx="560" cy="246" r="18"/><circle cx="584" cy="252" r="13"/>
+  </g>
+</svg>

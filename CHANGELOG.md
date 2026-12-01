@@ -4,6 +4,16 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-card>`: CSS-only card, with parts after shadcn's Card: `header`, `title`, `description`,
+  `action`, `content` and `footer`, plus `media` (an image bled to the edges), `icon` (a dot, icon or
+  thumbnail before the title) and `link` (stretches over the card, keeping other links and buttons
+  clickable). `variant="surface|outline|muted"`, `size="sm|md|lg"` and `orientation="horizontal"`.
+  Linked cards lift on hover and show the focus ring when the link has keyboard focus.
+- Tokens: `--ruter-text-xl`, `--ruter-space-5`, `--ruter-radius-lg`, `--ruter-card-media-width` and
+  `--ruter-card-media-ratio`.
+
 ## 0.4.0
 
 - Breaking: `<ruter-segmented>` is renamed `<ruter-toggle-group>`, after shadcn's Toggle Group. Markup,
