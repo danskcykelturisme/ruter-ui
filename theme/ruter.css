@@ -49,6 +49,10 @@
     --ruter-accent-strong: #17724b; /* fills under white text; worked out from the accent below */
     --ruter-accent-soft: #e9f2ee;   /* hover tint; worked out from the accent below */
     --ruter-on-accent: #ffffff;
+    --ruter-danger: #d64933;        /* destructive actions */
+    --ruter-danger-strong: #a03423; /* worked out from the danger colour, like the accent's */
+    --ruter-danger-soft: #faece9;
+    --ruter-on-danger: #ffffff;
     --ruter-focus: color-mix(in srgb, var(--ruter-accent) 45%, transparent);
 
     /* Translucent ink, so they sit on any background */
@@ -110,7 +114,8 @@
   }
 
   /* The accent's shades follow --ruter-accent, so a product that sets
-     only the accent gets matching fills and hover tints. With the
+     only the accent gets matching fills and hover tints. The danger
+     colour's shades follow --ruter-danger the same way. With the
      default accent they give the literal values above. The strong
      shade's lightness is capped at OKLCH 0.52, so white text on it
      stays at 5:1 or better whatever the accent. Set either token
@@ -120,6 +125,8 @@
     :root {
       --ruter-accent-strong: oklch(from var(--ruter-accent) min(l - 0.116, 0.52) calc(c * 0.81) h);
       --ruter-accent-soft: oklch(from var(--ruter-accent) 0.953 calc(c * 0.085) h);
+      --ruter-danger-strong: oklch(from var(--ruter-danger) min(l - 0.116, 0.52) calc(c * 0.81) h);
+      --ruter-danger-soft: oklch(from var(--ruter-danger) 0.953 calc(c * 0.085) h);
     }
   }
 }
@@ -375,10 +382,11 @@
   }
 
   /* Button variants. variant="primary|outline|ghost|muted" on
-     <ruter-button> and <ruter-dropdown-menu> (its trigger);
-     outline|ghost|muted on <ruter-pills> (primary would leave nothing
-     to show selection with) and <ruter-select>. Defaults: primary for
-     buttons, ghost for dropdown menus, outline for pills and selects.
+     <ruter-button> and <ruter-dropdown-menu> (its trigger), plus
+     surface on <ruter-button>; outline|ghost|muted on <ruter-pills>
+     (primary would leave nothing to show selection with) and
+     <ruter-select>. Defaults: primary for buttons, ghost for dropdown
+     menus, outline for pills and selects.
      The --_ruter-button-* properties are internal.               */
 
   ruter-dropdown-menu,
@@ -411,16 +419,87 @@
     --_ruter-button-hover-border: transparent;
   }
 
-  /* A standalone button fills with accent-strong: white bold text on
+  /* The map-control look: white, a 2px border, a shadow, the accent
+     border on hover. <ruter-map> draws its own buttons with it, and
+     variant="surface" gives an app's buttons over a map the same look. */
+  ruter-map,
+  ruter-button[variant="surface"] {
+    --_ruter-button-bg: var(--ruter-surface);
+    --_ruter-button-fg: var(--ruter-ink);
+    --_ruter-button-border: var(--ruter-border);
+    --_ruter-button-hover-bg: var(--ruter-paper);
+    --_ruter-button-hover-fg: var(--ruter-ink);
+    --_ruter-button-hover-border: var(--ruter-accent);
+  }
+
+  /* Colour. color="accent|neutral|danger" on <ruter-button> and
+     <ruter-badge> picks the hue; variant picks how it's applied.
+     Without it nothing changes: a primary button and every badge use
+     the accent, and the other button variants are neutral.
+     color="neutral" only changes a primary button (an ink fill): the
+     other variants are neutral already.
+     The --_ruter-color-* properties are internal.                */
+
+  :is(ruter-button, ruter-badge) {
+    --_ruter-color: var(--ruter-accent);
+    --_ruter-color-strong: var(--ruter-accent-strong);
+    --_ruter-color-soft: var(--ruter-accent-soft);
+    --_ruter-on-color: var(--ruter-on-accent);
+    --_ruter-color-hover: color-mix(in srgb, var(--_ruter-color-strong) 80%, var(--ruter-ink));
+  }
+
+  :is(ruter-button, ruter-badge)[color="danger"] {
+    --_ruter-color: var(--ruter-danger);
+    --_ruter-color-strong: var(--ruter-danger-strong);
+    --_ruter-color-soft: var(--ruter-danger-soft);
+    --_ruter-on-color: var(--ruter-on-danger);
+  }
+
+  :is(ruter-button, ruter-badge)[color="neutral"] {
+    --_ruter-color: var(--ruter-ink-soft);
+    --_ruter-color-strong: var(--ruter-ink);
+    --_ruter-color-soft: var(--ruter-wash);
+    --_ruter-on-color: var(--ruter-surface);
+    --_ruter-color-hover: var(--ruter-ink-soft);
+  }
+
+  /* A standalone button fills with the strong shade: white bold text on
      --ruter-accent is under 4.5:1 at control sizes. */
   ruter-button,
   ruter-button[variant="primary"] {
-    --_ruter-button-bg: var(--ruter-accent-strong);
-    --_ruter-button-fg: var(--ruter-on-accent);
-    --_ruter-button-border: var(--ruter-accent-strong);
-    --_ruter-button-hover-bg: color-mix(in srgb, var(--ruter-accent-strong) 80%, var(--ruter-ink));
-    --_ruter-button-hover-fg: var(--ruter-on-accent);
-    --_ruter-button-hover-border: color-mix(in srgb, var(--ruter-accent-strong) 80%, var(--ruter-ink));
+    --_ruter-button-bg: var(--_ruter-color-strong);
+    --_ruter-button-fg: var(--_ruter-on-color);
+    --_ruter-button-border: var(--_ruter-color-strong);
+    --_ruter-button-hover-bg: var(--_ruter-color-hover);
+    --_ruter-button-hover-fg: var(--_ruter-on-color);
+    --_ruter-button-hover-border: var(--_ruter-color-hover);
+  }
+
+  ruter-button[color]:not([color="neutral"])[variant="outline"] {
+    --_ruter-button-fg: var(--_ruter-color-strong);
+    --_ruter-button-border: var(--_ruter-color);
+    --_ruter-button-hover-bg: var(--_ruter-color-soft);
+    --_ruter-button-hover-fg: var(--_ruter-color-strong);
+    --_ruter-button-hover-border: var(--_ruter-color-strong);
+  }
+
+  ruter-button[color]:not([color="neutral"])[variant="ghost"] {
+    --_ruter-button-fg: var(--_ruter-color-strong);
+    --_ruter-button-hover-bg: var(--_ruter-color-soft);
+    --_ruter-button-hover-fg: var(--_ruter-color-strong);
+  }
+
+  ruter-button[color]:not([color="neutral"])[variant="muted"] {
+    --_ruter-button-bg: color-mix(in srgb, var(--_ruter-color-strong) 8%, transparent);
+    --_ruter-button-fg: var(--_ruter-color-strong);
+    --_ruter-button-hover-bg: color-mix(in srgb, var(--_ruter-color-strong) 14%, transparent);
+    --_ruter-button-hover-fg: var(--_ruter-color-strong);
+  }
+
+  ruter-button[color]:not([color="neutral"])[variant="surface"] {
+    --_ruter-button-fg: var(--_ruter-color-strong);
+    --_ruter-button-hover-fg: var(--_ruter-color-strong);
+    --_ruter-button-hover-border: var(--_ruter-color);
   }
 
   ruter-dropdown-menu[variant="primary"] {
@@ -464,8 +543,8 @@
     box-sizing: border-box;
     width: var(--_ruter-control-height);
     height: var(--_ruter-control-height);
-    background-color: var(--ruter-surface);
-    border: 2px solid var(--ruter-border);
+    background-color: var(--_ruter-button-bg);
+    border: 2px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius-pill);
     box-shadow: var(--ruter-shadow-1);
     transition: border-color 0.15s, background-color 0.15s;
@@ -475,7 +554,7 @@
   ruter-map .maplibregl-ctrl button .maplibregl-ctrl-icon {
     display: grid;
     place-items: center;
-    color: var(--ruter-ink);
+    color: var(--_ruter-button-fg);
   }
 
   ruter-map .maplibregl-ctrl-icon > [data-part="control-icon"] {
@@ -507,8 +586,8 @@
   }
 
   ruter-map .maplibregl-ctrl-group button:hover {
-    background-color: var(--ruter-paper);
-    border-color: var(--ruter-accent);
+    background-color: var(--_ruter-button-hover-bg);
+    border-color: var(--_ruter-button-hover-border);
   }
 
   ruter-map .maplibregl-ctrl-group button:focus-visible {
@@ -598,7 +677,7 @@
     background: none;
     font: inherit;
     font-size: var(--_ruter-control-text);
-    color: var(--ruter-ink);
+    color: var(--_ruter-button-fg);
     cursor: pointer;
     transform-origin: left center;
     -webkit-tap-highlight-color: transparent;
@@ -614,8 +693,8 @@
     width: var(--_ruter-control-height);
     height: var(--_ruter-control-height);
     padding: calc(var(--_ruter-control-height) * 0.22);
-    background-color: var(--ruter-surface);
-    border: 2px solid var(--ruter-border);
+    background-color: var(--_ruter-button-bg);
+    border: 2px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius-pill);
     box-shadow: var(--ruter-shadow-1);
     transition: border-color 0.15s, background-color 0.15s;
@@ -624,8 +703,8 @@
   /* Hovering the locked map hovers the button too: a click anywhere activates it */
   ruter-map > [data-part="lock"]:hover [data-part="lock-icon"],
   ruter-map[data-state="locked"] > [data-part="lock-scrim"]:hover ~ [data-part="lock"] [data-part="lock-icon"] {
-    background-color: var(--ruter-paper);
-    border-color: var(--ruter-accent);
+    background-color: var(--_ruter-button-hover-bg);
+    border-color: var(--_ruter-button-hover-border);
   }
 
   ruter-map > [data-part="lock"]:focus-visible [data-part="lock-icon"] {
@@ -905,9 +984,9 @@
     --_ruter-badge-text: var(--ruter-text-sm);
     --_ruter-badge-padding: 12px;
     --_ruter-badge-gap: 6px;
-    --_ruter-badge-fg: var(--ruter-accent-strong);
+    --_ruter-badge-fg: var(--_ruter-color-strong);
     --_ruter-badge-bg: transparent;
-    --_ruter-badge-border: var(--ruter-accent-strong);
+    --_ruter-badge-border: var(--_ruter-color-strong);
     box-sizing: border-box;
     gap: var(--_ruter-badge-gap);
     block-size: var(--_ruter-badge-height);
@@ -938,13 +1017,17 @@
   }
 
   ruter-badge[variant="primary"] {
-    --_ruter-badge-fg: var(--ruter-on-accent);
-    --_ruter-badge-bg: var(--ruter-accent-strong);
+    --_ruter-badge-fg: var(--_ruter-on-color);
+    --_ruter-badge-bg: var(--_ruter-color-strong);
   }
 
   ruter-badge[variant="muted"] {
     --_ruter-badge-bg: var(--ruter-sunken);
     --_ruter-badge-border: transparent;
+  }
+
+  ruter-badge[color][variant="muted"] {
+    --_ruter-badge-bg: color-mix(in srgb, var(--_ruter-color-strong) 8%, transparent);
   }
 
   /* The icon is a circle's worth of the badge: a 2px ring inside the
@@ -961,10 +1044,39 @@
 
   /* Button. Wraps one native <button> or <a>, which keeps its own
      semantics, focus and form behaviour. Optional icon parts sit
-     before or after the text, sized to it.                      */
+     before or after the text, sized to it. Rounded corners by
+     default; shape="pill" for a fully rounded marketing button.
+     square makes it as wide as it is tall, for an icon on its own
+     (a circle with shape="pill"). inset="top|bottom|start|end", or
+     bare for all four, pulls a ghost button out by its padding so
+     its content lines up with the text around it.                */
 
   ruter-button {
+    --_ruter-button-inset-block: calc((var(--_ruter-control-height) - var(--_ruter-control-text) * var(--ruter-leading)) / 2);
+    --_ruter-button-inset-inline: var(--_ruter-control-padding);
     font-family: var(--ruter-font);
+  }
+
+  /* The icon is 1.25 × the text: the inset is the space round it */
+  ruter-button[square] {
+    --_ruter-button-inset-block: calc((var(--_ruter-control-height) - var(--_ruter-control-text) * 1.25) / 2);
+    --_ruter-button-inset-inline: var(--_ruter-button-inset-block);
+  }
+
+  ruter-button:is([inset=""], [inset~="top"]) {
+    margin-block-start: calc(-1 * var(--_ruter-button-inset-block));
+  }
+
+  ruter-button:is([inset=""], [inset~="bottom"]) {
+    margin-block-end: calc(-1 * var(--_ruter-button-inset-block));
+  }
+
+  ruter-button:is([inset=""], [inset~="start"]) {
+    margin-inline-start: calc(-1 * var(--_ruter-button-inset-inline));
+  }
+
+  ruter-button:is([inset=""], [inset~="end"]) {
+    margin-inline-end: calc(-1 * var(--_ruter-button-inset-inline));
   }
 
   ruter-button > :is(button, a) {
@@ -985,9 +1097,25 @@
     text-decoration: none;
     background: var(--_ruter-button-bg);
     border: 1px solid var(--_ruter-button-border);
-    border-radius: var(--ruter-radius-pill);
+    border-radius: var(--ruter-radius);
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+
+  /* shape="pill" fully rounds the ends, for marketing calls to action */
+  ruter-button[shape="pill"] > :is(button, a) {
+    border-radius: var(--ruter-radius-pill);
+  }
+
+  ruter-button[square] > :is(button, a) {
+    inline-size: var(--_ruter-control-height);
+    padding: 0;
+  }
+
+  /* Before the focus rule, whose ring replaces the shadow */
+  ruter-button[variant="surface"] > :is(button, a) {
+    border-width: 2px;
+    box-shadow: var(--ruter-shadow-1);
   }
 
   ruter-button > :is(button, a):hover {
@@ -1304,9 +1432,13 @@
     color: var(--_ruter-button-fg);
     background: var(--_ruter-button-bg);
     border: 1px solid var(--_ruter-button-border);
-    border-radius: var(--ruter-radius-pill);
+    border-radius: var(--ruter-radius);
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+
+  ruter-select[shape="pill"] > select {
+    border-radius: var(--ruter-radius-pill);
   }
 
   ruter-select > select:hover {

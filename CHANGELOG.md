@@ -6,6 +6,24 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- **Breaking** `<ruter-button>`: rounded corners (`--ruter-radius`) are now the default, and
+  `shape="pill"` opts in to the fully rounded ends, which ruter.dk keeps for marketing calls to
+  action. Add `shape="pill"` to buttons that should stay pills.
+- **Breaking** `<ruter-select>`: rounded corners by default too, to sit beside buttons in a form;
+  `shape="pill"` keeps the pill.
+- `color="accent|neutral|danger"` on `<ruter-button>` and `<ruter-badge>`: the hue, separate from
+  `variant`, the treatment. Without it nothing changes. `accent` gives outline, ghost and muted
+  buttons accent text and borders; `neutral` gives a primary button an ink fill; `danger` is for
+  destructive actions. New tokens `--ruter-danger`, `--ruter-danger-strong`, `--ruter-danger-soft`
+  and `--ruter-on-danger`; the strong and soft shades are worked out from `--ruter-danger` as the
+  accent's are.
+- `<ruter-button variant="surface">`: white, a 2px border and a shadow, the look of
+  `<ruter-map>`'s own buttons, for an app's buttons over a map. The map's buttons now read the
+  same values, so the two stay alike.
+- `<ruter-button square>`: as wide as it is tall, for an icon on its own; a circle with
+  `shape="pill"`.
+- `<ruter-button inset>`: a negative margin the size of the padding (bare for all sides, or any of
+  `top`, `bottom`, `start`, `end`), so a ghost button's content lines up with the text around it.
 - `<ruter-panel>`: the panel over the map for what was clicked, shared by ruter.dk's route and POI
   sidebar and lab's road segment panel. Parts `header`, `title`, `close`, `content` (scrolls) and
   `footer`; `open` shows it (also server-rendered, without JavaScript) and `side="start|end"` picks
