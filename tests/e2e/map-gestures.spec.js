@@ -58,6 +58,8 @@ test("starts locked, with the map's gestures off", async ({ page }) => {
   await expect(map).toHaveAttribute("data-state", "locked")
   await expect(button).toHaveAttribute("aria-pressed", "false")
   await expect(button).toHaveAccessibleName("Klik for at aktivere kortet")
+  await expect(button.locator('ruter-icon[data-part="lock-icon"]')).toHaveAttribute("name", "lock")
+  await expect(button.locator('[data-part="lock-icon"] > svg')).toBeVisible()
   await expect(map.locator('[data-part="lock-scrim"]')).toBeVisible()
   expect(await handlers(page)).toEqual(all(false))
   expect(await map.evaluate((el) => el.isLocked)).toBe(true)
@@ -74,6 +76,7 @@ test("the button unlocks and locks again, and fires ruter:map-lock-change", asyn
   await expect(map).toHaveAttribute("data-state", "unlocked")
   await expect(button).toHaveAttribute("aria-pressed", "true")
   await expect(button).toHaveAccessibleName("Kortet er aktivt")
+  await expect(button.locator('[data-part="lock-icon"]')).toHaveAttribute("name", "lock-open")
   await expect(map.locator('[data-part="lock-scrim"]')).toBeHidden()
   expect(await handlers(page)).toEqual(all(true))
 

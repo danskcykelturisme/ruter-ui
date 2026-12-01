@@ -76,11 +76,6 @@ const LOCK_HANDLERS = [
   "touchPitch"
 ]
 
-/*! The lock icons are Lucide's lock and lock-open (https://lucide.dev), ISC License,
-    Copyright (c) Lucide Icons and Contributors. */
-const LOCK_PATH = "M7 11V7a5 5 0 0 1 10 0v4"
-const LOCK_OPEN_PATH = "M7 11V7a5 5 0 0 1 9.9-1"
-
 function parseLngLat(value, fallback) {
   const parts = String(value ?? "").split(",").map(Number)
   return parts.length === 2 && parts.every(Number.isFinite) ? parts : fallback
@@ -146,7 +141,7 @@ function parseLngLat(value, fallback) {
  *       <div data-part="canvas">…</div>
  *       <div data-part="lock-scrim"></div>
  *       <button type="button" data-part="lock" aria-pressed="false|true" [data-pulse]>
- *         <svg data-part="lock-icon" aria-hidden="true">…</svg>
+ *         <ruter-icon data-part="lock-icon" name="lock|lock-open"></ruter-icon>
  *         <span data-part="lock-label">Klik for at aktivere kortet</span>
  *       </button>
  *     </ruter-map>
@@ -210,21 +205,7 @@ export class RuterMap extends LitElement {
         title=${label}
         @click=${this.#onLockClick}
       >
-        <svg
-          data-part="lock-icon"
-          aria-hidden="true"
-          focusable="false"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-          <path d=${unlocked ? LOCK_OPEN_PATH : LOCK_PATH}></path>
-        </svg>
+        <ruter-icon data-part="lock-icon" name=${unlocked ? "lock-open" : "lock"}></ruter-icon>
         <span data-part="lock-label">${label}</span>
       </button>
     `

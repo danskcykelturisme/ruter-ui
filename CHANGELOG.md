@@ -19,8 +19,8 @@ API: changing or removing any of them is a major version.
 - `<ruter-map gestures="…">`, for maps in the flow of a page. Without it nothing changes.
   - `gestures="locked"`: click-to-activate. The map starts locked: MapLibre's gestures are off and a
     `lock-scrim` part covers the map, so wheel and one-finger touch scroll the page (touch is never
-    blocked). A click or tap on the map, or the `lock` button (a `<button>` with `lock-icon` and
-    `lock-label` parts and `aria-pressed`), activates it; the button locks it again. `data-state="locked|unlocked"`
+    blocked). A click or tap on the map, or the `lock` button (a `<button>` with `lock-icon`, a
+    `<ruter-icon>` showing `lock` or `lock-open`, and `lock-label` parts and `aria-pressed`), activates it; the button locks it again. `data-state="locked|unlocked"`
     on the map, `data-pulse` on the button while it hints after a wheel or pinch over the locked map.
     `locked-text` / `unlocked-text` override the labels, which default by `lang` (da, en, de).
     `.lock()`, `.unlock()`, `.isLocked` and the event `ruter:map-lock-change { locked }`. Gestures the
