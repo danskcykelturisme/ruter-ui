@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.8.0
 
 - **Breaking** `<ruter-dropdown-menu>`: the trigger is now any element marked `data-part="trigger"`, and
   the menu no longer styles it, as with shadcn's `DropdownMenuTrigger`. Style it by what it is: wrap
