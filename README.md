@@ -31,7 +31,7 @@ Prototype.
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
-| `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
+| `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant` (CSS only) | native `click` / form submit |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
@@ -78,8 +78,8 @@ These enhance markup the server renders, so templates keep full control of the H
 and most of it works before (or without) JavaScript.
 
 ```html
-<!-- Native <details>. exclusive = one open at a time. Links to #tip-faerger open that entry. -->
-<ruter-accordion exclusive>
+<!-- Native <details>, one open at a time (add multiple for independent items). Links to #tip-faerger open that entry. -->
+<ruter-accordion>
   <details data-part="item" id="tip-faerger">
     <summary data-part="trigger">Kan jeg tage cyklen med på færgen?<span data-part="marker" aria-hidden="true"></span></summary>
     <div data-part="content">…</div>

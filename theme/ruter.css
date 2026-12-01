@@ -707,6 +707,9 @@
     font-weight: var(--ruter-weight-bold);
     list-style: none;
     cursor: pointer;
+    /* Clicking it toggles; it shouldn't also select its text */
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   ruter-accordion [data-part="trigger"]::-webkit-details-marker {
@@ -752,10 +755,37 @@
     transform: scaleY(0);
   }
 
+  /* Slide the content open and shut. ::details-content wraps everything
+     after the summary; a 0fr → 1fr grid row animates to the content's
+     own height, and content-visibility is held over (allow-discrete) so
+     the closing slide is visible before the browser hides the content.
+     Browsers without ::details-content snap open and shut as before. */
+  ruter-accordion [data-part="item"]::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    /* Clip only vertically, so focus rings at the sides still show */
+    overflow: visible clip;
+    transition:
+      grid-template-rows 0.2s var(--ruter-ease-out),
+      content-visibility 0.2s allow-discrete;
+  }
+
+  ruter-accordion [data-part="item"][open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
   ruter-accordion [data-part="content"] {
+    min-height: 0;
     max-width: 68ch;
-    padding: 0 0 1.25rem;
     color: var(--ruter-ink-soft);
+  }
+
+  /* The space below the content. Padding would set a floor under the
+     collapsing row, so the last 1.25rem would snap rather than slide. */
+  ruter-accordion [data-part="content"]::after {
+    content: "";
+    display: block;
+    height: 1.25rem;
   }
 
   ruter-accordion [data-part="content"] > :first-child {
@@ -1457,6 +1487,10 @@
     :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
     :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
       transition: none !important;
+    }
+
+    ruter-accordion [data-part="item"]::details-content {
+      transition: none;
     }
 
     ruter-map > [data-part="lock-scrim"],

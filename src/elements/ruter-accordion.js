@@ -4,7 +4,7 @@ let counter = 0
  * <ruter-accordion> — a group of native <details>. Works without JavaScript;
  * the element adds one-open-at-a-time and opening the entry a link points to.
  *
- *   <ruter-accordion [exclusive]>
+ *   <ruter-accordion [multiple]>
  *     <details data-part="item" id="tip-faerger">
  *       <summary data-part="trigger">
  *         Kan jeg tage cyklen med på de danske færger?
@@ -15,7 +15,10 @@ let counter = 0
  *   </ruter-accordion>
  *
  * Attributes
- *   exclusive   only one item open at a time (native <details name>)
+ *   multiple    items open and close independently. Without it only one
+ *               item is open at a time (native <details name>, set once
+ *               the element is defined; without JavaScript items are
+ *               always independent)
  *
  * Behaviour
  *   Arriving at …#<id> (on load or hashchange), where <id> is an item or an
@@ -26,7 +29,7 @@ let counter = 0
  *   ruter:accordion-toggle { item, open }
  */
 export class RuterAccordion extends HTMLElement {
-  static observedAttributes = ["exclusive"]
+  static observedAttributes = ["multiple"]
 
   #name = `ruter-accordion-${++counter}`
   #observer = new MutationObserver(() => this.#applyExclusive())
@@ -70,7 +73,7 @@ export class RuterAccordion extends HTMLElement {
   }
 
   #applyExclusive() {
-    const exclusive = this.hasAttribute("exclusive")
+    const exclusive = !this.hasAttribute("multiple")
     for (const item of this.items) {
       if (exclusive) item.name = this.#name
       else if (item.name === this.#name) item.removeAttribute("name")
