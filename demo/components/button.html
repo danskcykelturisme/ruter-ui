@@ -96,14 +96,14 @@
     <div class="preview" lang="da">
       <ruter-button>
         <a href="#gpx">
-          <svg data-part="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+          <ruter-icon data-part="icon" name="download"></ruter-icon>
           Hent GPX
         </a>
       </ruter-button>
       <ruter-button variant="ghost">
         <a href="#ruter">
           Se alle ruter
-          <svg data-part="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <ruter-icon data-part="icon" name="arrow-right"></ruter-icon>
         </a>
       </ruter-button>
     </div>
@@ -150,7 +150,7 @@
     <table class="api">
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>icon</code></td><td>Optional, before or after the text. An <code>&lt;img&gt;</code> or inline <code>&lt;svg&gt;</code>, sized to 1.25 × the text. An SVG drawn with <code>currentColor</code> takes the variant's text colour.</td></tr>
+      <tr><td><code>icon</code></td><td>Optional, before or after the text, sized to 1.25 × the text. Usually a <a href="icon.html"><code>&lt;ruter-icon&gt;</code></a>, which takes the variant's text colour; an <code>&lt;img&gt;</code> or inline <code>&lt;svg&gt;</code> works too.</td></tr>
       </tbody>
     </table>
     <p>Wrap one native <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. Give buttons a <code>type</code>: inside a form, a button without one submits it. To disable a link, drop its <code>href</code> and set <code>aria-disabled="true"</code>. The primary fill is the colour's strong shade (<code>--ruter-accent-strong</code>, <code>--ruter-danger-strong</code>), not the colour itself, so white text on it reaches 4.5:1.</p>
