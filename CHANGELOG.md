@@ -4,6 +4,13 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-button>`: CSS-only wrapper for one native `<button>` or `<a>`, with optional `icon` parts
+  before or after the text. `size="sm|md|lg"` (the shared 28, 36 and 44px control heights) and
+  `variant="primary|outline|ghost|muted"`, default `primary`. The primary fill is
+  `--ruter-accent-strong`, so white text on it reaches 4.5:1. Links take `aria-disabled="true"`.
+
 ## 0.5.0
 
 - `<ruter-badge>`: CSS-only label with an optional `icon` part, for facilities and certifications
