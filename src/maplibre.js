@@ -1,5 +1,5 @@
 // ruter-ui never imports MapLibre itself: each app already loads it its own way
-// (lab: importmap ESM, ruter: UMD script tag). Apps either call configure()
+// (an ESM import or a UMD script tag). Apps either call configure()
 // or leave a global `maplibregl` around.
 
 let configured = null

@@ -1,10 +1,9 @@
-/* Kontrapunkt Miki, DCT's typeface. Optional: skip this file if the
+/* Kontrapunkt Miki. Optional: skip this file if the
    app already serves Miki under the same family name.
 
    Miki's own metrics (ascent 1010, descent 190) put the baseline so
    low that text sits 1–2px below the middle of its box. Same 120%
-   total, rebalanced so text centres between cap height and x-height
-   (fix from lab.ruter.dk). */
+   total, rebalanced so text centres between cap height and x-height. */
 
 @font-face {
   font-family: "Miki";

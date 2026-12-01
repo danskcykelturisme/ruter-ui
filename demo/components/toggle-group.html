@@ -35,12 +35,12 @@
     </div>
 
     <h3>One form per option</h3>
-    <p>The markup Django's <code>set_language</code> needs. Forms inside the group get <code>display: contents</code>.</p>
+    <p>For a server-side language switch that posts a form. Forms inside the group get <code>display: contents</code>.</p>
     <div class="preview" lang="da">
       <ruter-toggle-group aria-label="Sprog">
-        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
-        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
-        <form method="post" action="/i18n/setlang/"><button data-part="item" name="language" value="de" aria-pressed="false">DE</button></form>
+        <form method="post" action="/language"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
+        <form method="post" action="/language"><button data-part="item" name="language" value="en" aria-pressed="false">EN</button></form>
+        <form method="post" action="/language"><button data-part="item" name="language" value="de" aria-pressed="false">DE</button></form>
       </ruter-toggle-group>
     </div>
 

@@ -36,7 +36,7 @@
     --ruter-text-lg: 1.125rem;
     --ruter-leading: 1.4;
 
-    /* Colour (placeholder DCT palette, taken from ruter.dk — confirm with DCT) */
+    /* Colour */
     --ruter-paper: #faf7f1;        /* page canvas */
     --ruter-paper-deep: #f3eee3;
     --ruter-surface: #ffffff;      /* cards, panels, controls */
@@ -138,7 +138,7 @@
     display: inline-flex;
   }
 
-  /* One <form> per option (e.g. Django's set_language) */
+  /* One <form> per option (e.g. a server-side language switch) */
   ruter-toggle-group form {
     display: contents;
   }
