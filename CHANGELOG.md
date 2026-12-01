@@ -4,6 +4,17 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## 0.4.0
+
+- Control sizes: `size="sm|md|lg"` on `<ruter-pills>`, `<ruter-segmented>`, `<ruter-menu>` and
+  `<ruter-map>` (map buttons), default `md`. Each size is a fixed height from the new tokens
+  `--ruter-control-sm` (28px), `--ruter-control-md` (36px) and `--ruter-control-lg` (44px), with
+  matching text size and inline padding.
+- Breaking: removed `--ruter-map-control-size`; map buttons follow `size` (md is 36px, was 38px).
+  Set `--ruter-control-md` or use `size` instead.
+- Default controls changed to md: pills 36px (was ~34px), menu trigger and items 36px (was ~32px and
+  ~36px), segmented 36px with 14px text (was ~31px with 12px text). Items no longer wrap their label.
+
 ## 0.3.0
 
 - `<ruter-accordion>`: native `<details>` group with `exclusive` and open-on-link (`#id`), plus

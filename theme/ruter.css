@@ -67,6 +67,13 @@
     --ruter-space-4: 1rem;
     --ruter-space-6: 1.5rem;
 
+    /* Control sizes: every control (pills, segmented, menu trigger
+       and items, map buttons) is one of these fixed heights, picked
+       with size="sm|md|lg" on the element. md is the default.     */
+    --ruter-control-sm: 28px;
+    --ruter-control-md: 36px;
+    --ruter-control-lg: 44px;
+
     /* Elevation & motion */
     --ruter-shadow-1: 0 1px 2px rgb(18 41 29 / 0.06), 0 4px 12px -6px rgb(18 41 29 / 0.2);
     --ruter-shadow-2: 0 2px 4px rgb(18 41 29 / 0.06), 0 18px 40px -16px rgb(18 41 29 / 0.28);
@@ -82,7 +89,6 @@
        here only to override.                                       */
     --ruter-map-font: "Miki";
     --ruter-map-inset: var(--ruter-space-3);
-    --ruter-map-control-size: 38px;
     --ruter-route-color: var(--ruter-accent);
     --ruter-route-casing: var(--ruter-paper);
     --ruter-route-width: 5;
@@ -164,6 +170,29 @@
 /* ── Components ──────────────────────────────────────────── */
 
 @layer ruter.components {
+  /* Control sizes. size="sm|md|lg" on a control element picks its
+     fixed height, text size and inline padding; md is the default.
+     The --_ruter-control-* properties are internal: set the
+     --ruter-control-<size> tokens instead.                      */
+
+  :is(ruter-pills, ruter-segmented, ruter-menu, ruter-map) {
+    --_ruter-control-height: var(--ruter-control-md);
+    --_ruter-control-text: var(--ruter-text-sm);
+    --_ruter-control-padding: 14px;
+  }
+
+  :is(ruter-pills, ruter-segmented, ruter-menu, ruter-map)[size="sm"] {
+    --_ruter-control-height: var(--ruter-control-sm);
+    --_ruter-control-text: var(--ruter-text-xs);
+    --_ruter-control-padding: 10px;
+  }
+
+  :is(ruter-pills, ruter-segmented, ruter-menu, ruter-map)[size="lg"] {
+    --_ruter-control-height: var(--ruter-control-lg);
+    --_ruter-control-text: var(--ruter-text-base);
+    --_ruter-control-padding: 18px;
+  }
+
   /* Map */
 
   ruter-map {
@@ -193,8 +222,9 @@
   }
 
   ruter-map .maplibregl-ctrl-group button {
-    width: var(--ruter-map-control-size);
-    height: var(--ruter-map-control-size);
+    box-sizing: border-box;
+    width: var(--_ruter-control-height);
+    height: var(--_ruter-control-height);
     background-color: var(--ruter-surface);
     border: 2px solid var(--ruter-border);
     border-radius: var(--ruter-radius-pill);
@@ -450,7 +480,7 @@
   ruter-pills {
     gap: var(--ruter-space-2);
     font-family: var(--ruter-font);
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
     line-height: var(--ruter-leading);
   }
 
@@ -459,9 +489,11 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ruter-space-2);
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 6px 14px;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
+    white-space: nowrap;
     color: var(--ruter-ink);
     text-decoration: none;
     background: transparent;
@@ -500,9 +532,13 @@
 
   /* Segmented control */
 
+  /* The track is the control height; items sit inside its inset */
   ruter-segmented {
+    --_ruter-segmented-inset: 3px;
+    box-sizing: border-box;
+    block-size: var(--_ruter-control-height);
     gap: 2px;
-    padding: 3px;
+    padding: var(--_ruter-segmented-inset);
     font-family: var(--ruter-font);
     background: var(--ruter-sunken);
     border-radius: var(--ruter-radius-pill);
@@ -514,13 +550,15 @@
     align-items: center;
     justify-content: center;
     gap: var(--ruter-space-1);
+    block-size: calc(var(--_ruter-control-height) - 2 * var(--_ruter-segmented-inset));
     margin: 0;
-    padding: 4px 9px;
+    padding: 0 calc(var(--_ruter-control-padding) - var(--_ruter-segmented-inset));
     font: inherit;
-    font-size: var(--ruter-text-xs);
+    font-size: var(--_ruter-control-text);
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
     letter-spacing: 0.04em;
+    white-space: nowrap;
     color: var(--ruter-accent-strong);
     text-decoration: none;
     background: transparent;
@@ -562,13 +600,16 @@
   }
 
   ruter-menu [data-part="trigger"] {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--ruter-space-2);
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 0.4rem 0.9rem;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
+    white-space: nowrap;
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
     color: var(--ruter-ink-soft);
@@ -637,10 +678,11 @@
     align-items: center;
     gap: var(--ruter-space-2);
     width: 100%;
+    block-size: var(--_ruter-control-height);
     margin: 0;
-    padding: 0.5rem 1rem;
+    padding: 0 var(--_ruter-control-padding);
     font: inherit;
-    font-size: var(--ruter-text-sm);
+    font-size: var(--_ruter-control-text);
     font-weight: var(--ruter-weight-bold);
     line-height: var(--ruter-leading);
     color: var(--ruter-ink-soft);

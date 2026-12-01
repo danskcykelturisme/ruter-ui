@@ -25,14 +25,19 @@ ruter.dk's embeddable widgets (`widget_app`) are out of scope and must not load 
 
 | Element | Attributes | Events |
 |---|---|---|
-| `<ruter-map>` | `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution` | `ruter:map-ready` |
+| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution` | `ruter:map-ready` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
 | `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
-| `<ruter-menu>` | `placement` (`start` \| `end`) | `ruter:menu-toggle`, `ruter:menu-select` |
-| `<ruter-pills>` | none (CSS only) | none |
-| `<ruter-segmented>` | none (CSS only) | none |
+| `<ruter-menu>` | `size`, `placement` (`start` \| `end`) | `ruter:menu-toggle`, `ruter:menu-select` |
+| `<ruter-pills>` | `size` (CSS only) | none |
+| `<ruter-segmented>` | `size` (CSS only) | none |
+
+`size` (`sm` \| `md` \| `lg`, default `md`) gives every control one of three shared fixed heights:
+28, 36 and 44px (`--ruter-control-sm`, `-md`, `-lg`). It also sets the text size and inline padding, so
+a menu trigger, pills and a segmented control of one size line up in a row. On `<ruter-map>` it sizes
+the map buttons; on `<ruter-menu>` both the trigger and the panel's items.
 
 Full attribute docs are in each element's source header. `<ruter-map>` exposes `.map` (the
 `maplibregl.Map`) and `.whenReady()`, so apps keep full MapLibre access for anything app-specific.
@@ -88,6 +93,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `panel`, `item`, `swatch`,
   `separator` (menu); `item` (pills, segmented)
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-menu>`, `<ruter-pills>`, `<ruter-segmented>`
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, segmented)
@@ -118,6 +124,8 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
 ```
 
 Tokens are named by role (`--ruter-accent`, `--ruter-surface`, `--ruter-route-color`), not by colour.
+Set `--ruter-control-sm`, `--ruter-control-md` and `--ruter-control-lg` to change the three control
+heights everywhere at once; use them for an app's own buttons and inputs so they line up with ruter controls.
 Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accordion entries aren't hidden under it.
 Map colours are read from CSS custom properties at runtime, so map theming is pure CSS too:
 `--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, and per-entry

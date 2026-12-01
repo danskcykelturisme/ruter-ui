@@ -80,7 +80,10 @@
       border-radius: var(--ruter-radius-pill);
     }
     .faux-nav a.link {
-      padding: 0.4rem 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      block-size: var(--ruter-control-md);
+      padding: 0 14px;
       font-size: var(--ruter-text-sm);
       font-weight: var(--ruter-weight-bold);
       color: var(--ruter-ink-soft);
@@ -115,6 +118,69 @@
 
   <main>
     <div class="stack">
+
+      <!-- Sizes ──────────────────────────────────────────── -->
+      <section>
+        <h2>Sizes</h2>
+        <p class="lede">Every control takes <code>size="sm|md|lg"</code> (default <code>md</code>), so controls of one size line up in a row.</p>
+
+        <h3>sm · 28px</h3>
+        <div class="row">
+          <ruter-menu size="sm">
+            <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+            <div data-part="panel">
+              <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+              <a data-part="item" href="#regional">Regional Cykelrute</a>
+            </div>
+          </ruter-menu>
+          <ruter-pills size="sm">
+            <a data-part="item" href="#cykel">Klargør cykel</a>
+            <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+          </ruter-pills>
+          <ruter-segmented size="sm" aria-label="Sprog">
+            <button type="button" data-part="item" aria-pressed="true">DA</button>
+            <button type="button" data-part="item" aria-pressed="false">EN</button>
+          </ruter-segmented>
+        </div>
+
+        <h3>md · 36px (default)</h3>
+        <div class="row">
+          <ruter-menu>
+            <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+            <div data-part="panel">
+              <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+              <a data-part="item" href="#regional">Regional Cykelrute</a>
+            </div>
+          </ruter-menu>
+          <ruter-pills>
+            <a data-part="item" href="#cykel">Klargør cykel</a>
+            <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+          </ruter-pills>
+          <ruter-segmented aria-label="Sprog">
+            <button type="button" data-part="item" aria-pressed="true">DA</button>
+            <button type="button" data-part="item" aria-pressed="false">EN</button>
+          </ruter-segmented>
+        </div>
+
+        <h3>lg · 44px</h3>
+        <div class="row">
+          <ruter-menu size="lg">
+            <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+            <div data-part="panel">
+              <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
+              <a data-part="item" href="#regional">Regional Cykelrute</a>
+            </div>
+          </ruter-menu>
+          <ruter-pills size="lg">
+            <a data-part="item" href="#cykel">Klargør cykel</a>
+            <a data-part="item" href="#undervejs" aria-current="true">Undervejs</a>
+          </ruter-pills>
+          <ruter-segmented size="lg" aria-label="Sprog">
+            <button type="button" data-part="item" aria-pressed="true">DA</button>
+            <button type="button" data-part="item" aria-pressed="false">EN</button>
+          </ruter-segmented>
+        </div>
+      </section>
 
       <!-- Menu ───────────────────────────────────────────── -->
       <section>
