@@ -1,0 +1,27 @@
+import { RuterMapControl } from "./ruter-map-control.js"
+
+const LABEL = { da: "Zoom ind", en: "Zoom in", de: "Vergrößern" }
+
+/**
+ * <ruter-map-zoom-in> — zooms the map in one level. Disabled at the map's
+ * maximum zoom. Place it in a <ruter-map-controls>, usually in a
+ * [data-part="group"] with <ruter-map-zoom-out>.
+ *
+ * Attributes: label (default by lang: "Zoom ind" / "Zoom in")
+ * Parts: button, icon (plus)
+ */
+export class RuterMapZoomIn extends RuterMapControl {
+  mapConnected() {
+    this.listen("zoom", () => this.requestUpdate())
+  }
+
+  render() {
+    const map = this.map
+    return this.renderButton({
+      icon: "plus",
+      label: this.text(LABEL),
+      disabled: !map || map.getZoom() >= map.getMaxZoom(),
+      onClick: () => this.map?.zoomIn({ duration: 300 })
+    })
+  }
+}

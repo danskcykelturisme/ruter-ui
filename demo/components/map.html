@@ -12,7 +12,7 @@
 <body>
   <main data-events>
     <h1>Map</h1>
-    <p class="lede">A MapLibre map with the shared basemap and controls. Overlays inside it attach themselves; <code>.map</code> gives apps full MapLibre access.</p>
+    <p class="lede">A MapLibre map with the shared basemap and our own controls. Overlays and controls inside it attach themselves; <code>.map</code> gives apps full MapLibre access.</p>
 
     <div class="docs-toolbar">Control size
       <ruter-toggle-group size="sm" id="map-size" aria-label="Control size">
@@ -27,6 +27,41 @@
 
     <h2 id="basemap">Basemap</h2>
     <p>With a <code>protomaps-key</code> the basemap is Protomaps (light flavour), otherwise Carto. <code>basemap</code> takes <code>none</code> or any style URL. Labels use the page's language and, with <code>glyphs</code>, the <code>--ruter-map-font</code>.</p>
+
+    <h2 id="controls">Controls</h2>
+    <p>The controls are ruter-ui elements, not MapLibre's: a native button with a <code>&lt;ruter-icon&gt;</code> each, the same on every site. Place them in <code>&lt;ruter-map-controls&gt;</code> areas in the map's corners. A control on its own is a card; <code>[data-part="group"]</code> makes one card of several. An area takes any content, a logo say. The attribution goes bottom-right by itself unless you place one.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map id="controls-map" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-map-controls position="top-right">
+          <div data-part="group">
+            <ruter-map-zoom-in></ruter-map-zoom-in>
+            <ruter-map-zoom-out></ruter-map-zoom-out>
+          </div>
+          <ruter-map-compass></ruter-map-compass>
+          <ruter-map-geolocate></ruter-map-geolocate>
+          <ruter-map-fullscreen></ruter-map-fullscreen>
+          <div data-part="group">
+            <ruter-map-terrain tiles="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png" encoding="terrarium" exaggeration="1.5"></ruter-map-terrain>
+            <ruter-map-globe></ruter-map-globe>
+          </div>
+        </ruter-map-controls>
+        <ruter-map-controls position="top-left">
+          <ruter-map-button id="filters-button" icon="funnel" label="Filtre" expanded="false"></ruter-map-button>
+        </ruter-map-controls>
+        <ruter-map-controls position="bottom-left">
+          <ruter-map-scale></ruter-map-scale>
+        </ruter-map-controls>
+      </ruter-map>
+    </div>
+
+    <h3>Shorthand</h3>
+    <p>Until a map has a <code>&lt;ruter-map-controls&gt;</code> of its own, <code>controls</code> lists the ones it draws itself: <code>zoom</code> (in and out, as one card), <code>compass</code>, <code>geolocate</code>, <code>fullscreen</code> and <code>globe</code> top-right, <code>scale</code> bottom-left. It defaults to <code>zoom</code>; <code>controls=""</code> leaves just the attribution.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen scale"></ruter-map>
+    </div>
+
+    <h3>Your own buttons</h3>
+    <p><code>&lt;ruter-map-button&gt;</code> draws an app's button like the built-in ones: a filter or layer panel, a points-of-interest toggle. It does nothing by itself. Listen for <code>click</code> and set <code>expanded</code> (a panel) or <code>pressed</code> (a toggle) to <code>"true"</code> or <code>"false"</code>; the filter button above does.</p>
 
     <h2 id="gestures">Gestures</h2>
     <p>A map in the flow of a page shouldn't catch the wheel or a swipe meant for the page. <code>gestures</code> picks how the map takes input; without it, every MapLibre gesture is on.</p>
@@ -54,12 +89,12 @@
       <tr><td><code>protomaps-key</code></td><td>key</td><td></td><td>Protomaps API key.</td></tr>
       <tr><td><code>flavor</code></td><td>Protomaps flavour</td><td><code>light</code></td><td></td></tr>
       <tr><td><code>glyphs</code></td><td>URL template</td><td></td><td>Glyphs for label fonts.</td></tr>
-      <tr><td><code>controls</code></td><td><code>zoom</code> <code>geolocate</code> <code>fullscreen</code></td><td><code>zoom</code></td><td>Space-separated.</td></tr>
-      <tr><td><code>attribution</code></td><td>HTML</td><td></td><td>Extra attribution.</td></tr>
+      <tr><td><code>controls</code></td><td><code>zoom</code> <code>compass</code> <code>geolocate</code> <code>fullscreen</code> <code>globe</code> <code>scale</code></td><td><code>zoom</code></td><td>Space-separated shorthand. Ignored once the map has a <code>&lt;ruter-map-controls&gt;</code> of its own. See <a href="#controls">Controls</a>.</td></tr>
+      <tr><td><code>attribution</code></td><td>HTML</td><td>Dansk Cykelturisme</td><td>The map's own credit, after the basemap's.</td></tr>
       <tr><td><code>gestures</code></td><td><code>locked</code> | <code>cooperative</code></td><td>all gestures</td><td>How the map takes wheel, drag and touch input. See <a href="#gestures">Gestures</a>.</td></tr>
       <tr><td><code>locked-text</code></td><td>text</td><td>by <code>lang</code></td><td>The lock button's label while locked: <i>Klik for at aktivere kortet</i> / <i>Click to activate the map</i>.</td></tr>
       <tr><td><code>unlocked-text</code></td><td>text</td><td>by <code>lang</code></td><td>Its label once active: <i>Kortet er aktivt</i> / <i>Map is active</i>.</td></tr>
-      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Language of the basemap labels, the lock button and the cooperative hint.</td></tr>
+      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Language of the basemap labels, the controls' labels, the lock button and the cooperative hint.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -74,7 +109,7 @@
     <table class="api">
       <thead><tr><th>Part / state</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>[data-part="control-icon"]</code></td><td>A <code>&lt;ruter-icon&gt;</code> in each MapLibre control button, in place of MapLibre's picture: <code>plus</code>, <code>minus</code>, <code>locate</code> / <code>locate-fixed</code> while tracking, <code>maximize</code> / <code>minimize</code>, <code>info</code>. Controls the app adds get one too.</td></tr>
+      <tr><td><code>data-fullscreen="native|pseudo"</code></td><td>On <code>&lt;ruter-map&gt;</code> while <code>&lt;ruter-map-fullscreen&gt;</code> has it full screen. <code>pseudo</code>: the browser can't, so the map covers the window.</td></tr>
       <tr><td><code>data-state="locked|unlocked"</code></td><td>On <code>&lt;ruter-map&gt;</code>, with <code>gestures="locked"</code>.</td></tr>
       <tr><td><code>[data-part="lock"]</code></td><td>The lock button; <code>aria-pressed="true"</code> once active, <code>data-pulse</code> while it hints.</td></tr>
       <tr><td><code>lock-icon</code>, <code>lock-label</code></td><td>Its icon and label.</td></tr>
@@ -87,14 +122,40 @@
       <tbody>
       <tr><td><code>ruter:map-ready</code></td><td><code>{ map }</code></td></tr>
       <tr><td><code>ruter:map-lock-change</code></td><td><code>{ locked }</code>, with <code>gestures="locked"</code></td></tr>
+      <tr><td><code>ruter:map-fullscreen-change</code></td><td><code>{ fullscreen }</code>, from <code>&lt;ruter-map-fullscreen&gt;</code></td></tr>
+      <tr><td><code>ruter:geolocate</code></td><td><code>{ longitude, latitude, accuracy, timestamp }</code>, on each position from <code>&lt;ruter-map-geolocate&gt;</code></td></tr>
+      <tr><td><code>ruter:geolocate-error</code></td><td><code>{ code, message }</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="controls-api">Controls API</h3>
+    <p>Every control takes <code>label</code>, which overrides its label (by <code>lang</code>: da, en, de), and draws <code>[data-part="button"]</code> with <code>[data-part="icon"]</code> inside. Controls work before the map has loaded where they can, and are disabled where they can't.</p>
+    <table class="api">
+      <thead><tr><th>Element</th><th>Attributes</th><th>Icon</th><th>State</th></tr></thead>
+      <tbody>
+      <tr><td><code>&lt;ruter-map-controls&gt;</code></td><td><code>position</code>: <code>top-left</code> | <code>top-right</code> | <code>bottom-left</code> | <code>bottom-right</code>, default <code>top-right</code></td><td></td><td>CSS only. <code>data-generated</code> on the ones the map draws.</td></tr>
+      <tr><td><code>&lt;ruter-map-zoom-in&gt;</code></td><td></td><td><code>plus</code></td><td>Disabled at the maximum zoom.</td></tr>
+      <tr><td><code>&lt;ruter-map-zoom-out&gt;</code></td><td></td><td><code>minus</code></td><td>Disabled at the minimum zoom.</td></tr>
+      <tr><td><code>&lt;ruter-map-compass&gt;</code></td><td></td><td><code>navigation-2</code>, turned with the map</td><td><code>data-state="north|rotated"</code>. A click turns the map back to north.</td></tr>
+      <tr><td><code>&lt;ruter-map-geolocate&gt;</code></td><td><code>zoom</code>: where the first position flies to, default <code>15</code> (never zooms out)</td><td><code>locate</code>, <code>locate-fixed</code>, <code>locate-off</code></td><td><code>data-state="off|locating|active|background|error|unavailable"</code>, <code>aria-pressed</code>. Follows the position until you move the map (<code>background</code>); a click follows again, another turns it off. Parts <code>user-location</code> and <code>accuracy</code> on the map. <code>.trigger()</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-fullscreen&gt;</code></td><td></td><td><code>maximize</code> / <code>minimize</code></td><td><code>data-state="on|off"</code>. <code>.toggle()</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-scale&gt;</code></td><td><code>unit</code>: <code>metric</code> | <code>imperial</code> | <code>nautical</code>; <code>max-width</code>, default <code>100</code> (px)</td><td></td><td>Parts <code>bar</code> (width inline) and <code>label</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-attribution&gt;</code></td><td><code>open</code></td><td><code>info</code></td><td><code>data-state="open|closed"</code>, <code>aria-expanded</code>, part <code>text</code>. The basemap's credits, then the map's <code>attribution</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-terrain&gt;</code></td><td><code>source</code> (a raster-dem source in the style), or <code>src</code> (TileJSON) / <code>tiles</code> (URL template); <code>encoding</code>: <code>mapbox</code> | <code>terrarium</code>; <code>exaggeration</code>, default <code>1</code></td><td><code>mountain</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>. Disabled without elevation data.</td></tr>
+      <tr><td><code>&lt;ruter-map-globe&gt;</code></td><td></td><td><code>globe</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>. Needs MapLibre 5 or later.</td></tr>
+      <tr><td><code>&lt;ruter-map-button&gt;</code></td><td><code>icon</code>, <code>label</code> (required), <code>pressed</code> / <code>expanded</code>: <code>"true"</code> | <code>"false"</code>, <code>panel</code> (id, for <code>aria-controls</code>), <code>disabled</code></td><td>any</td><td>Your own; listen for <code>click</code>.</td></tr>
       </tbody>
     </table>
   </main>
   <script type="module">
-    const map = document.getElementById("map")
+    const maps = [document.getElementById("map"), document.getElementById("controls-map")]
     document.getElementById("map-size").addEventListener("click", (e) => {
       const value = e.target.closest("button")?.value
-      if (value) map.setAttribute("size", value)
+      if (value) for (const map of maps) map.setAttribute("size", value)
+    })
+    const filters = document.getElementById("filters-button")
+    filters.addEventListener("click", () => {
+      filters.setAttribute("expanded", filters.getAttribute("expanded") === "true" ? "false" : "true")
     })
   </script>
 </body>

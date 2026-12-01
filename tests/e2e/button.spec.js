@@ -70,16 +70,16 @@ test("color sets the hue, variant how it's applied", async ({ page }) => {
   expect(badge["border-top-color"]).toBe(dangerStrong)
 })
 
-test("surface matches the map's own buttons", async ({ page }) => {
+test("surface matches the map's lock button", async ({ page }) => {
   await mount(
     page,
     `<ruter-button variant="surface"><button>A</button></ruter-button>
-     <ruter-map basemap="none" controls="zoom" style="height: 300px"></ruter-map>`,
+     <ruter-map basemap="none" gestures="locked" style="height: 300px"></ruter-map>`,
     { maplibre: true }
   )
-  await page.locator(".maplibregl-ctrl-zoom-in").waitFor()
+  await page.locator('[data-part="lock-icon"]').waitFor()
   const props = ["background-color", "border-top-color", "border-top-width", "box-shadow"]
-  expect(await style(page, "ruter-button > button", props)).toEqual(await style(page, ".maplibregl-ctrl-zoom-in", props))
+  expect(await style(page, "ruter-button > button", props)).toEqual(await style(page, '[data-part="lock-icon"]', props))
 })
 
 test("square is as wide as it is tall, at every size", async ({ page }) => {

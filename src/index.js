@@ -1,4 +1,14 @@
 import { RuterMap } from "./elements/ruter-map.js"
+import { RuterMapZoomIn } from "./elements/ruter-map-zoom-in.js"
+import { RuterMapZoomOut } from "./elements/ruter-map-zoom-out.js"
+import { RuterMapCompass } from "./elements/ruter-map-compass.js"
+import { RuterMapGeolocate } from "./elements/ruter-map-geolocate.js"
+import { RuterMapFullscreen } from "./elements/ruter-map-fullscreen.js"
+import { RuterMapScale } from "./elements/ruter-map-scale.js"
+import { RuterMapAttribution } from "./elements/ruter-map-attribution.js"
+import { RuterMapTerrain } from "./elements/ruter-map-terrain.js"
+import { RuterMapGlobe } from "./elements/ruter-map-globe.js"
+import { RuterMapButton } from "./elements/ruter-map-button.js"
 import { RuterTaxonomyLayer } from "./elements/ruter-taxonomy-layer.js"
 import { RuterRouteLine } from "./elements/ruter-route-line.js"
 import { RuterLegend } from "./elements/ruter-legend.js"
@@ -10,12 +20,41 @@ import { RuterPanel } from "./elements/ruter-panel.js"
 export { configure } from "./maplibre.js"
 export { refreshTheme } from "./theme.js"
 export * from "./taxonomy.js"
-export { RuterMap, RuterTaxonomyLayer, RuterRouteLine, RuterLegend, RuterAccordion, RuterDropdownMenu, RuterIcon, RuterPanel }
+export {
+  RuterMap,
+  RuterMapZoomIn,
+  RuterMapZoomOut,
+  RuterMapCompass,
+  RuterMapGeolocate,
+  RuterMapFullscreen,
+  RuterMapScale,
+  RuterMapAttribution,
+  RuterMapTerrain,
+  RuterMapGlobe,
+  RuterMapButton,
+  RuterTaxonomyLayer,
+  RuterRouteLine,
+  RuterLegend,
+  RuterAccordion,
+  RuterDropdownMenu,
+  RuterIcon,
+  RuterPanel
+}
 
-// <ruter-map> first, so overlays find an upgraded parent.
-// <ruter-badge>, <ruter-button>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
+// <ruter-map> first, so overlays and controls find an upgraded parent.
+// <ruter-map-controls>, <ruter-badge>, <ruter-button>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
 const elements = {
   "ruter-map": RuterMap,
+  "ruter-map-zoom-in": RuterMapZoomIn,
+  "ruter-map-zoom-out": RuterMapZoomOut,
+  "ruter-map-compass": RuterMapCompass,
+  "ruter-map-geolocate": RuterMapGeolocate,
+  "ruter-map-fullscreen": RuterMapFullscreen,
+  "ruter-map-scale": RuterMapScale,
+  "ruter-map-attribution": RuterMapAttribution,
+  "ruter-map-terrain": RuterMapTerrain,
+  "ruter-map-globe": RuterMapGlobe,
+  "ruter-map-button": RuterMapButton,
   "ruter-taxonomy-layer": RuterTaxonomyLayer,
   "ruter-route-line": RuterRouteLine,
   "ruter-legend": RuterLegend,

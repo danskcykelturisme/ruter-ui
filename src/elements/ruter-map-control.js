@@ -1,0 +1,124 @@
+import { LitElement, html, nothing } from "lit"
+import { langFor, t } from "../taxonomy.js"
+
+/**
+ * Base class for the map controls (<ruter-map-zoom-in> and the rest). Each
+ * one finds the nearest <ruter-map> and registers with it; the map hands it
+ * the maplibregl.Map as soon as the map exists, and takes it back before the
+ * map is removed. Controls draw their own markup (a native <button> with a
+ * <ruter-icon>), never MapLibre's.
+ *
+ * Subclasses implement render(), and may implement:
+ *   mapConnected(map)     the map exists: subscribe with this.listen()
+ *   mapDisconnected(map)  the map is going: undo anything listen() doesn't
+ *   styleLoaded(map)      a basemap style finished loading (first load and every reload)
+ *
+ * Every control takes `label`, which overrides its default label (by `lang`).
+ */
+export class RuterMapControl extends LitElement {
+  static properties = {
+    label: { type: String }
+  }
+
+  #mapEl = null
+  #map = null
+  #off = []
+
+  constructor() {
+    super()
+    this.styleIsLoaded = false
+  }
+
+  createRenderRoot() {
+    return this
+  }
+
+  async connectedCallback() {
+    super.connectedCallback()
+    await customElements.whenDefined("ruter-map")
+    if (!this.isConnected || this.#mapEl) return
+    this.#mapEl = this.closest("ruter-map")
+    if (!this.#mapEl) {
+      console.warn(`<${this.localName}> must be placed inside <ruter-map>`)
+      return
+    }
+    this.#mapEl.registerControl(this)
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    this.#mapEl?.unregisterControl(this)
+    this.#mapEl = null
+  }
+
+  // The <ruter-map> this control belongs to
+  get mapElement() {
+    return this.#mapEl
+  }
+
+  // The maplibregl.Map, while the control is bound to one
+  get map() {
+    return this.#map
+  }
+
+  // Called by <ruter-map>
+  bindMap(map, styleIsLoaded) {
+    if (this.#map === map) return
+    this.unbindMap()
+    this.#map = map
+    this.mapConnected?.(map)
+    if (styleIsLoaded) this.notifyStyleLoaded()
+    this.requestUpdate()
+  }
+
+  // Called by <ruter-map>
+  unbindMap() {
+    const map = this.#map
+    if (!map) return
+    for (const off of this.#off.splice(0)) off()
+    this.mapDisconnected?.(map)
+    this.#map = null
+    this.styleIsLoaded = false
+    this.requestUpdate()
+  }
+
+  // Called by <ruter-map> on every style.load
+  notifyStyleLoaded() {
+    this.styleIsLoaded = true
+    this.styleLoaded?.(this.#map)
+    this.requestUpdate()
+  }
+
+  // map.on(type, fn), taken off again when the control lets go of the map
+  listen(type, fn) {
+    const map = this.#map
+    map.on(type, fn)
+    this.#off.push(() => map.off(type, fn))
+  }
+
+  // The `label` attribute, or the default label in the control's language
+  text(labels) {
+    return this.label || t(labels, langFor(this))
+  }
+
+  // The button every control draws. pressed / expanded: true, false, or
+  // undefined for no aria-pressed / aria-expanded.
+  renderButton({ icon, label, onClick, disabled = !this.#map, pressed, expanded, controls, iconStyle }) {
+    return html`<button
+      type="button"
+      data-part="button"
+      aria-label=${label}
+      title=${label}
+      aria-pressed=${pressed === undefined ? nothing : String(pressed)}
+      aria-expanded=${expanded === undefined ? nothing : String(expanded)}
+      aria-controls=${controls || nothing}
+      ?disabled=${disabled}
+      @click=${onClick}
+    ><ruter-icon data-part="icon" name=${icon} style=${iconStyle || nothing}></ruter-icon></button>`
+  }
+
+  // data-state on the host, for styling
+  setState(state) {
+    if (this.dataset.state !== state) this.dataset.state = state
+  }
+}
