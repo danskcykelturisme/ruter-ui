@@ -3,6 +3,8 @@
 Web components, road-taxonomy data and a base theme for Dansk Cykelturisme's route maps and sites.
 Prototype.
 
+**Docs and live examples: [danskcykelturisme.github.io/ruter-ui](https://danskcykelturisme.github.io/ruter-ui/)**
+
 ## Three layers
 
 | Layer | What | Where |
@@ -294,7 +296,8 @@ under a "Code" toggle (captured before the components upgrade), an API table, an
 
 ### GitHub Pages
 
-`.github/workflows/pages.yml` publishes the docs site on every push to `main`, via `npm run build:pages`
+The docs site is published at [danskcykelturisme.github.io/ruter-ui](https://danskcykelturisme.github.io/ruter-ui/).
+`.github/workflows/pages.yml` publishes it on every push to `main`, via `npm run build:pages`
 (`scripts/build-pages.mjs` assembles `_site/`). It needs Settings → Pages → Source set to "GitHub Actions",
 and the Pages domain allowed by the Protomaps key and the tile server.
 
