@@ -5,7 +5,8 @@
   "main": "dist/ruter-ui.js",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs --serve"
+    "dev": "node scripts/build.mjs --serve",
+    "build:pages": "node scripts/build.mjs && node scripts/build-pages.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

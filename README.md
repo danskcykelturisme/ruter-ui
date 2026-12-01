@@ -229,11 +229,21 @@ npm run build   # dist/
 
 `demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming)
 and one page per component, A–Z, map components included. Each page shows live previews with their markup
-under a "Code" toggle (captured before the components upgrade), an API table, and an event log. The header's
-theme switch (base theme or the "lab" extension in `demo/lab-extension.css`) carries between pages.
+under a "Code" toggle (captured before the components upgrade), an API table, and an event log.
 
 - `demo/docs.js` and `demo/docs.css`: the shell. Add a page by adding it to the `nav` list in `docs.js`.
 - Map pages use lab.ruter.dk's production tile server and a sample route (`demo/sample-route.geojson`).
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` publishes the docs site on every push to `main`, via `npm run build:pages`
+(`scripts/build-pages.mjs` assembles `_site/`). It is skipped while the repository is private, since the
+Free plan has no Pages for private repositories. To turn it on: make the repository public, set
+Settings → Pages → Source to "GitHub Actions", add the Pages domain to the Protomaps key's allowed
+origins, and check the tile server accepts requests from it.
+
+The published site leaves out Kontrapunkt Miki (fonts and map glyphs), which is licensed: text falls back to
+the system font and map labels to the basemap's. Check Miki's licence before publishing it.
 
 ## Not done yet
 

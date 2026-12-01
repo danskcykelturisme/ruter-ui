@@ -1,7 +1,7 @@
-// The docs site's shell: theme switch, header, sidebar, "On this page" rail,
-// code under every preview, and an event log. Loaded as a classic script in
-// <head>, so the saved theme applies before first paint; it imports MapLibre
-// (only on pages with a map) and ruter-ui itself once the shell is built.
+// The docs site's shell: header, sidebar, "On this page" rail, code under
+// every preview, and an event log. It imports MapLibre (only on pages with a
+// map) and ruter-ui itself once the shell is built, so the code it shows is
+// the markup as written.
 ;(() => {
   const demo = new URL(".", document.currentScript.src)
   const root = new URL("../", demo)
@@ -39,14 +39,6 @@
     "ruter:dropdown-menu-select"
   ]
 
-  // Theme: carried between pages
-  const THEME_KEY = "ruter-demo-theme"
-  const applyTheme = (value) => {
-    document.documentElement.classList.toggle("theme-lab", value === "theme-lab")
-    localStorage.setItem(THEME_KEY, value)
-  }
-  applyTheme(localStorage.getItem(THEME_KEY) ?? "")
-
   const el = (html) => {
     const template = document.createElement("template")
     template.innerHTML = html.trim()
@@ -59,19 +51,7 @@
     const header = el(`
       <header class="docs-header">
         <a class="docs-logo" href="${new URL("index.html", demo)}"><span>ruter</span>-ui</a>
-        <span class="docs-spacer"></span>
-        <label class="docs-field">Theme
-          <ruter-select size="sm">
-            <select>
-              <option value="">Ruter base theme</option>
-              <option value="theme-lab">Ruter + lab extension</option>
-            </select>
-          </ruter-select>
-        </label>
       </header>`)
-    const select = header.querySelector("select")
-    select.value = localStorage.getItem(THEME_KEY) ?? ""
-    select.addEventListener("change", () => applyTheme(select.value))
     main.before(header)
   }
 

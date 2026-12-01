@@ -24,7 +24,10 @@ API: changing or removing any of them is a major version.
 - Breaking: removed `--ruter-map-control-size`; map buttons follow `size` (md is 36px, was 38px).
   Set `--ruter-control-md` or use `size` instead.
 - Demo: a shadcn-style docs site, one page per component (map components included) with a sidebar,
-  live previews, generated code and API tables. Replaces `demo/components.html`.
+  live previews, generated code and API tables. Replaces `demo/components.html`. The demo's theme switch
+  and `demo/lab-extension.css` are gone; Theming shows how to extend the theme instead.
+- GitHub Pages workflow for the docs site, without the licensed Miki fonts and glyphs. Runs once the
+  repository is public.
 - Default controls changed to md: pills 36px (was ~34px), dropdown-menu trigger and items 36px (was ~32px and
   ~36px), toggle group 36px with 14px text (was ~31px with 12px text). Items no longer wrap their label.
 

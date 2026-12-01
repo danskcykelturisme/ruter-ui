@@ -6,7 +6,6 @@
   <title>Theming · ruter-ui</title>
   <link rel="stylesheet" href="../dist/ruter-fonts.css">
   <link rel="stylesheet" href="../dist/ruter.css">
-  <link rel="stylesheet" href="./lab-extension.css">
   <link rel="stylesheet" href="./docs.css">
   <script src="./docs.js"></script>
 </head>
@@ -16,7 +15,6 @@
     <p class="lede">Everything in <code>ruter.css</code> sits in cascade layers, so a product can change tokens, restyle one part, or add its own layer, without fighting specificity.</p>
 
     <h2 id="extending">Extending the base theme</h2>
-    <p>The theme switch in the header loads <code>lab-extension.css</code>, an unlayered stylesheet that sets lab.ruter.dk's tokens and restyles a couple of parts.</p>
     <pre class="docs-snippet"><code>@layer ruter.vendor, ruter.tokens, ruter.base, ruter.components;
 
 /* 1. Change tokens */
@@ -29,7 +27,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
 @layer app { … }</code></pre>
 
     <h2 id="colours">Colours</h2>
-    <p>Tokens are named by role, not by colour. These follow the theme switch.</p>
+    <p>Tokens are named by role, not by colour.</p>
     <div class="swatches">
       <div><span style="--c: var(--ruter-paper)"></span><code>--ruter-paper</code></div>
       <div><span style="--c: var(--ruter-paper-deep)"></span><code>--ruter-paper-deep</code></div>

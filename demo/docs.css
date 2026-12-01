@@ -47,15 +47,6 @@ body {
 }
 
 .docs-logo span { color: var(--ruter-accent); }
-.docs-spacer { flex: 1; }
-
-.docs-field {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ruter-space-2);
-  font-size: var(--ruter-text-sm);
-  color: var(--ruter-ink-soft);
-}
 
 /* Sidebar and rail */
 
