@@ -70,6 +70,34 @@ test("color sets the hue, variant how it's applied", async ({ page }) => {
   expect(badge["border-top-color"]).toBe(dangerStrong)
 })
 
+test("outline is filled with the surface, and hover and open tint over it", async ({ page }) => {
+  await mount(
+    page,
+    `<ruter-button id="outline" variant="outline"><button>A</button></ruter-button>
+     <ruter-button id="open" variant="outline"><button aria-expanded="true">A</button></ruter-button>
+     <ruter-button id="accent" variant="outline" color="accent"><button>A</button></ruter-button>
+     <ruter-pills><button data-part="item">A</button></ruter-pills>
+     <ruter-select><select><option>A</option></select></ruter-select>`
+  )
+  const props = ["background-color", "background-image"]
+  const [surface, wash, accentSoft] = await Promise.all(
+    ["var(--ruter-surface)", "var(--ruter-wash)", "var(--ruter-accent-soft)"].map((c) => rgb(page, c))
+  )
+  const tint = (c) => `linear-gradient(${c}, ${c})`
+
+  expect(await style(page, "#outline > button", props)).toEqual({ "background-color": surface, "background-image": "none" })
+  expect(await style(page, "#open > button", props)).toEqual({ "background-color": surface, "background-image": tint(wash) })
+  await page.locator("#outline > button").hover()
+  expect(await style(page, "#outline > button", props)).toEqual({ "background-color": surface, "background-image": tint(wash) })
+  await page.locator("#accent > button").hover()
+  expect(await style(page, "#accent > button", props)).toEqual({ "background-color": surface, "background-image": tint(accentSoft) })
+
+  // Pills and selects stay see-through
+  await page.mouse.move(0, 0)
+  expect((await style(page, 'ruter-pills [data-part="item"]', props))["background-color"]).toBe("rgba(0, 0, 0, 0)")
+  expect((await style(page, "ruter-select > select", props))["background-color"]).toBe("rgba(0, 0, 0, 0)")
+})
+
 test("surface matches the map's lock button", async ({ page }) => {
   await mount(
     page,

@@ -449,7 +449,8 @@
      on <ruter-pills> (primary would leave nothing to show selection
      with) and <ruter-select>. Defaults: primary for buttons, outline
      for pills and selects.
-     The --_ruter-button-* properties are internal.               */
+     The --_ruter-button-* properties are internal. The -bg ones are
+     read as `background`, so one can layer a tint over a fill.   */
 
   :is(ruter-button, ruter-pills, ruter-select)[variant="ghost"] {
     --_ruter-button-bg: transparent;
@@ -469,6 +470,15 @@
     --_ruter-button-hover-bg: var(--ruter-wash);
     --_ruter-button-hover-fg: var(--ruter-ink);
     --_ruter-button-hover-border: var(--ruter-outline-strong);
+  }
+
+  /* An outline button is filled with the surface, as shadcn's is, so it
+     reads the same on a tinted panel or over a map. The hover tint is
+     translucent, so it goes over the fill rather than replacing it.
+     Pills and selects stay see-through, like shadcn's toggles and selects. */
+  ruter-button[variant="outline"] {
+    --_ruter-button-bg: var(--ruter-surface);
+    --_ruter-button-hover-bg: linear-gradient(var(--ruter-wash), var(--ruter-wash)) var(--ruter-surface);
   }
 
   :is(ruter-button, ruter-pills, ruter-select)[variant="muted"] {
@@ -540,7 +550,7 @@
   ruter-button[color]:not([color="neutral"])[variant="outline"] {
     --_ruter-button-fg: var(--_ruter-color-strong);
     --_ruter-button-border: var(--_ruter-color);
-    --_ruter-button-hover-bg: var(--_ruter-color-soft);
+    --_ruter-button-hover-bg: linear-gradient(var(--_ruter-color-soft), var(--_ruter-color-soft)) var(--ruter-surface);
     --_ruter-button-hover-fg: var(--_ruter-color-strong);
     --_ruter-button-hover-border: var(--_ruter-color-strong);
   }
@@ -579,9 +589,12 @@
   }
 
   /* Map controls are <ruter-button variant="outline" square>s at the map's
-     size (36px at md), on a white fill with a soft shadow so the map doesn't
-     show through. Tints go over the white. <ruter-button-group> joins
-     several, as the zoom buttons are. */
+     size (36px at md), filled like any outline button so the map doesn't
+     show through, with a soft shadow. Tints go over the fill.
+     <ruter-button-group> joins several, as the zoom buttons are.
+     An app's own outline buttons in a corner area, on their own, in a
+     group or as a dropdown menu's trigger, look the same: the shadow, the
+     "on" state and the disabled look. */
 
   ruter-map-controls {
     gap: var(--ruter-space-2);
@@ -596,37 +609,32 @@
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"] {
-    --_tint: transparent;
-    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"],
+  :is(ruter-map-controls, ruter-map-controls > :is(ruter-dropdown-menu, ruter-button-group)) > ruter-button[variant="outline"] > :is(button, a) {
     box-shadow: var(--ruter-shadow-1);
     -webkit-tap-highlight-color: transparent;
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:hover {
-    --_tint: var(--ruter-wash);
-    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
-  }
-
-  :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:focus-visible {
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:focus-visible,
+  :is(ruter-map-controls, ruter-map-controls > :is(ruter-dropdown-menu, ruter-button-group)) > ruter-button[variant="outline"] > :is(button, a):focus-visible {
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* Faded, the map would show through: grey the icon instead */
+  /* Faded, the map would show through: grey the icon instead, and no hover tint */
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:disabled {
-    --_tint: transparent;
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:disabled,
+  :is(ruter-map-controls, ruter-map-controls > :is(ruter-dropdown-menu, ruter-button-group)) > ruter-button[variant="outline"] > :is(button:disabled, [aria-disabled="true"]) {
     opacity: 1;
     color: var(--ruter-ink-faint);
-    background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
+    background: var(--_ruter-button-bg);
     cursor: default;
   }
 
-  /* On: a pressed toggle, an open panel's button, a followed position */
+  /* On: a pressed toggle, an open panel's button or menu, a followed position */
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:is([aria-pressed="true"], [aria-expanded="true"]) {
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:is([aria-pressed="true"], [aria-expanded="true"]),
+  :is(ruter-map-controls, ruter-map-controls > :is(ruter-dropdown-menu, ruter-button-group)) > ruter-button[variant="outline"] > :is(button, a):is([aria-pressed="true"], [aria-expanded="true"]) {
     --_tint: var(--ruter-accent-soft);
     color: var(--ruter-accent-strong);
     background: linear-gradient(var(--_tint), var(--_tint)) var(--ruter-surface);
@@ -635,12 +643,14 @@
 
   /* A group casts one shadow, not one per button */
   ruter-button-group:has(> :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button)) {
+    ruter-map-terrain, ruter-map-globe, ruter-map-button)),
+  ruter-map-controls > ruter-button-group:has(> ruter-button[variant="outline"]) {
     box-shadow: var(--ruter-shadow-1);
   }
 
   ruter-button-group :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
-    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:not(:focus-visible) {
+    ruter-map-terrain, ruter-map-globe, ruter-map-button, ruter-map-attribution) > ruter-button[variant] > [data-part="button"]:not(:focus-visible),
+  ruter-map-controls > ruter-button-group > ruter-button[variant="outline"] > :is(button, a):not(:focus-visible) {
     box-shadow: none;
   }
 

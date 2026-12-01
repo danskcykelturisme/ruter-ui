@@ -60,11 +60,11 @@ Prototype.
 a button, pills, a select and a toggle group of one size line up in a row. On `<ruter-map>` it sizes
 the map buttons; on `<ruter-dropdown-menu>` the items in its content (size its trigger on the trigger's own element).
 
-`variant` picks the button style: `primary` (filled), `outline`, `ghost` (no fill until hover)
-or `muted` (a sunken fill). `<ruter-button>` takes all four, plus `surface` (white with a 2px border and a
+`variant` picks the button style: `primary` (filled), `outline` (a border on a white `--ruter-surface` fill,
+which hover tints), `ghost` (no fill until hover) or `muted` (a sunken fill). `<ruter-button>` takes all four, plus `surface` (white with a 2px border and a
 shadow, the look of `<ruter-map>`'s lock button), and defaults to `primary`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
-selected one. Selected pills are filled with the accent in every variant.
+selected one. Selected pills are filled with the accent in every variant. Outline pills and selects have no fill.
 
 `color` (`accent` \| `neutral` \| `danger`) on `<ruter-button>` and `<ruter-badge>` picks the hue the variant is
 drawn in, so the two combine freely (`variant="outline" color="accent"` is a green outline). Without it a primary
@@ -78,9 +78,11 @@ name with the icon's `label` or the button's `aria-label`. `inset` (bare for all
 `start`, `end`) pulls a ghost button out by its padding, so its content lines up with the text around it.
 
 The map controls are ruter-ui elements, not MapLibre's, so every site gets the same ones: a native
-`<button>` with a `<ruter-icon>` in a `<ruter-button variant="outline" square>` on a white fill, at the map's `size`. Place them
+`<button>` with a `<ruter-icon>` in a `<ruter-button variant="outline" square>` with a shadow, at the map's `size`. Place them
 in `<ruter-map-controls>` areas in the map's corners; a `<ruter-button-group>` joins several (zoom in and out), and an area
-takes any other content too, a logo say. `<ruter-map-button>` draws an app's own button (a filter panel, a
+takes any other content too, a logo say. An app's own outline `<ruter-button>` in an area (on its own, in a group, or as a
+`<ruter-dropdown-menu>`'s trigger) looks like the controls: the shadow, the accent when `aria-pressed` or `aria-expanded`
+is `true`, and a grey icon when disabled. `<ruter-map-button>` draws an app's own button (a filter panel, a
 points-of-interest toggle) the same way: listen for `click` and set its `expanded` or `pressed`. Until a map
 has a `<ruter-map-controls>` of its own, `controls="zoom compass geolocate fullscreen globe scale"` is a
 shorthand for the common ones (default `zoom`). The map always shows a `<ruter-map-attribution>` bottom-right,
