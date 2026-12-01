@@ -242,6 +242,18 @@ code { font-size: 0.875em; }
   border-radius: 0;
 }
 
+/* Panel page: a photo and a form inside a panel */
+.docs-panel-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--ruter-radius);
+}
+
+ruter-panel [data-part="content"] > * + * { margin-block: var(--ruter-space-4) 0; }
+ruter-panel [data-part="content"] p { margin-bottom: 0; color: var(--ruter-ink-soft); }
+
 .docs-code {
   margin-bottom: var(--ruter-space-6);
   border: 1px solid var(--ruter-divider);

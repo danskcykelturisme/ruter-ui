@@ -31,6 +31,7 @@ Prototype.
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
+| `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:panel-toggle` |
 | `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant`, `color` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
@@ -83,6 +84,33 @@ Full attribute docs are in each element's source header. `<ruter-map>` exposes `
 
 Overlays (`<ruter-taxonomy-layer>`, `<ruter-route-line>`) draw beneath the basemap labels, in DOM order,
 and re-attach themselves whenever the basemap style changes.
+
+`<ruter-panel>` is the panel over the map for what was clicked (a route, a road segment, a host):
+a card at one side of the map, full height, on wider screens, and a bottom sheet on phones (under 640px),
+as tall as its content up to `--ruter-panel-height`. Its `header` and `footer` parts stay put while
+`content` scrolls. It belongs inside `<ruter-map>` (a wrapper such as a `<turbo-frame>` in between is fine).
+While it's open it sets the map's padding to the edge it covers, so `<ruter-route-line fit>`, `fitBounds`,
+`flyTo` and `easeTo` centre in the part of the map that shows; setting the padding doesn't move the map.
+The `open` attribute shows it, so a panel the server renders open works without JavaScript;
+`.show()` / `.hide()` / `.toggle()` do it from code and every change fires `ruter:panel-toggle { open }`.
+A `close` part button closes it, as does Escape (unless focus is in a text field outside it).
+It is a non-modal dialog named by its `title` part, inert while closed, and a close button with
+no text gets an `aria-label` by `lang` (*Luk* / *Close* / *Schließen*).
+That behaviour lives in a shared base class, `RuterPopup` (`src/elements/ruter-popup.js`), for the
+popovers to come: it opens and closes, labels, handles Escape (newest popup first) and returns focus,
+and each element places itself. The theme's shared popup styles (surface, header, title, close,
+content, footer) are `:is(ruter-panel)` lists a new popup joins.
+
+```html
+<ruter-panel open>
+  <div data-part="header">
+    <h2 data-part="title">Vestkystruten</h2>
+    <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+  </div>
+  <div data-part="content">…</div>
+  <div data-part="footer">…</div>
+</ruter-panel>
+```
 
 ### Page components
 
@@ -162,7 +190,7 @@ the same links reachable elsewhere for no-JS visitors (a footer or the mobile me
 Because primitives are unstyled, this is their public API. Changing it is a breaking change.
 
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
+  `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
@@ -172,14 +200,15 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`
-- **State:** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
+- **State:** `open` on `<ruter-panel>`; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
+- **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
-  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`
+  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
 
 ## Theming
 
@@ -313,11 +342,12 @@ Tests run on every pull request (`.github/workflows/test.yml`):
 - `tests/unit/`: `taxonomy.js` with Node's test runner (`npm run test:unit`).
 - `tests/e2e/`: Playwright in Chromium (`npm run test:e2e`; first run `npx playwright install chromium`).
   `docs.spec.js` loads every docs page offline and checks that each component is defined and nothing
-  fails to load; the other specs test dropdown menu, accordion, legend and map gestures behaviour on a blank
+  fails to load; the other specs test dropdown menu, accordion, legend, panel and map gestures behaviour on a blank
   fixture page (`mount(page, html, { maplibre: true })` loads MapLibre first, for maps).
 
 `demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming, Symbols)
-and one page per component, A–Z, map components included. Each page shows live previews with their markup
+and one page per component, A–Z, with the map and what goes in it (Legend, Panel, Route Line, Taxonomy Layer)
+grouped under Map. Each page shows live previews with their markup
 under a "Code" toggle (captured before the components upgrade), an API table, and an event log.
 
 - `demo/docs.js` and `demo/docs.css`: the shell. Add a page by adding it to the `nav` list in `docs.js`.
@@ -337,5 +367,5 @@ font and map labels to the basemap's.
 
 - Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
-- No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>`, `<ruter-tabs>` or `<ruter-sheet>` yet.
+- No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
 - `<ruter-dropdown-menu>`'s JS fallback (for browsers without CSS anchor positioning) is untested.

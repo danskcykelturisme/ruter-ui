@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Panel</h1>
+    <p class="lede">A panel over the map for what was clicked: a route, a road segment, a host. It sits at one side of the map on wider screens and becomes a bottom sheet on phones. While it's open, the map frames routes in the part that still shows.</p>
+
+    <div class="docs-toolbar">
+      <ruter-button size="sm" variant="outline"><button type="button" id="route-toggle">Open / close</button></ruter-button>
+      <ruter-button size="sm" variant="outline"><button type="button" id="route-fit">Fit the route</button></ruter-button>
+      Or click the route.
+    </div>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-route-line id="route" src="../sample-route.geojson" fit></ruter-route-line>
+        <ruter-panel id="route-panel" open>
+          <div data-part="header">
+            <h2 data-part="title">Havnerunden</h2>
+            <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+          </div>
+          <div data-part="content">
+            <img class="docs-panel-image" src="../card-photo.svg" alt="">
+            <p>En rolig tur langs havnen fra Nyhavn til Islands Brygge, over Inderhavnsbroen og Bryggebroen. Flad, på cykelsti det meste af vejen, og med udsigt over vandet hele turen.</p>
+          </div>
+          <div data-part="footer">
+            <ruter-button><a href="#detaljer">Se rutedetaljer <ruter-icon name="arrow-right"></ruter-icon></a></ruter-button>
+            <ruter-button variant="outline"><a href="#gpx"><ruter-icon name="download"></ruter-icon> GPX</a></ruter-button>
+          </div>
+        </ruter-panel>
+      </ruter-map>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+    <h3>At the end, with a form</h3>
+    <p><code>side="end"</code> puts it on the right. Only the content scrolls, so a long form keeps its title and close button in view. On phones every panel is a bottom sheet, whatever its side.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="14" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-panel side="end" open>
+          <div data-part="header">
+            <h2 data-part="title">Vejsegment</h2>
+            <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+          </div>
+          <div data-part="content">
+            <dl class="docs-details">
+              <dt>Infrastruktur</dt><dd>Fritliggende sti</dd>
+              <dt>Underlag</dt><dd>Asfalt</dd>
+              <dt>Cykelvenlighed</dt><dd>2 / 7</dd>
+              <dt>Vandrevenlighed</dt><dd>5 / 7</dd>
+            </dl>
+            <form class="docs-form" onsubmit="event.preventDefault()">
+              <textarea rows="3" placeholder="Skriv evt. bemærkninger om vejen"></textarea>
+              <input type="email" placeholder="E-mail">
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </ruter-panel>
+      </ruter-map>
+    </div>
+
+    <h2 id="usage">Usage</h2>
+    <p>Put it inside <code>&lt;ruter-map&gt;</code>; a wrapper in between, such as a <code>&lt;turbo-frame&gt;</code>, is fine. It sits above the map's controls, legend and lock button. Its header and footer stay put while the content scrolls. The <code>open</code> attribute shows it, so a panel the server renders open works before (or without) JavaScript. Open it from a <code>ruter:feature-click</code> handler and close it from <code>ruter:panel-toggle</code>: reset a highlight, update the URL.</p>
+    <pre class="docs-snippet"><code>map.addEventListener("ruter:feature-click", (e) =&gt; {
+  panel.querySelector('[data-part="title"]').textContent = e.detail.properties.name
+  panel.show()
+  route.fitMap() // frames the route beside the panel
+})
+panel.addEventListener("ruter:panel-toggle", (e) =&gt; {
+  if (!e.detail.open) resetHighlight()
+})</code></pre>
+
+    <h2 id="framing">Framing</h2>
+    <p>While a panel is open, it sets the map's padding to the edge it covers: the left or right on wider screens, the bottom on phones. <code>&lt;ruter-route-line fit&gt;</code>, <code>fitBounds</code>, <code>flyTo</code> and <code>easeTo</code> then centre in the part of the map that shows. Setting the padding doesn't move the map, and it waits for a move under way to finish. Open panels own the map's padding, so an app that wants more pads the call itself (<code>fitBounds(bounds, { padding })</code> adds to it).</p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>The panel is a non-modal dialog, named by its <code>title</code> part. A <code>close</code> button with no text or <code>aria-label</code> gets one in the page's language (<em>Luk</em>, <em>Close</em>, <em>Schließen</em>). Escape closes it, unless focus is in a text field outside the panel. Closing while focus is inside returns focus to where it was when the panel opened. A closed panel is <code>inert</code>.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>open</code></td><td>boolean</td><td></td><td>Shown. Reflects <code>.open</code>.</td></tr>
+      <tr><td><code>side</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>The side it sits on, on wider screens.</td></tr>
+      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Language of the close button's default label.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>header</code></td><td>Title and close button. Stays put.</td></tr>
+      <tr><td><code>title</code></td><td>Names the dialog.</td></tr>
+      <tr><td><code>close</code></td><td>A button that closes the panel. Any number, anywhere in it.</td></tr>
+      <tr><td><code>content</code></td><td>Scrolls.</td></tr>
+      <tr><td><code>footer</code></td><td>Actions. Stays put.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Method / property</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
+      <tr><td><code>.open</code></td><td>Read or set the state.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Custom property</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>--ruter-panel-width</code></td><td><code>22rem</code></td><td>Width beside the map.</td></tr>
+      <tr><td><code>--ruter-panel-height</code></td><td><code>60%</code></td><td>Most of the map a bottom sheet covers before its content scrolls.</td></tr>
+      <tr><td><code>--ruter-map-inset</code></td><td><code>0.75rem</code></td><td>Gap to the map's edges, shared with the map controls.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:panel-toggle</code></td><td><code>{ open }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script type="module">
+    const panel = document.getElementById("route-panel")
+    const route = document.getElementById("route")
+    document.getElementById("route-toggle").addEventListener("click", () => panel.toggle())
+    document.getElementById("route-fit").addEventListener("click", () => route.fitMap({ duration: 600 }))
+    route.addEventListener("ruter:feature-click", () => panel.show())
+  </script>
+</body>
+</html>
