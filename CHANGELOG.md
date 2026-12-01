@@ -10,6 +10,17 @@ API: changing or removing any of them is a major version.
   before or after the text. `size="sm|md|lg"` (the shared 28, 36 and 44px control heights) and
   `variant="primary|outline|ghost|muted"`, default `primary`. The primary fill is
   `--ruter-accent-strong`, so white text on it reaches 4.5:1. Links take `aria-disabled="true"`.
+- `<ruter-icon name="…">`: the shared UI icons, drawn inline in `currentColor`. 1em by default,
+  `size="sm|md|lg"` (16, 20, 24px), `label` for an accessible name (otherwise `aria-hidden`),
+  part `svg`, tokens `--ruter-icon-size` and `--ruter-icon-stroke`. 44 icons copied from Lucide
+  1.73.0 into `icons/` (lab's current set plus ruter.dk's map and route UI), bundled into
+  `ruter-ui.js` and shipped as `dist/icons/<name>.svg` with `dist/icons.json` and Lucide's licence.
+  `npm run import:icons` adds icons listed in `icons/lucide.json`. Docs page: Icon.
+- Symbols: the ruter.dk map and listing symbols (75 SVGs: POIs, facilities, route types,
+  certifications, landmarks) in `dist/symbols/`, at the paths the ruter.dk database stores, with
+  `dist/symbols.json` listing each one's group and `viewBox`. Exported as `ruter-ui/symbols/*` and
+  `ruter-ui/symbols.json`. `npm run import:symbols` refreshes them from ruter.dk through SVGO.
+  Docs page: Symbols.
 
 ## 0.5.0
 
