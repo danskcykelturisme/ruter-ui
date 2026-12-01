@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Card</h1>
+    <p class="lede">A surface for one thing: a route, a host, a tip, a form. CSS only. Compose it from parts, and add a link part to make the whole card clickable.</p>
+
+    <div class="preview" data-tone="paper" lang="da">
+      <ruter-card>
+        <div data-part="header">
+          <h3 data-part="title">Kontakt</h3>
+          <p data-part="description">Larsson Bike Marielyst</p>
+        </div>
+        <div data-part="content">
+          <p>Marielyst Strandvej 30, 4873 Væggerløse. Åbent alle dage 9–17 i sæsonen.</p>
+        </div>
+        <div data-part="footer">
+          <a href="#profil">Se profil →</a>
+          <a href="#besog">Besøg hjemmeside →</a>
+        </div>
+      </ruter-card>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3>Linked</h3>
+    <p>A <code>link</code> part, usually in the title, stretches over the card, so the whole card is one link with one accessible name.</p>
+    <div class="preview" lang="da">
+      <ruter-card variant="outline">
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#overnatning">Hvor kan jeg overnatte?</a></h3>
+        </div>
+        <p data-part="description">Der findes mange forskellige muligheder for at overnatte undervejs på en cykeltur i Danmark. På kortene her på ruter.dk finder du hoteller, campingpladser og shelters.</p>
+      </ruter-card>
+    </div>
+
+    <h3>Icon and action</h3>
+    <p>The header lays out an <code>icon</code> before the title and an <code>action</code> after it. The icon can be a dot, an icon or a thumbnail.</p>
+    <div class="preview" data-tone="paper" data-layout="stack" lang="da">
+      <ruter-card>
+        <div data-part="header">
+          <span data-part="icon"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#7d4fa3"/></svg></span>
+          <h3 data-part="title"><a data-part="link" href="#eurovelo">EuroVelo Cykelrute</a></h3>
+          <p data-part="description">4 ruter</p>
+          <span data-part="action" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M12 5l5 5-5 5"/></svg></span>
+        </div>
+      </ruter-card>
+      <ruter-card variant="outline" size="sm">
+        <div data-part="header">
+          <span data-part="icon"><img src="../card-photo.svg" alt="" width="96" height="64"></span>
+          <h3 data-part="title"><a data-part="link" href="#ostersoruten">Østersøruten</a></h3>
+          <p data-part="description">National Cykelrute · 912,4 km</p>
+        </div>
+      </ruter-card>
+    </div>
+
+    <h3>Media</h3>
+    <p>A <code>media</code> part bleeds to the card's edges. It's 16:9 above the body; set <code>--ruter-card-media-ratio</code> to change that.</p>
+    <div class="preview" data-tone="paper" data-layout="grid" lang="da">
+      <ruter-card>
+        <div data-part="media"><img src="../card-photo.svg" alt=""></div>
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#ostersoruten">Østersøruten</a></h3>
+          <p data-part="description">National Cykelrute · 912,4 km</p>
+        </div>
+      </ruter-card>
+      <ruter-card>
+        <div data-part="media"><img src="../card-photo.svg" alt=""></div>
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#vestkystruten">Vestkystruten</a></h3>
+          <p data-part="description">National Cykelrute · 560 km</p>
+        </div>
+      </ruter-card>
+      <ruter-card>
+        <div data-part="media"><img src="../card-photo.svg" alt=""></div>
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#haervejen">Hærvejen</a></h3>
+          <p data-part="description">National Cykelrute · 435 km</p>
+        </div>
+      </ruter-card>
+    </div>
+
+    <h3>Horizontal</h3>
+    <p><code>orientation="horizontal"</code> puts the media at the start, at full height and <code>--ruter-card-media-width</code> wide.
+    Links in the footer stay clickable on their own.</p>
+    <div class="preview" data-tone="paper" lang="da">
+      <ruter-card orientation="horizontal">
+        <div data-part="media"><img src="../card-photo.svg" alt=""></div>
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#larsson">Larsson Bike Marielyst – Cykeludlejning</a></h3>
+          <p data-part="description">Marielyst Strandvej 30, 4873 Væggerløse</p>
+        </div>
+        <div data-part="footer">
+          <a href="#profil">Se profil →</a>
+          <a href="#besog">Besøg →</a>
+        </div>
+      </ruter-card>
+    </div>
+
+    <h3>Muted, with a form</h3>
+    <p><code>variant="muted"</code> sits a card into a panel, without a border or shadow.</p>
+    <div class="preview" lang="da">
+      <ruter-card variant="muted" size="sm">
+        <div data-part="header">
+          <h3 data-part="title">Kommentar</h3>
+        </div>
+        <form data-part="content" class="docs-form">
+          <textarea rows="3" placeholder="Skriv evt. bemærkninger om vejen"></textarea>
+          <input type="email" placeholder="E-mail">
+          <button type="submit">Send</button>
+        </form>
+      </ruter-card>
+    </div>
+
+    <h3>Sections in a sidebar</h3>
+    <div class="preview" data-tone="paper" data-layout="stack" lang="da">
+      <ruter-card variant="outline">
+        <div data-part="header">
+          <h3 data-part="title">Kontakt</h3>
+        </div>
+        <dl data-part="content" class="docs-details">
+          <dt>Telefon</dt><dd><a href="tel:+4500000000">+45 00 00 00 00</a></dd>
+          <dt>E-mail</dt><dd><a href="mailto:mail@example.dk">mail@example.dk</a></dd>
+        </dl>
+        <div data-part="footer"><a href="#hjemmeside">Besøg hjemmeside →</a></div>
+      </ruter-card>
+      <ruter-card variant="outline">
+        <div data-part="header">
+          <h3 data-part="title">Faciliteter</h3>
+        </div>
+        <ruter-pills data-part="content" size="sm">
+          <span data-part="item">God Cykelvært</span>
+          <span data-part="item">Luftpumpe</span>
+          <span data-part="item">Værktøj</span>
+        </ruter-pills>
+      </ruter-card>
+    </div>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>variant</code></td><td><code>surface</code> | <code>outline</code> | <code>muted</code></td><td><code>surface</code></td><td>Surface: filled, bordered, with a shadow. Outline: border only. Muted: a sunken fill, no border.</td></tr>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Padding, gap and title size: 12, 20 or 24px padding.</td></tr>
+      <tr><td><code>orientation</code></td><td><code>horizontal</code></td><td></td><td>Media at the start instead of above.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>media</code></td><td>An image or video, bled to the card's edges. A direct child of the card.</td></tr>
+      <tr><td><code>header</code></td><td>Lays out <code>icon</code>, <code>title</code>, <code>description</code> and <code>action</code>.</td></tr>
+      <tr><td><code>icon</code></td><td>A dot, icon or thumbnail before the title.</td></tr>
+      <tr><td><code>title</code></td><td>The card's heading. Use the heading level that fits the page.</td></tr>
+      <tr><td><code>link</code></td><td>A link, usually in the title, that covers the card. Other links and buttons stay on top.</td></tr>
+      <tr><td><code>description</code></td><td>Secondary text, in the header or on its own.</td></tr>
+      <tr><td><code>action</code></td><td>An arrow, button or menu after the title.</td></tr>
+      <tr><td><code>content</code></td><td>The body. Anything goes.</td></tr>
+      <tr><td><code>footer</code></td><td>A row of links or buttons, pushed to the bottom so footers line up across a grid.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Custom property</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>--ruter-card-media-width</code></td><td><code>10rem</code></td><td>Media width when horizontal. Use a length, not a percentage.</td></tr>
+      <tr><td><code>--ruter-card-media-ratio</code></td><td><code>16 / 9</code></td><td>Media aspect ratio above the body.</td></tr>
+      </tbody>
+    </table>
+    <p>A linked card lifts and its border tints on hover, and shows the focus ring when its link has keyboard focus.
+    Text in a linked card can't be selected, since the link covers it.</p>
+  </main>
+</body>
+</html>
