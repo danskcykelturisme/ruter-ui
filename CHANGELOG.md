@@ -4,6 +4,11 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- Tests: unit tests for `taxonomy.js`, Playwright tests for the docs site and the dropdown menu,
+  accordion and legend, run on every pull request.
+
 ## 0.4.0
 
 - Breaking: `<ruter-segmented>` is renamed `<ruter-toggle-group>`, after shadcn's Toggle Group. Markup,

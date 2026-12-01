@@ -1,4 +1,4 @@
-import taxonomy from "./data/taxonomy.json"
+import taxonomy from "./data/taxonomy.json" with { type: "json" }
 
 export { taxonomy }
 
