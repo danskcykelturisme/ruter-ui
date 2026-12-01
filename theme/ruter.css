@@ -34,6 +34,7 @@
     --ruter-text-sm: 0.875rem;
     --ruter-text-base: 1rem;
     --ruter-text-lg: 1.125rem;
+    --ruter-text-xl: 1.25rem;
     --ruter-leading: 1.4;
 
     /* Colour */
@@ -60,11 +61,13 @@
 
     /* Shape & space */
     --ruter-radius: 8px;
+    --ruter-radius-lg: 12px;       /* cards */
     --ruter-radius-pill: 999px;
     --ruter-space-1: 0.25rem;
     --ruter-space-2: 0.5rem;
     --ruter-space-3: 0.75rem;
     --ruter-space-4: 1rem;
+    --ruter-space-5: 1.25rem;
     --ruter-space-6: 1.5rem;
 
     /* Control sizes: every control (pills, toggle group, select, dropdown-menu trigger
@@ -78,6 +81,10 @@
     --ruter-shadow-1: 0 1px 2px rgb(18 41 29 / 0.06), 0 4px 12px -6px rgb(18 41 29 / 0.2);
     --ruter-shadow-2: 0 2px 4px rgb(18 41 29 / 0.06), 0 18px 40px -16px rgb(18 41 29 / 0.28);
     --ruter-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Cards: media size beside (orientation="horizontal") or above the body */
+    --ruter-card-media-width: 10rem;
+    --ruter-card-media-ratio: 16 / 9;
 
     /* Height of a product's sticky header: where linked-to items land */
     --ruter-scroll-offset: var(--ruter-space-6);
@@ -190,6 +197,26 @@
   /* Until the element upgrades and makes the content a popover */
   ruter-dropdown-menu:not(:defined) [data-part="content"] {
     display: none;
+  }
+
+  ruter-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  /* A link part stretches over the whole card. Other links, buttons and
+     fields in a linked card sit above it, so they stay usable. */
+  ruter-card [data-part="link"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  ruter-card:has([data-part="link"]) :is(a[href], button, input, select, textarea, label, summary, [tabindex]):not([data-part="link"]) {
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -919,10 +946,257 @@
     opacity: 0.5;
   }
 
+  /* Card
+
+     <ruter-card>
+       [data-part="media"]          image above the body (beside it when horizontal)
+       [data-part="header"]
+         [data-part="icon"]         leading dot, icon or thumbnail
+         [data-part="title"]
+           [data-part="link"]       stretches over the card
+         [data-part="description"]
+         [data-part="action"]       trailing arrow, button or menu
+       [data-part="content"]
+       [data-part="footer"]         actions, pushed to the bottom
+
+     variant="surface|outline|muted" (default surface), size="sm|md|lg"
+     (padding and title size, default md), orientation="horizontal".
+     The --_ruter-card-* properties are internal.                 */
+
+  ruter-card {
+    --_ruter-card-padding: var(--ruter-space-5);
+    --_ruter-card-gap: var(--ruter-space-3);
+    --_ruter-card-title: var(--ruter-text-lg);
+    --_ruter-card-radius: var(--ruter-radius-lg);
+    --_ruter-card-bg: var(--ruter-surface);
+    --_ruter-card-border: var(--ruter-divider);
+    --_ruter-card-shadow: var(--ruter-shadow-1);
+    --_ruter-card-hover-bg: var(--_ruter-card-bg);
+    --_ruter-card-hover-border: color-mix(in srgb, var(--ruter-accent) 40%, transparent);
+    --_ruter-card-hover-shadow: var(--ruter-shadow-2);
+    gap: var(--_ruter-card-gap);
+    padding: var(--_ruter-card-padding);
+    font-family: var(--ruter-font);
+    line-height: var(--ruter-leading);
+    color: var(--ruter-ink);
+    background: var(--_ruter-card-bg);
+    border: 1px solid var(--_ruter-card-border);
+    border-radius: var(--_ruter-card-radius);
+    box-shadow: var(--_ruter-card-shadow);
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s var(--ruter-ease-out), translate 0.2s var(--ruter-ease-out);
+  }
+
+  ruter-card[variant="outline"] {
+    --_ruter-card-bg: transparent;
+    --_ruter-card-shadow: none;
+    --_ruter-card-hover-border: var(--ruter-outline-strong);
+    --_ruter-card-hover-shadow: none;
+  }
+
+  ruter-card[variant="muted"] {
+    --_ruter-card-bg: var(--ruter-sunken);
+    --_ruter-card-border: transparent;
+    --_ruter-card-shadow: none;
+    --_ruter-card-hover-bg: color-mix(in srgb, var(--ruter-accent-strong) 12%, transparent);
+    --_ruter-card-hover-border: transparent;
+    --_ruter-card-hover-shadow: none;
+  }
+
+  ruter-card[size="sm"] {
+    --_ruter-card-padding: var(--ruter-space-3);
+    --_ruter-card-gap: var(--ruter-space-2);
+    --_ruter-card-title: var(--ruter-text-base);
+  }
+
+  ruter-card[size="lg"] {
+    --_ruter-card-padding: var(--ruter-space-6);
+    --_ruter-card-gap: var(--ruter-space-4);
+    --_ruter-card-title: var(--ruter-text-xl);
+  }
+
+  /* Linked cards respond as a whole */
+  ruter-card:has([data-part="link"]):hover {
+    background: var(--_ruter-card-hover-bg);
+    border-color: var(--_ruter-card-hover-border);
+    box-shadow: var(--_ruter-card-hover-shadow);
+    translate: 0 -2px;
+  }
+
+  ruter-card:has([data-part="link"]:focus-visible) {
+    box-shadow: 0 0 0 3px var(--ruter-focus);
+  }
+
+  ruter-card [data-part="link"] {
+    color: var(--ruter-accent-strong);
+    text-decoration: none;
+    outline: none;
+  }
+
+  /* Header: [icon] title / description [action]. Title and description
+     stay together, centred beside an icon taller than they are. Empty
+     tracks take no space, so the gaps are margins, not grid gaps.  */
+  ruter-card [data-part="header"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto 1fr;
+    align-items: center;
+  }
+
+  ruter-card [data-part="header"] > * {
+    grid-column: 2;
+  }
+
+  ruter-card [data-part="header"] > [data-part="title"] {
+    grid-row: 2;
+  }
+
+  ruter-card [data-part="header"] > [data-part="description"] {
+    grid-row: 3;
+  }
+
+  ruter-card [data-part="header"] > [data-part="icon"] {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin-inline-end: var(--ruter-space-4);
+  }
+
+  ruter-card [data-part="header"] > [data-part="action"] {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    margin-inline-start: var(--ruter-space-4);
+  }
+
+  ruter-card [data-part="header"] > [data-part="description"] {
+    margin-top: var(--ruter-space-1);
+  }
+
+  ruter-card [data-part="title"] {
+    margin: 0;
+    font-size: var(--_ruter-card-title);
+    font-weight: var(--ruter-weight-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ruter-card [data-part="description"] {
+    margin: 0;
+    font-size: var(--ruter-text-sm);
+    line-height: 1.5;
+    color: var(--ruter-ink-soft);
+  }
+
+  /* Not a nested badge's icon, which shares the part name */
+  ruter-card [data-part="icon"]:not(ruter-badge > *) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ruter-accent);
+  }
+
+  ruter-card [data-part="icon"] > :is(img, svg) {
+    display: block;
+  }
+
+  ruter-card [data-part="icon"] > img {
+    border-radius: var(--ruter-radius);
+    object-fit: cover;
+  }
+
+  ruter-card [data-part="action"] {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    color: var(--ruter-accent);
+  }
+
+  ruter-card [data-part="content"] > :first-child { margin-top: 0; }
+  ruter-card [data-part="content"] > :last-child { margin-bottom: 0; }
+
+  ruter-card [data-part="footer"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ruter-space-2) var(--ruter-space-4);
+    margin-top: auto;
+  }
+
+  ruter-card [data-part="footer"] > a {
+    font-size: var(--ruter-text-sm);
+    font-weight: var(--ruter-weight-bold);
+    color: var(--ruter-accent-strong);
+    text-decoration: none;
+  }
+
+  ruter-card [data-part="footer"] > a:hover {
+    text-decoration: underline;
+  }
+
+  /* Media bleeds to the card's edges */
+  ruter-card > [data-part="media"] {
+    margin-inline: calc(-1 * var(--_ruter-card-padding));
+    aspect-ratio: var(--ruter-card-media-ratio);
+    overflow: hidden;
+    background: var(--ruter-paper-deep);
+  }
+
+  ruter-card > [data-part="media"]:first-child {
+    margin-top: calc(-1 * var(--_ruter-card-padding));
+    border-start-start-radius: calc(var(--_ruter-card-radius) - 1px);
+    border-start-end-radius: calc(var(--_ruter-card-radius) - 1px);
+  }
+
+  ruter-card > [data-part="media"]:last-child {
+    margin-bottom: calc(-1 * var(--_ruter-card-padding));
+    border-end-start-radius: calc(var(--_ruter-card-radius) - 1px);
+    border-end-end-radius: calc(var(--_ruter-card-radius) - 1px);
+  }
+
+  ruter-card [data-part="media"] :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.35s var(--ruter-ease-out);
+  }
+
+  ruter-card:has([data-part="link"]):hover [data-part="media"] :is(img, video) {
+    scale: 1.04;
+  }
+
+  /* Horizontal: the media fills the start side, at full height. It
+     narrows on small screens (vw, since padding percentages would
+     resolve against the card's parent, not the card).          */
+  ruter-card[orientation="horizontal"] {
+    --_ruter-card-media-width: min(var(--ruter-card-media-width), 30vw);
+  }
+
+  ruter-card[orientation="horizontal"]:has(> [data-part="media"]) {
+    padding-inline-start: calc(var(--_ruter-card-media-width) + var(--_ruter-card-padding));
+  }
+
+  ruter-card[orientation="horizontal"] > [data-part="media"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--_ruter-card-media-width);
+    margin: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border-start-start-radius: calc(var(--_ruter-card-radius) - 1px);
+    border-end-start-radius: calc(var(--_ruter-card-radius) - 1px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select),
-    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select) * {
+    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
+    :is(ruter-accordion, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
       transition: none !important;
+    }
+
+    ruter-card:has([data-part="link"]):hover,
+    ruter-card:has([data-part="link"]):hover [data-part="media"] :is(img, video) {
+      translate: none;
+      scale: none;
     }
   }
 }

@@ -11,7 +11,7 @@ export * from "./taxonomy.js"
 export { RuterMap, RuterTaxonomyLayer, RuterRouteLine, RuterLegend, RuterAccordion, RuterDropdownMenu }
 
 // <ruter-map> first, so overlays find an upgraded parent.
-// <ruter-badge>, <ruter-pills>, <ruter-toggle-group> and <ruter-select> are CSS-only and need no registration.
+// <ruter-badge>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
 const elements = {
   "ruter-map": RuterMap,
   "ruter-taxonomy-layer": RuterTaxonomyLayer,

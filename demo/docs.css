@@ -187,6 +187,47 @@ code { font-size: 0.875em; }
 
 .preview[data-layout="start"] { justify-content: flex-start; }
 
+.preview[data-layout="grid"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  align-items: stretch;
+}
+
+.preview[data-tone="paper"] { background: var(--ruter-paper); }
+
+/* Cards in a centred preview get a readable width */
+.preview:not([data-layout="grid"]) > ruter-card { inline-size: min(100%, 26rem); }
+.preview[data-layout="stack"] > ruter-card { justify-self: center; }
+
+/* Card page: stand-ins for an app's own fields and lists */
+.docs-form { display: grid; gap: var(--ruter-space-3); }
+
+.docs-form :is(textarea, input) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ruter-space-2) var(--ruter-space-3);
+  font: inherit;
+  color: var(--ruter-ink);
+  background: var(--ruter-surface);
+  border: 1px solid var(--ruter-outline);
+  border-radius: var(--ruter-radius);
+}
+
+.docs-form button {
+  block-size: var(--ruter-control-lg);
+  font: inherit;
+  color: var(--ruter-on-accent);
+  background: var(--ruter-accent-strong);
+  border: 0;
+  border-radius: var(--ruter-radius);
+  cursor: pointer;
+}
+
+.docs-details { display: grid; gap: var(--ruter-space-1); margin: 0; font-size: var(--ruter-text-sm); }
+.docs-details dt { font-size: var(--ruter-text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ruter-ink-faint); }
+.docs-details dd { margin: 0 0 var(--ruter-space-2); }
+.docs-details a { color: var(--ruter-accent-strong); text-decoration: none; }
+
 .preview[data-layout="map"] {
   display: block;
   padding: 0;

@@ -49,6 +49,26 @@
       </ul>
     </div>
 
+    <h3>In a card</h3>
+    <p>Badges keep their own icon colour inside a card, whose <code>icon</code> part shares the name.</p>
+    <div class="preview" data-tone="paper" lang="da">
+      <ruter-card variant="outline" style="max-inline-size: 24rem">
+        <div data-part="header">
+          <h3 data-part="title"><a data-part="link" href="#larsson">Larsson Bike Marielyst</a></h3>
+          <p data-part="description">Marielyst Strandvej 30, 4873 Væggerløse</p>
+        </div>
+        <div data-part="content">
+          <ul aria-label="Faciliteter" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+            <li><ruter-badge size="sm"><img data-part="icon" src="../images/cykelvaert.svg" alt="">God Cykelvært</ruter-badge></li>
+            <li><ruter-badge size="sm" variant="primary">
+              <svg data-part="icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M24.25,13c0,8.81-.94,12.5-6.75,12.5h-7v-1l2-.5v-11h5v11c3.62,0,4.99-1.24,5.22-8.5h-1.22v-2.5h2.75ZM14,8v3.5h2v-3.5h3.5c.28,0,.5-.22.5-.5v-1h-10v1c0,.28.22.5.5.5h3.5Z"/></svg>
+              Luftpumpe
+            </ruter-badge></li>
+          </ul>
+        </div>
+      </ruter-card>
+    </div>
+
     <h3>Variants</h3>
     <div class="preview" lang="da">
       <ruter-badge>Outline</ruter-badge>
