@@ -459,10 +459,18 @@ test.describe("geolocate", () => {
         return { lng: +lng.toFixed(2), lat: +lat.toFixed(2), zoom: Math.round(map.getZoom()) }
       })
 
+    const look = () =>
+      button.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { color: style.color, border: style.borderTopColor, tint: style.backgroundImage }
+      })
+
     await expect(control).toHaveAttribute("data-state", "off")
+    const off = await look()
     await button.click()
     await expect(control).toHaveAttribute("data-state", "active")
     await expect(button).toHaveAttribute("aria-pressed", "true")
+    await expect.poll(async () => (await look()).border).not.toBe(off.border)
     await expect(button.locator('[data-part="icon"]')).toHaveAttribute("name", "locate-fixed")
     await expect.poll(camera).toEqual({ lng: 12.57, lat: 55.68, zoom: 15 })
     await expect(page.locator('ruter-map [data-part="user-location"]')).toHaveCount(1)
@@ -474,6 +482,11 @@ test.describe("geolocate", () => {
     await page.evaluate(() => document.querySelector("ruter-map").map.panBy([200, 0], { duration: 0 }))
     await expect(control).toHaveAttribute("data-state", "background")
     await expect(page.locator('ruter-map [data-part="user-location"]')).toHaveCount(1)
+    // Still pressed, but without the accent: the off look, its tint cleared
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+    await expect
+      .poll(look)
+      .toEqual({ color: off.color, border: off.border, tint: "linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))" })
 
     // A new position moves the dot, not the map
     await context.setGeolocation({ longitude: 12.6, latitude: 55.7 })
