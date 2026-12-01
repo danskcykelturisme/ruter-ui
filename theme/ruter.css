@@ -655,8 +655,9 @@
   }
 
   /* The geolocate button stays pressed while the map has moved off the
-     position, but without the tint */
-  ruter-map-geolocate[data-state="background"] [data-part="button"] {
+     position, but without the tint. As specific as the "on" rule above
+     and then some, so it wins over it. */
+  ruter-map-geolocate[data-state="background"] > ruter-button[variant] > [data-part="button"][aria-pressed="true"] {
     --_tint: transparent;
     color: var(--ruter-ink);
     border-color: var(--ruter-outline);
