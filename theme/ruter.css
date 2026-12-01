@@ -111,6 +111,12 @@
     --ruter-route-casing: var(--ruter-paper);
     --ruter-route-width: 5;
     --ruter-route-casing-width: 8;
+    /* A hovered or selected road (<ruter-taxonomy-layer interactive>):
+       a solid line over a wide, soft glow                           */
+    --ruter-map-highlight: #3b82f6;
+    --ruter-map-highlight-width: 4;
+    --ruter-map-highlight-glow: rgb(147 197 253 / 0.5);
+    --ruter-map-highlight-glow-width: 12;
   }
 
   /* The accent's shades follow --ruter-accent, so a product that sets

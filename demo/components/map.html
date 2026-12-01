@@ -78,6 +78,16 @@
       <ruter-map gestures="cooperative" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
     </div>
 
+    <h2 id="limits">Limits and print</h2>
+    <p><code>min-zoom</code>, <code>max-zoom</code> and <code>max-bounds</code> (<code>west,south,east,north</code>) keep the map on what the app covers; this one stays over Denmark. They follow attribute changes. <code>preserve-drawing-buffer</code> keeps the canvas after each frame, so <code>window.print()</code> and <code>canvas.toDataURL()</code> see the map instead of a blank; it costs some speed, and is read once, when the map is created.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map min-zoom="6" max-zoom="18" max-bounds="6,53.5,16,58.5" preserve-drawing-buffer protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
+    </div>
+    <p>Any other <code>maplibregl.Map</code> option goes in <code>.mapOptions</code>, set before the element is connected. The attributes win over it, and <code>container</code>, <code>style</code> and <code>attributionControl</code> stay the element's own.</p>
+    <pre class="docs-snippet"><code>const map = document.createElement("ruter-map")
+map.mapOptions = { maxPitch: 0, dragRotate: false }
+container.append(map)</code></pre>
+
     <h2 id="api">API</h2>
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
@@ -85,6 +95,9 @@
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The map buttons' size.</td></tr>
       <tr><td><code>center</code></td><td><code>lng,lat</code></td><td><code>10.4,56.1</code></td><td>Starting centre (Denmark).</td></tr>
       <tr><td><code>zoom</code></td><td>number</td><td><code>6.5</code></td><td>Starting zoom.</td></tr>
+      <tr><td><code>min-zoom</code>, <code>max-zoom</code></td><td>number</td><td>MapLibre's</td><td>Zoom limits. See <a href="#limits">Limits and print</a>.</td></tr>
+      <tr><td><code>max-bounds</code></td><td><code>west,south,east,north</code></td><td></td><td>The map can't be panned outside them.</td></tr>
+      <tr><td><code>preserve-drawing-buffer</code></td><td>boolean</td><td></td><td>Keep the canvas for print and <code>toDataURL()</code>. Read at creation only.</td></tr>
       <tr><td><code>basemap</code></td><td><code>protomaps</code> | <code>carto</code> | <code>none</code> | style URL</td><td>see above</td><td>The basemap.</td></tr>
       <tr><td><code>protomaps-key</code></td><td>key</td><td></td><td>Protomaps API key.</td></tr>
       <tr><td><code>flavor</code></td><td>Protomaps flavour</td><td><code>light</code></td><td></td></tr>
@@ -101,6 +114,7 @@
       <thead><tr><th>Property</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>.map</code></td><td>The <code>maplibregl.Map</code>, after <code>ruter:map-ready</code>.</td></tr>
+      <tr><td><code>.mapOptions</code></td><td>More <code>maplibregl.Map</code> options, read when the map is created. Attributes win.</td></tr>
       <tr><td><code>.whenReady()</code></td><td>Resolves to the map once its style has loaded.</td></tr>
       <tr><td><code>.isLocked</code></td><td><code>true</code> while <code>gestures="locked"</code> and not yet activated.</td></tr>
       <tr><td><code>.lock()</code>, <code>.unlock()</code></td><td>Lock or activate the map. Only with <code>gestures="locked"</code>.</td></tr>
