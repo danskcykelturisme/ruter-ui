@@ -6,6 +6,9 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- `<ruter-badge>`: CSS-only label with an optional `icon` part, for facilities and certifications
+  (God Cykelvært, Luftpumpe). `size="sm|md|lg"` (22, 28, 36px) and `variant="outline|primary|muted"`,
+  default `outline` in the accent colour.
 - `<ruter-card>`: CSS-only card, with parts after shadcn's Card: `header`, `title`, `description`,
   `action`, `content` and `footer`, plus `media` (an image bled to the edges), `icon` (a dot, icon or
   thumbnail before the title) and `link` (stretches over the card, keeping other links and buttons
