@@ -1487,12 +1487,21 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* A caret for any trigger; it turns over while the menu is open */
+  /* A caret for any trigger, in its text colour: icons/chevron-down.svg,
+     1.25 × the text like a button's icon (the same chevron as
+     <ruter-select>'s). The drawn chevron is the middle half of its box,
+     so the box overhangs the end by a quarter to line the chevron up with
+     the trigger's padding. It turns over while the menu is open. */
   ruter-dropdown-menu [data-part="chevron"] {
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
+    display: inline-block;
+    flex: none;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-inline-end: -0.3125em;
+    vertical-align: middle;
+    background: currentColor;
+    mask: no-repeat center / 100%;
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
     transition: transform 0.2s var(--ruter-ease-out);
   }
 
@@ -2001,6 +2010,24 @@
 
     ruter-panel[open] {
       translate: none;
+    }
+  }
+
+  /* The masked icons (the dropdown and select chevrons, the accordion
+     marker) are painted with a currentColor background, which forced
+     colours would replace with the page's. Opting them out keeps that
+     background, and currentColor is still the forced text colour. The
+     select's chevron is in the button colour, so it gets ButtonText. */
+  @media (forced-colors: active) {
+    ruter-dropdown-menu [data-part="chevron"],
+    ruter-accordion [data-part="marker"]::before,
+    ruter-accordion [data-part="marker"]::after,
+    ruter-select::after {
+      forced-color-adjust: none;
+    }
+
+    ruter-select::after {
+      background: ButtonText;
     }
   }
 

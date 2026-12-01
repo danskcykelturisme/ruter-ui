@@ -4,6 +4,16 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-dropdown-menu>`: the `chevron` part is our `chevron-down` icon, the same chevron as
+  `<ruter-select>`'s, instead of a small CSS triangle. It's 1.25 × the trigger's text, like a
+  button's icon, in the text colour, and still turns over while the menu is open. No markup
+  changes. An app that drew its own caret on the part (with borders, say) should drop those
+  rules, or clear the part's `mask` and `background`.
+- Theme: in forced-colours mode (Windows high contrast) the masked icons (the dropdown and select
+  chevrons, the accordion marker) are drawn in the forced text colour; before, they disappeared.
+
 ## 0.9.0
 
 - `<ruter-map>`: `min-zoom`, `max-zoom` and `max-bounds="west,south,east,north"` limit the view, and
