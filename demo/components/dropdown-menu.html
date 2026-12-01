@@ -12,13 +12,15 @@
 <body>
   <main data-events>
     <h1>Dropdown Menu</h1>
-    <p class="lede">A button that opens a popover of links or actions. Arrow keys move between items; Escape or a click outside closes it.</p>
+    <p class="lede">A trigger that opens a popover of links or actions. The trigger is any element you like: a button in any style, an icon button, a badge. Arrow keys move between items; Escape or a click outside closes it.</p>
 
     <div class="preview" lang="da">
       <ruter-dropdown-menu>
-        <button type="button" data-part="trigger">
-          Ruter <span data-part="chevron" aria-hidden="true"></span>
-        </button>
+        <ruter-button variant="ghost">
+          <button type="button" data-part="trigger">
+            Ruter <span data-part="chevron" aria-hidden="true"></span>
+          </button>
+        </ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">
             <span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute
@@ -37,13 +39,19 @@
     </div>
 
     <h2 id="examples">Examples</h2>
+    <h3>The trigger</h3>
+    <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. The <code>chevron</code> part is an optional caret that turns over while open.</p>
+
     <h3>Actions, aligned to the end</h3>
     <p><code>placement="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
     <div class="preview" lang="da" style="justify-content: flex-end">
-      <ruter-dropdown-menu placement="end" variant="outline">
-        <button type="button" data-part="trigger">
-          Download rute <span data-part="chevron" aria-hidden="true"></span>
-        </button>
+      <ruter-dropdown-menu placement="end">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">
+            <ruter-icon data-part="icon" name="download"></ruter-icon>
+            Download rute <span data-part="chevron" aria-hidden="true"></span>
+          </button>
+        </ruter-button>
         <div data-part="content">
           <button type="button" data-part="item">GPX</button>
           <button type="button" data-part="item">KML</button>
@@ -53,8 +61,60 @@
       </ruter-dropdown-menu>
     </div>
 
-    <h3>Variants and sizes</h3>
-    <p>See <a href="../theming.html#variants">Theming</a> for <code>variant</code> and <code>size</code> next to the other controls.</p>
+    <h3>An icon button</h3>
+    <p>A <code>square</code> button with only an icon needs an <code>aria-label</code>.</p>
+    <div class="preview" lang="da">
+      <ruter-dropdown-menu>
+        <ruter-button variant="ghost" square>
+          <button type="button" data-part="trigger" aria-label="Del rute">
+            <ruter-icon data-part="icon" name="share-2"></ruter-icon>
+          </button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item"><ruter-icon name="link"></ruter-icon>Kopiér link</button>
+          <button type="button" data-part="item"><ruter-icon name="printer"></ruter-icon>Print</button>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Something that isn't a button</h3>
+    <p>Any other element works too, here a <a href="badge.html"><code>&lt;ruter-badge&gt;</code></a>. The menu gives it <code>role="button"</code> and <code>tabindex="0"</code> (unless it has its own), opens on click, Enter or Space, and the theme adds a pointer and the focus ring. Prefer a real <code>&lt;button&gt;</code> when you can.</p>
+    <div class="preview" lang="da">
+      <ruter-dropdown-menu>
+        <ruter-badge data-part="trigger" variant="outline">
+          Sjælland <span data-part="chevron" aria-hidden="true"></span>
+        </ruter-badge>
+        <div data-part="content">
+          <a data-part="item" href="#hele-danmark">Hele Danmark</a>
+          <a data-part="item" href="#sjaelland" aria-current="true">Sjælland</a>
+          <a data-part="item" href="#fyn">Fyn</a>
+          <a data-part="item" href="#jylland">Jylland</a>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Sizes</h3>
+    <p><code>size</code> on the menu sets the items' height; size the trigger on its own element. See <a href="../theming.html#sizes">Theming</a> for the sizes next to the other controls.</p>
+    <div class="preview" lang="da">
+      <ruter-dropdown-menu size="sm">
+        <ruter-button size="sm" variant="muted">
+          <button type="button" data-part="trigger">Small <span data-part="chevron" aria-hidden="true"></span></button>
+        </ruter-button>
+        <div data-part="content">
+          <a data-part="item" href="#national">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-dropdown-menu size="lg">
+        <ruter-button size="lg" variant="muted">
+          <button type="button" data-part="trigger">Large <span data-part="chevron" aria-hidden="true"></span></button>
+        </ruter-button>
+        <div data-part="content">
+          <a data-part="item" href="#national">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
 
     <h2 id="accessibility">Accessibility</h2>
     <p>This is a disclosure (a button plus a list of links), not an ARIA <code>menu</code>: that fits site navigation and keeps links behaving as links. The content stays hidden until the element upgrades, so keep the same links reachable elsewhere for visitors without JavaScript.</p>
@@ -63,16 +123,15 @@
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
-      <tr><td><code>variant</code></td><td><code>primary</code> | <code>outline</code> | <code>ghost</code> | <code>muted</code></td><td><code>ghost</code></td><td>The trigger's style.</td></tr>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The items' height: 28, 36 or 44px. Size the trigger on its own element.</td></tr>
       <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>Which edge of the trigger the content aligns to.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>trigger</code></td><td>The button. Gets <code>aria-expanded</code> and <code>aria-controls</code>.</td></tr>
-      <tr><td><code>chevron</code></td><td>The caret inside the trigger.</td></tr>
+      <tr><td><code>trigger</code></td><td>Any element that opens the content, unstyled by the menu: usually a <code>&lt;button&gt;</code> inside a <code>&lt;ruter-button&gt;</code>. Gets <code>aria-expanded</code> and <code>aria-controls</code>; anything but a button also gets <code>role="button"</code> and <code>tabindex="0"</code>. <code>aria-disabled="true"</code> disables it.</td></tr>
+      <tr><td><code>chevron</code></td><td>An optional caret, anywhere in the trigger. Turns over while open.</td></tr>
       <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
       <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables.</td></tr>
       <tr><td><code>swatch</code></td><td>A colour dot from <code>--ruter-swatch</code>.</td></tr>

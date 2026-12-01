@@ -49,7 +49,7 @@ Prototype.
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
 | `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
-| `<ruter-dropdown-menu>` | `size`, `variant`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
+| `<ruter-dropdown-menu>` | `size`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
 | `<ruter-select>` | `size`, `variant`, `shape` (CSS only) | native `change` |
@@ -57,12 +57,12 @@ Prototype.
 
 `size` (`sm` \| `md` \| `lg`, default `md`) gives every control one of three shared fixed heights:
 28, 36 and 44px (`--ruter-control-sm`, `-md`, `-lg`). It also sets the text size and inline padding, so
-a dropdown-menu trigger, pills, a select and a toggle group of one size line up in a row. On `<ruter-map>` it sizes
-the map buttons; on `<ruter-dropdown-menu>` both the trigger and the items in its content.
+a button, pills, a select and a toggle group of one size line up in a row. On `<ruter-map>` it sizes
+the map buttons; on `<ruter-dropdown-menu>` the items in its content (size its trigger on the trigger's own element).
 
 `variant` picks the button style: `primary` (filled), `outline`, `ghost` (no fill until hover)
 or `muted` (a sunken fill). `<ruter-button>` takes all four, plus `surface` (white with a 2px border and a
-shadow, the look of `<ruter-map>`'s lock button), and defaults to `primary`; `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
+shadow, the look of `<ruter-map>`'s lock button), and defaults to `primary`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
 selected one. Selected pills are filled with the accent in every variant.
 
@@ -150,8 +150,11 @@ and most of it works before (or without) JavaScript.
 </ruter-accordion>
 
 <!-- A popover dropdown menu, positioned with CSS anchor positioning (JS fallback for older browsers) -->
+<!-- The trigger is any element marked data-part="trigger", styled however you like: here a ghost <ruter-button>. -->
 <ruter-dropdown-menu>
-  <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+  <ruter-button variant="ghost">
+    <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+  </ruter-button>
   <div data-part="content">
     <a data-part="item" href="/ruter/national" aria-current="page"><span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute</a>
   </div>
@@ -205,7 +208,8 @@ the start). The header lays out an optional `icon` (dot, icon or thumbnail) befo
 other links and buttons inside stay clickable above it.
 
 `<ruter-dropdown-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
-navigation and keeps links behaving as links. Its content stays hidden until the element upgrades, so keep
+navigation and keeps links behaving as links. Its trigger can be any element; one that isn't a `<button>` gets
+`role="button"` and `tabindex="0"` and opens on Enter and Space, but a real button is still the better choice. Its content stays hidden until the element upgrades, so keep
 the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu).
 
 ## The markup contract
@@ -218,9 +222,9 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
-- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
   `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
-- **Variant:** `variant="primary|outline|ghost|muted|surface"` on `<ruter-button>`; `primary|outline|ghost|muted` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
+- **Variant:** `variant="primary|outline|ghost|muted|surface"` on `<ruter-button>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`

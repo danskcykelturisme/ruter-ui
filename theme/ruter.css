@@ -74,8 +74,8 @@
     --ruter-space-5: 1.25rem;
     --ruter-space-6: 1.5rem;
 
-    /* Control sizes: every control (pills, toggle group, select, dropdown-menu trigger
-       and items, map buttons) is one of these fixed heights, picked
+    /* Control sizes: every control (buttons, pills, toggle group, select, dropdown-menu
+       items, map buttons) is one of these fixed heights, picked
        with size="sm|md|lg" on the element. md is the default.     */
     --ruter-control-sm: 28px;
     --ruter-control-md: 36px;
@@ -437,16 +437,14 @@
     --_ruter-control-padding: 18px;
   }
 
-  /* Button variants. variant="primary|outline|ghost|muted" on
-     <ruter-button> and <ruter-dropdown-menu> (its trigger), plus
-     surface on <ruter-button>; outline|ghost|muted on <ruter-pills>
-     (primary would leave nothing to show selection with) and
-     <ruter-select>. Defaults: primary for buttons, ghost for dropdown
-     menus, outline for pills and selects.
+  /* Button variants. variant="primary|outline|ghost|muted|surface" on
+     <ruter-button> (also a dropdown menu's trigger); outline|ghost|muted
+     on <ruter-pills> (primary would leave nothing to show selection
+     with) and <ruter-select>. Defaults: primary for buttons, outline
+     for pills and selects.
      The --_ruter-button-* properties are internal.               */
 
-  ruter-dropdown-menu,
-  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="ghost"] {
+  :is(ruter-button, ruter-pills, ruter-select)[variant="ghost"] {
     --_ruter-button-bg: transparent;
     --_ruter-button-fg: var(--ruter-ink-soft);
     --_ruter-button-border: transparent;
@@ -457,7 +455,7 @@
 
   ruter-pills,
   ruter-select,
-  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="outline"] {
+  :is(ruter-button, ruter-pills, ruter-select)[variant="outline"] {
     --_ruter-button-bg: transparent;
     --_ruter-button-fg: var(--ruter-ink);
     --_ruter-button-border: var(--ruter-outline);
@@ -466,7 +464,7 @@
     --_ruter-button-hover-border: var(--ruter-outline-strong);
   }
 
-  :is(ruter-button, ruter-dropdown-menu, ruter-pills, ruter-select)[variant="muted"] {
+  :is(ruter-button, ruter-pills, ruter-select)[variant="muted"] {
     --_ruter-button-bg: var(--ruter-sunken);
     --_ruter-button-fg: var(--ruter-ink);
     --_ruter-button-border: transparent;
@@ -557,15 +555,6 @@
     --_ruter-button-fg: var(--_ruter-color-strong);
     --_ruter-button-hover-fg: var(--_ruter-color-strong);
     --_ruter-button-hover-border: var(--_ruter-color);
-  }
-
-  ruter-dropdown-menu[variant="primary"] {
-    --_ruter-button-bg: var(--ruter-accent);
-    --_ruter-button-fg: var(--ruter-on-accent);
-    --_ruter-button-border: var(--ruter-accent);
-    --_ruter-button-hover-bg: var(--ruter-accent-strong);
-    --_ruter-button-hover-fg: var(--ruter-on-accent);
-    --_ruter-button-hover-border: var(--ruter-accent-strong);
   }
 
   /* Map */
@@ -1235,7 +1224,8 @@
     box-shadow: var(--ruter-shadow-1);
   }
 
-  ruter-button > :is(button, a):hover {
+  /* Expanded (e.g. the trigger of an open dropdown menu) stays in its hover look */
+  ruter-button > :is(button, a):is(:hover, [aria-expanded="true"]) {
     color: var(--_ruter-button-hover-fg);
     border-color: var(--_ruter-button-hover-border);
     background: var(--_ruter-button-hover-bg);
@@ -1479,39 +1469,19 @@
     font-family: var(--ruter-font);
   }
 
-  ruter-dropdown-menu [data-part="trigger"] {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ruter-space-2);
-    block-size: var(--_ruter-control-height);
-    margin: 0;
-    padding: 0 var(--_ruter-control-padding);
-    font: inherit;
-    font-size: var(--_ruter-control-text);
-    white-space: nowrap;
-    font-weight: var(--ruter-weight-bold);
-    line-height: var(--ruter-leading);
-    color: var(--_ruter-button-fg);
-    background: var(--_ruter-button-bg);
-    border: 1px solid var(--_ruter-button-border);
-    border-radius: var(--ruter-radius-pill);
+  /* The trigger is the app's own element (usually a <ruter-button>'s
+     button), so the menu doesn't style it. One that isn't a button
+     (a badge, an avatar) gets a pointer and the focus ring.       */
+  ruter-dropdown-menu [data-part="trigger"][role="button"]:not(button) {
     cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
 
-  ruter-dropdown-menu [data-part="trigger"]:hover,
-  ruter-dropdown-menu[data-state="open"] [data-part="trigger"] {
-    color: var(--_ruter-button-hover-fg);
-    border-color: var(--_ruter-button-hover-border);
-    background: var(--_ruter-button-hover-bg);
-  }
-
-  ruter-dropdown-menu [data-part="trigger"]:focus-visible {
+  ruter-dropdown-menu [data-part="trigger"][role="button"]:not(button):focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
+  /* A caret for any trigger; it turns over while the menu is open */
   ruter-dropdown-menu [data-part="chevron"] {
     width: 0;
     height: 0;

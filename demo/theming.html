@@ -51,7 +51,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     <h3>sm · 28px</h3>
     <div class="preview">
       <ruter-dropdown-menu size="sm">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <ruter-button size="sm" variant="ghost"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -72,7 +72,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     <h3>md · 36px (default)</h3>
     <div class="preview">
       <ruter-dropdown-menu>
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <ruter-button variant="ghost"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -93,7 +93,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     <h3>lg · 44px</h3>
     <div class="preview">
       <ruter-dropdown-menu size="lg">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+        <ruter-button size="lg" variant="ghost"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -113,11 +113,11 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     </div>
 
     <h2 id="variants">Variants</h2>
-    <p><code>variant="primary|outline|ghost|muted"</code> on a dropdown menu (its trigger), pills or a select. Pills and selects have no primary: a row of filled pills leaves nothing to show selection with.</p>
-    <h3>primary (dropdown menu only)</h3>
+    <p><code>variant="primary|outline|ghost|muted"</code> on a button (here as a dropdown menu's trigger), pills or a select. Pills and selects have no primary: a row of filled pills leaves nothing to show selection with.</p>
+    <h3>primary (buttons only, their default)</h3>
     <div class="preview">
-      <ruter-dropdown-menu variant="primary">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+      <ruter-dropdown-menu>
+        <ruter-button><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -126,8 +126,8 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     </div>
     <h3>outline (pills and select default)</h3>
     <div class="preview">
-      <ruter-dropdown-menu variant="outline">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+      <ruter-dropdown-menu>
+        <ruter-button variant="outline"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -141,10 +141,10 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
         <select aria-label="Region"><option>Hele Danmark</option><option>Sjælland</option></select>
       </ruter-select>
     </div>
-    <h3>ghost (dropdown menu default)</h3>
+    <h3>ghost</h3>
     <div class="preview">
-      <ruter-dropdown-menu variant="ghost">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+      <ruter-dropdown-menu>
+        <ruter-button variant="ghost"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>
@@ -160,8 +160,8 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
     </div>
     <h3>muted</h3>
     <div class="preview">
-      <ruter-dropdown-menu variant="muted">
-        <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+      <ruter-dropdown-menu>
+        <ruter-button variant="muted"><button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button></ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national" aria-current="page">National Cykelrute</a>
           <a data-part="item" href="#regional">Regional Cykelrute</a>

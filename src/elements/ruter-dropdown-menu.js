@@ -3,15 +3,21 @@ let counter = 0
 const anchorSupported = typeof CSS !== "undefined" && CSS.supports?.("anchor-name: --ruter")
 
 /**
- * <ruter-dropdown-menu> — a button that opens a list of links or actions: navigation
+ * <ruter-dropdown-menu> — a trigger that opens a list of links or actions: navigation
  * dropdowns, small option lists. Built on the Popover API, so the content sits
  * in the top layer (above maps and sticky headers) and closes on Escape or a
  * click outside. Positioned with CSS anchor positioning, with a JS fallback.
  *
+ * The trigger is whatever element carries [data-part="trigger"], styled however
+ * the app likes: usually a <button> inside a <ruter-button>, but a badge, an
+ * avatar or a bit of text work too. The menu adds behaviour to it, never looks.
+ *
  *   <ruter-dropdown-menu>
- *     <button type="button" data-part="trigger">
- *       Ruter <span data-part="chevron" aria-hidden="true"></span>
- *     </button>
+ *     <ruter-button variant="ghost">
+ *       <button type="button" data-part="trigger">
+ *         Ruter <span data-part="chevron" aria-hidden="true"></span>
+ *       </button>
+ *     </ruter-button>
  *     <div data-part="content">
  *       <a data-part="item" href="/ruter/national" aria-current="page">
  *         <span data-part="swatch" style="--ruter-swatch: #2a5caa"></span>
@@ -20,8 +26,14 @@ const anchorSupported = typeof CSS !== "undefined" && CSS.supports?.("anchor-nam
  *     </div>
  *   </ruter-dropdown-menu>
  *
+ * Trigger
+ *   A <button> (or <input type=button>) opens the content natively (popovertarget).
+ *   Any other element gets role="button" and tabindex="0" unless it has its own,
+ *   and opens on click, Enter or Space. aria-disabled="true" disables either.
+ *
  * Attributes
  *   placement   start | end   which edge of the trigger the content aligns to (default start)
+ *   size        sm | md | lg  the items' height (size the trigger on its own element)
  *
  * State
  *   data-state="open|closed" on <ruter-dropdown-menu>; aria-expanded on the trigger.
@@ -41,6 +53,8 @@ export class RuterDropdownMenu extends HTMLElement {
   #trigger = null
   #content = null
   #uid = `ruter-dropdown-menu-${++counter}`
+  #native = false
+  #openAtPointerDown = null
   #reposition = () => this.#placeFallback()
 
   get trigger() {
@@ -56,8 +70,11 @@ export class RuterDropdownMenu extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#trigger = this.querySelector('[data-part="trigger"]')
     this.#content = this.querySelector('[data-part="content"]')
+    // The first trigger that isn't inside the content (where a nested menu's could be).
+    this.#trigger = [...this.querySelectorAll('[data-part="trigger"]')].find(
+      (el) => !this.#content?.contains(el)
+    )
     if (!this.#trigger || !this.#content) {
       console.warn("<ruter-dropdown-menu> needs a [data-part=trigger] and a [data-part=content]")
       return
@@ -65,7 +82,14 @@ export class RuterDropdownMenu extends HTMLElement {
 
     this.#content.id ||= `${this.#uid}-content`
     this.#content.popover = "auto"
-    this.#trigger.popoverTargetElement = this.#content
+    // Buttons get the browser's own invoker behaviour; anything else is made into one.
+    this.#native = "popoverTargetElement" in this.#trigger
+    if (this.#native) {
+      this.#trigger.popoverTargetElement = this.#content
+    } else {
+      if (!this.#trigger.hasAttribute("role")) this.#trigger.setAttribute("role", "button")
+      if (!this.#trigger.hasAttribute("tabindex")) this.#trigger.tabIndex = 0
+    }
     this.#trigger.setAttribute("aria-controls", this.#content.id)
     this.#setState(false)
 
@@ -80,6 +104,8 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#content.addEventListener("keydown", this.#onContentKeydown)
     this.#content.addEventListener("click", this.#onContentClick)
     this.#trigger.addEventListener("keydown", this.#onTriggerKeydown)
+    this.#trigger.addEventListener("pointerdown", this.#onTriggerPointerDown)
+    this.#trigger.addEventListener("click", this.#onTriggerClick)
     this.addEventListener("focusout", this.#onFocusOut)
   }
 
@@ -89,6 +115,8 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#content?.removeEventListener("keydown", this.#onContentKeydown)
     this.#content?.removeEventListener("click", this.#onContentClick)
     this.#trigger?.removeEventListener("keydown", this.#onTriggerKeydown)
+    this.#trigger?.removeEventListener("pointerdown", this.#onTriggerPointerDown)
+    this.#trigger?.removeEventListener("click", this.#onTriggerClick)
     this.removeEventListener("focusout", this.#onFocusOut)
     this.#stopFallback()
   }
@@ -126,7 +154,36 @@ export class RuterDropdownMenu extends HTMLElement {
     this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-toggle", { bubbles: true, detail: { open } }))
   }
 
+  #triggerDisabled() {
+    return this.#trigger.matches(":disabled, [aria-disabled=true]")
+  }
+
+  // A pointerdown outside the open content light-dismisses it before the click
+  // lands, so remember whether it was open: a click on the trigger then closes it.
+  #onTriggerPointerDown = () => {
+    this.#openAtPointerDown = this.open
+  }
+
+  #onTriggerClick = (event) => {
+    const wasOpen = this.#openAtPointerDown ?? this.open
+    this.#openAtPointerDown = null
+    // Cancelling the click also stops a button's popovertarget.
+    if (this.#triggerDisabled()) return event.preventDefault()
+    if (this.#native) return
+    event.preventDefault()
+    wasOpen ? this.hide() : this.show()
+  }
+
   #onTriggerKeydown = (event) => {
+    if (this.#triggerDisabled()) {
+      if (!this.#native && (event.key === "Enter" || event.key === " ")) event.preventDefault()
+      return
+    }
+    if (!this.#native && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault()
+      this.toggle()
+      return
+    }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
     event.preventDefault()
     this.show()

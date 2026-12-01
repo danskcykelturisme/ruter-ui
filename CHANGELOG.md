@@ -6,6 +6,16 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- **Breaking** `<ruter-dropdown-menu>`: the trigger is now any element marked `data-part="trigger"`, and
+  the menu no longer styles it, as with shadcn's `DropdownMenuTrigger`. Style it by what it is: wrap
+  a `<button data-part="trigger">` in a `<ruter-button>` (any `variant`, `color`, `size`, `shape`,
+  `square`), or use a badge, an avatar or other element, which gets `role="button"`, `tabindex="0"`
+  and opens on click, Enter or Space. `variant` on `<ruter-dropdown-menu>` is gone and `size` now
+  sizes only the items. To keep the old look, wrap the trigger in
+  `<ruter-button variant="ghost" shape="pill">` and give it the menu's `size`. The `chevron` part
+  still works anywhere in the trigger. `aria-disabled="true"` on the trigger disables it.
+- `<ruter-button>`: a button with `aria-expanded="true"` (an open dropdown menu's trigger, say)
+  keeps its hover look.
 - `<ruter-accordion>` and `<ruter-select>` draw our icons: the accordion's marker is `plus`, folding
   to a minus when open, and the select's arrow is `chevron-down`, both 1.25 × the text like a
   button's icon. Still CSS masks, so no markup changes and they show without JavaScript.

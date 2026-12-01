@@ -23,7 +23,7 @@
         { name: "Button", href: "components/button.html", text: "A native button or link in the ruter style. CSS only." },
         { name: "Button Group", href: "components/button-group.html", text: "Buttons joined into one bar or column. CSS only." },
         { name: "Card", href: "components/card.html", text: "A surface for a route, a host or a form. CSS only." },
-        { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "A button that opens a popover of links or actions." },
+        { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "Any trigger, opening a popover of links or actions." },
         { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
         { name: "Pills", href: "components/pills.html", text: "Section links or filter chips. CSS only." },
         { name: "Select", href: "components/select.html", text: "A native select in the ruter style. CSS only." },
