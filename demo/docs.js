@@ -37,6 +37,7 @@
 
   const EVENTS = [
     "ruter:map-ready",
+    "ruter:map-lock-change",
     "ruter:feature-click",
     "ruter:legend-change",
     "ruter:accordion-toggle",

@@ -27,7 +27,7 @@ Prototype.
 
 | Element | Attributes | Events |
 |---|---|---|
-| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution` | `ruter:map-ready` |
+| `<ruter-map>` | `size`, `center`, `zoom`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom` | `ruter:feature-click` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
@@ -50,6 +50,17 @@ the map buttons; on `<ruter-dropdown-menu>` both the trigger and the items in it
 or `muted` (a sunken fill). `<ruter-button>` takes all four and defaults to `primary`; `<ruter-dropdown-menu>` takes all four and defaults to `ghost`; `<ruter-pills>` and `<ruter-select>`
 take `outline` (default), `ghost` and `muted`, since a row of filled pills would leave nothing to show the
 selected one. Selected pills are filled with the accent in every variant.
+
+`gestures` keeps a map in the flow of a page from catching the wheel or a swipe meant for the page.
+Without it, every MapLibre gesture is on. `gestures="locked"` is click-to-activate: the map starts
+locked, with its gestures off and a scrim over it, so the page scrolls past; a click or tap on the map, or on
+the lock button in its top-left corner, activates it, and the button locks it again. Wheeling or pinching over
+the locked map makes the button pulse. `.lock()` / `.unlock()` do the same from code, `.isLocked` reads it, and
+every change fires `ruter:map-lock-change { locked }`. The button's label defaults by `lang`
+(*Klik for at aktivere kortet* / *Kortet er aktivt*); `locked-text` and `unlocked-text` override it.
+`gestures="cooperative"` is MapLibre's cooperative gestures: the page scrolls, Ctrl/⌘ + wheel zooms the map,
+two fingers pan it, and MapLibre's hint says so in the page's language. Changing `gestures` at runtime tears
+the old mode down first; an unknown value warns and falls back to the default.
 
 `<ruter-badge>` is a label, not a control, so its sizes sit below the control heights: 22, 28 and 36px
 (`lg` lines up with `md` controls). Its variants are `outline` (default, accent border and text), `primary`
@@ -138,7 +149,7 @@ the same links reachable elsewhere for no-JS visitors (a footer or the mobile me
 
 Because primitives are unstyled, this is their public API. Changing it is a breaking change.
 
-- **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
+- **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
@@ -147,12 +158,13 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-button>`, `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`
-- **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
+- **State:** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
+  `data-pulse` on its `lock` button; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
-- **Events:** `ruter:map-ready`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
+- **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`
 
 ## Theming
@@ -189,6 +201,7 @@ Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accor
 Map colours are read from CSS custom properties at runtime, so map theming is pure CSS too:
 `--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, and per-entry
 data overrides `--ruter-suitability-<key>`, `--ruter-surface-<key>`, `--ruter-transport-<key>`.
+`--ruter-map-scrim` tints a locked map and `--ruter-map-hint-scrim` sits behind the cooperative gestures hint.
 Components re-read tokens when a `class`, `style`, `data-theme` or `lang` attribute changes above
 them; call `refreshTheme()` after other kinds of theme switches.
 
@@ -285,7 +298,8 @@ Tests run on every pull request (`.github/workflows/test.yml`):
 - `tests/unit/`: `taxonomy.js` with Node's test runner (`npm run test:unit`).
 - `tests/e2e/`: Playwright in Chromium (`npm run test:e2e`; first run `npx playwright install chromium`).
   `docs.spec.js` loads every docs page offline and checks that each component is defined and nothing
-  fails to load; the other specs test dropdown menu, accordion and legend behaviour on a blank fixture page.
+  fails to load; the other specs test dropdown menu, accordion, legend and map gestures behaviour on a blank
+  fixture page (`mount(page, html, { maplibre: true })` loads MapLibre first, for maps).
 
 `demo/` is a docs site laid out like shadcn/ui's: a sidebar with Getting started (Introduction, Theming, Symbols)
 and one page per component, A–Z, map components included. Each page shows live previews with their markup

@@ -96,6 +96,8 @@
        here only to override.                                       */
     --ruter-map-font: "Miki";
     --ruter-map-inset: var(--ruter-space-3);
+    --ruter-map-scrim: rgb(0 0 0 / 0.15);       /* over a locked map */
+    --ruter-map-hint-scrim: rgb(0 0 0 / 0.45);  /* behind the cooperative gestures hint */
     --ruter-route-color: var(--ruter-accent);
     --ruter-route-casing: var(--ruter-paper);
     --ruter-route-width: 5;
@@ -129,6 +131,33 @@
   ruter-map > [data-part="canvas"] {
     position: absolute;
     inset: 0;
+  }
+
+  /* gestures="…" stacks its scrim and hints inside the map, so their
+     z-indexes never reach the page. */
+  ruter-map[gestures] {
+    isolation: isolate;
+  }
+
+  /* gestures="locked": a scrim over the map catches the click that activates
+     it, under the map's controls and legend (z-index 2) and the lock button. */
+
+  ruter-map > [data-part="lock-scrim"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  ruter-map[data-state="unlocked"] > [data-part="lock-scrim"] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  ruter-map > [data-part="lock"] {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
   }
 
   ruter-taxonomy-layer,
@@ -432,6 +461,119 @@
     border-radius: var(--ruter-radius);
     box-shadow: var(--ruter-shadow-2);
     padding: var(--ruter-space-3) var(--ruter-space-4);
+  }
+
+  /* gestures="cooperative": MapLibre's hint ("Use Ctrl + scroll…"), in the
+     theme's type, under the controls rather than over the whole page. */
+
+  ruter-map .maplibregl-cooperative-gesture-screen {
+    z-index: 1;
+    padding: var(--ruter-space-6);
+    background: var(--ruter-map-hint-scrim);
+    color: var(--ruter-on-accent);
+    font-family: var(--ruter-font);
+    font-size: var(--ruter-text-lg);
+    font-weight: var(--ruter-weight-bold);
+    line-height: var(--ruter-leading);
+    text-align: center;
+  }
+
+  /* gestures="locked": a round lock icon and, while locked, the label as an accent
+     pill beside it. Once active only the icon shows; the label stays as the
+     button's accessible name. data-pulse hints at it when the user wheels or
+     pinches over the locked map. */
+
+  ruter-map > [data-part="lock-scrim"] {
+    background: var(--ruter-map-scrim);
+    cursor: pointer;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  ruter-map[data-state="unlocked"] > [data-part="lock-scrim"] {
+    opacity: 0;
+  }
+
+  ruter-map > [data-part="lock"] {
+    top: var(--ruter-map-inset);
+    left: var(--ruter-map-inset);
+    gap: calc(var(--ruter-space-2) + 6px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--_ruter-control-text);
+    color: var(--ruter-ink);
+    cursor: pointer;
+    transform-origin: left center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ruter-map > [data-part="lock"]:focus-visible {
+    outline: none;
+  }
+
+  ruter-map > [data-part="lock"] [data-part="lock-icon"] {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_ruter-control-height);
+    height: var(--_ruter-control-height);
+    padding: calc(var(--_ruter-control-height) * 0.22);
+    background-color: var(--ruter-surface);
+    border: 2px solid var(--ruter-border);
+    border-radius: var(--ruter-radius-pill);
+    box-shadow: var(--ruter-shadow-1);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  ruter-map > [data-part="lock"]:hover [data-part="lock-icon"] {
+    background-color: var(--ruter-paper);
+    border-color: var(--ruter-accent);
+  }
+
+  ruter-map > [data-part="lock"]:focus-visible [data-part="lock-icon"] {
+    box-shadow: 0 0 0 3px var(--ruter-focus);
+  }
+
+  ruter-map > [data-part="lock"] [data-part="lock-label"] {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--_ruter-control-height) - 12px);
+    padding-inline: var(--ruter-space-2);
+    background: var(--ruter-accent);
+    color: var(--ruter-on-accent);
+    border-radius: var(--ruter-radius-pill);
+    box-shadow: 0 0 0 4px var(--ruter-surface), 0 0 0 6px var(--ruter-border), var(--ruter-shadow-1);
+    white-space: nowrap;
+  }
+
+  ruter-map > [data-part="lock"]:hover [data-part="lock-label"] {
+    background: var(--ruter-accent-strong);
+  }
+
+  ruter-map[data-state="unlocked"] > [data-part="lock"] [data-part="lock-label"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  ruter-map > [data-part="lock"][data-pulse] {
+    animation: ruter-map-lock-pulse 0.55s ease 3;
+  }
+
+  ruter-map > [data-part="lock"][data-pulse] [data-part="lock-icon"] {
+    animation: ruter-map-lock-glow 0.55s ease 3;
+  }
+
+  @keyframes ruter-map-lock-pulse {
+    50% { scale: 1.08; }
+  }
+
+  @keyframes ruter-map-lock-glow {
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--ruter-accent) 40%, transparent); }
   }
 
   /* A legend placed inside a map floats over it */
@@ -1315,6 +1457,16 @@
     :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card),
     :is(ruter-accordion, ruter-button, ruter-pills, ruter-toggle-group, ruter-dropdown-menu, ruter-select, ruter-card) * {
       transition: none !important;
+    }
+
+    ruter-map > [data-part="lock-scrim"],
+    ruter-map > [data-part="lock"] [data-part="lock-icon"] {
+      transition: none;
+    }
+
+    /* Keep the glow, drop the movement */
+    ruter-map > [data-part="lock"][data-pulse] {
+      animation: none;
     }
 
     ruter-card:has([data-part="link"]):hover,
