@@ -22,6 +22,9 @@ API: changing or removing any of them is a major version.
   shadow (one per group), the accent tint and border when `aria-pressed` or `aria-expanded` is `true`,
   and a grey icon rather than fading when disabled. No app CSS needed. The map's own controls look
   exactly as before.
+- `<ruter-map-geolocate>`: once the map is moved off the position (`data-state="background"`), the
+  button drops the accent tint, colour and border as intended; the "on" rule used to win over it,
+  so it stayed accent.
 
 ## 0.9.1
 
