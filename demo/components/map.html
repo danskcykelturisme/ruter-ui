@@ -28,6 +28,21 @@
     <h2 id="basemap">Basemap</h2>
     <p>With a <code>protomaps-key</code> the basemap is Protomaps (light flavour), otherwise Carto. <code>basemap</code> takes <code>none</code> or any style URL. Labels use the page's language and, with <code>glyphs</code>, the <code>--ruter-map-font</code>.</p>
 
+    <h2 id="gestures">Gestures</h2>
+    <p>A map in the flow of a page shouldn't catch the wheel or a swipe meant for the page. <code>gestures</code> picks how the map takes input; without it, every MapLibre gesture is on.</p>
+
+    <h3>Locked</h3>
+    <p><code>gestures="locked"</code>: the map starts locked, so the page scrolls past it. Click the map or the lock button to activate it; the button locks it again. Wheeling or pinching over the locked map makes the button pulse. Each change fires <code>ruter:map-lock-change</code>.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map gestures="locked" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
+    </div>
+
+    <h3>Cooperative</h3>
+    <p><code>gestures="cooperative"</code>: MapLibre's cooperative gestures. The page scrolls; Ctrl/⌘ + wheel zooms the map and two fingers pan it, and a hint says so in the page's language.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map gestures="cooperative" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
+    </div>
+
     <h2 id="api">API</h2>
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
@@ -41,7 +56,10 @@
       <tr><td><code>glyphs</code></td><td>URL template</td><td></td><td>Glyphs for label fonts.</td></tr>
       <tr><td><code>controls</code></td><td><code>zoom</code> <code>geolocate</code> <code>fullscreen</code></td><td><code>zoom</code></td><td>Space-separated.</td></tr>
       <tr><td><code>attribution</code></td><td>HTML</td><td></td><td>Extra attribution.</td></tr>
-      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Basemap label language.</td></tr>
+      <tr><td><code>gestures</code></td><td><code>locked</code> | <code>cooperative</code></td><td>all gestures</td><td>How the map takes wheel, drag and touch input. See <a href="#gestures">Gestures</a>.</td></tr>
+      <tr><td><code>locked-text</code></td><td>text</td><td>by <code>lang</code></td><td>The lock button's label while locked: <i>Klik for at aktivere kortet</i> / <i>Click to activate the map</i>.</td></tr>
+      <tr><td><code>unlocked-text</code></td><td>text</td><td>by <code>lang</code></td><td>Its label once active: <i>Kortet er aktivt</i> / <i>Map is active</i>.</td></tr>
+      <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Language of the basemap labels, the lock button and the cooperative hint.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -49,12 +67,25 @@
       <tbody>
       <tr><td><code>.map</code></td><td>The <code>maplibregl.Map</code>, after <code>ruter:map-ready</code>.</td></tr>
       <tr><td><code>.whenReady()</code></td><td>Resolves to the map once its style has loaded.</td></tr>
+      <tr><td><code>.isLocked</code></td><td><code>true</code> while <code>gestures="locked"</code> and not yet activated.</td></tr>
+      <tr><td><code>.lock()</code>, <code>.unlock()</code></td><td>Lock or activate the map. Only with <code>gestures="locked"</code>.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part / state</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>data-state="locked|unlocked"</code></td><td>On <code>&lt;ruter-map&gt;</code>, with <code>gestures="locked"</code>.</td></tr>
+      <tr><td><code>[data-part="lock"]</code></td><td>The lock button; <code>aria-pressed="true"</code> once active, <code>data-pulse</code> while it hints.</td></tr>
+      <tr><td><code>lock-icon</code>, <code>lock-label</code></td><td>Its icon and label.</td></tr>
+      <tr><td><code>[data-part="lock-scrim"]</code></td><td>Covers the locked map and activates it on click. <code>--ruter-map-scrim</code>.</td></tr>
+      <tr><td><code>.maplibregl-cooperative-gesture-screen</code></td><td>MapLibre's cooperative hint. <code>--ruter-map-hint-scrim</code>.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
       <tr><td><code>ruter:map-ready</code></td><td><code>{ map }</code></td></tr>
+      <tr><td><code>ruter:map-lock-change</code></td><td><code>{ locked }</code>, with <code>gestures="locked"</code></td></tr>
       </tbody>
     </table>
   </main>

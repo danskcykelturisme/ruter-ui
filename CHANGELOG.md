@@ -16,6 +16,21 @@ API: changing or removing any of them is a major version.
   1.73.0 into `icons/` (lab's current set plus ruter.dk's map and route UI), bundled into
   `ruter-ui.js` and shipped as `dist/icons/<name>.svg` with `dist/icons.json` and Lucide's licence.
   `npm run import:icons` adds icons listed in `icons/lucide.json`. Docs page: Icon.
+- `<ruter-map gestures="…">`, for maps in the flow of a page. Without it nothing changes.
+  - `gestures="locked"`: click-to-activate. The map starts locked: MapLibre's gestures are off and a
+    `lock-scrim` part covers the map, so wheel and one-finger touch scroll the page (touch is never
+    blocked). A click or tap on the map, or the `lock` button (a `<button>` with `lock-icon`, a
+    `<ruter-icon>` showing `lock` or `lock-open`, and `lock-label` parts and `aria-pressed`), activates it; the button locks it again. `data-state="locked|unlocked"`
+    on the map, `data-pulse` on the button while it hints after a wheel or pinch over the locked map.
+    `locked-text` / `unlocked-text` override the labels, which default by `lang` (da, en, de).
+    `.lock()`, `.unlock()`, `.isLocked` and the event `ruter:map-lock-change { locked }`. Gestures the
+    app had turned off stay off after unlocking. Several locked maps on one page work independently.
+  - `gestures="cooperative"`: MapLibre's cooperative gestures (Ctrl/⌘ + wheel zooms, two fingers pan),
+    with the hint in the page's language (da, en, de) and styled by the theme.
+  - Changing `gestures` at runtime fully tears down the previous mode; unknown values warn and fall
+    back to the default.
+- Tokens: `--ruter-map-scrim`, `--ruter-map-hint-scrim`.
+- Tests: map gestures, with MapLibre loaded in the fixture (`mount(…, { maplibre: true })`).
 - Symbols: the ruter.dk map and listing symbols (75 SVGs: POIs, facilities, route types,
   certifications, landmarks) in `dist/symbols/`, at the paths the ruter.dk database stores, with
   `dist/symbols.json` listing each one's group and `viewBox`. Exported as `ruter-ui/symbols/*` and

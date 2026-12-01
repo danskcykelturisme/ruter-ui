@@ -1,8 +1,14 @@
 // Opens the blank fixture page (ruter.css + ruter-ui.js) and puts markup in it.
 // Elements upgrade as they're inserted, so the markup behaves as on a real page.
-export async function mount(page, html) {
+// With { maplibre: true }, MapLibre is loaded first, as <ruter-map> needs it.
+export async function mount(page, html, { maplibre = false } = {}) {
   await page.goto("/tests/e2e/fixture.html")
   await page.waitForFunction(() => customElements.get("ruter-dropdown-menu"))
+  if (maplibre) {
+    await page.evaluate(async () => {
+      globalThis.maplibregl = await import("/node_modules/maplibre-gl/dist/maplibre-gl.mjs")
+    })
+  }
   await page.evaluate((markup) => {
     document.body.innerHTML = markup
   }, html)

@@ -1,6 +1,6 @@
-import { LitElement, nothing } from "lit"
+import { LitElement, html, nothing } from "lit"
 import { getMaplibre } from "../maplibre.js"
-import { langFor } from "../taxonomy.js"
+import { langFor, t } from "../taxonomy.js"
 import { onThemeChange, readToken } from "../theme.js"
 
 const CARTO_STYLE = {
@@ -22,6 +22,59 @@ const CARTO_STYLE = {
 
 const DEFAULT_ATTRIBUTION =
   '&copy; <a href="https://cykelturisme.dk" target="_blank" rel="noopener">Dansk Cykelturisme</a>'
+
+// gestures="…": what each mode turns on. A mode is a set of features, so a
+// future hybrid (e.g. "locked-cooperative": locked until clicked, then
+// cooperative) is one more entry here.
+//   lock         click-to-activate: gestures off and a lock button until the user unlocks
+//   cooperative  MapLibre's cooperative gestures (while not locked)
+const GESTURE_MODES = {
+  default: {},
+  locked: { lock: true },
+  cooperative: { cooperative: true }
+}
+
+// MapLibre's own locale keys for the cooperative gestures hint.
+const COOPERATIVE_LOCALE = {
+  "CooperativeGesturesHandler.WindowsHelpText": {
+    da: "Brug Ctrl + scroll for at zoome på kortet",
+    en: "Use Ctrl + scroll to zoom the map",
+    de: "Strg + Scrollen zum Zoomen der Karte"
+  },
+  "CooperativeGesturesHandler.MacHelpText": {
+    da: "Brug ⌘ + scroll for at zoome på kortet",
+    en: "Use ⌘ + scroll to zoom the map",
+    de: "⌘ + Scrollen zum Zoomen der Karte"
+  },
+  "CooperativeGesturesHandler.MobileHelpText": {
+    da: "Brug to fingre til at flytte kortet",
+    en: "Use two fingers to move the map",
+    de: "Mit zwei Fingern die Karte bewegen"
+  }
+}
+
+function cooperativeLocale(lang) {
+  return Object.fromEntries(Object.entries(COOPERATIVE_LOCALE).map(([key, labels]) => [key, t(labels, lang)]))
+}
+
+// The lock's default labels, by language (see `locked-text` / `unlocked-text`).
+const LOCK_LABELS = {
+  locked: { da: "Klik for at aktivere kortet", en: "Click to activate the map", de: "Klicken, um die Karte zu aktivieren" },
+  unlocked: { da: "Kortet er aktivt", en: "Map is active", de: "Karte ist aktiv" }
+}
+
+// Every MapLibre gesture the lock turns off. Only the ones that were on are
+// turned back on, so an app that disabled e.g. dragRotate keeps it off.
+const LOCK_HANDLERS = [
+  "scrollZoom",
+  "boxZoom",
+  "dragRotate",
+  "dragPan",
+  "keyboard",
+  "doubleClickZoom",
+  "touchZoomRotate",
+  "touchPitch"
+]
 
 function parseLngLat(value, fallback) {
   const parts = String(value ?? "").split(",").map(Number)
@@ -45,14 +98,58 @@ function parseLngLat(value, fallback) {
  *   glyphs         glyph URL template; with --ruter-map-font, labels use that font
  *   controls       space-separated: zoom geolocate fullscreen   default "zoom"
  *   attribution    extra attribution HTML
- *   lang           (inherited) label language for the basemap
+ *   gestures       how the map takes wheel, drag and touch input (see below)
+ *                  absent: MapLibre's default, every gesture on
+ *                  locked: click to activate; the map starts locked
+ *                  cooperative: the page scrolls; Ctrl/⌘ + wheel zooms, two fingers pan
+ *   locked-text    (gestures="locked") the lock button's label while locked
+ *                  default by lang: "Klik for at aktivere kortet" / "Click to activate the map"
+ *   unlocked-text  (gestures="locked") its label once active    default "Kortet er aktivt" / "Map is active"
+ *   lang           (inherited) language for the basemap labels, the lock button and the cooperative hint
  *
  * Properties / methods
  *   .map           the maplibregl.Map (after ruter:map-ready)
  *   .whenReady()   promise resolving to the map once its style has loaded
+ *   .gestures      reflects the `gestures` attribute
+ *   .isLocked      true while gestures="locked" and the map not yet activated
+ *   .lock()        lock again       (gestures="locked" only; otherwise a no-op)
+ *   .unlock()      activate the map (gestures="locked" only; otherwise a no-op)
  *
  * Events
- *   ruter:map-ready  { map }
+ *   ruter:map-ready        { map }
+ *   ruter:map-lock-change  { locked }   gestures="locked": on every lock / unlock, by the user or a method
+ *
+ * Gestures
+ *   Both modes are for maps in the flow of a page, so the page scrolls past
+ *   the map. Changing `gestures` at runtime tears the old mode down fully
+ *   (button removed, gestures restored, cooperative gestures off) before the
+ *   new one starts; gestures="locked" always starts locked. Unknown values
+ *   warn and fall back to the default.
+ *
+ *   gestures="cooperative" is MapLibre's cooperative gestures: the wheel and
+ *   one finger scroll the page, Ctrl/⌘ + wheel zooms, two fingers pan, and
+ *   MapLibre's hint (.maplibregl-cooperative-gesture-screen, styled by the
+ *   theme) says so in the page's language.
+ *
+ *   gestures="locked": while locked, MapLibre's gestures (wheel and pinch zoom,
+ *   drag pan, double-click and box zoom, rotate, keyboard) are off and a
+ *   scrim covers the map, so wheel and one-finger touch scroll the page as
+ *   usual. Clicking or tapping the scrim, or the lock button, activates the
+ *   map; the button locks it again. The map's controls stay usable throughout.
+ *
+ *     <ruter-map gestures="locked" data-state="locked|unlocked">
+ *       <div data-part="canvas">…</div>
+ *       <div data-part="lock-scrim"></div>
+ *       <button type="button" data-part="lock" aria-pressed="false|true" [data-pulse]>
+ *         <ruter-icon data-part="lock-icon" name="lock|lock-open"></ruter-icon>
+ *         <span data-part="lock-label">Klik for at aktivere kortet</span>
+ *       </button>
+ *     </ruter-map>
+ *
+ *   aria-pressed="true" means the map is active. data-pulse is set on the
+ *   button for as long as its CSS animations run (at most one frame without
+ *   any), when the user wheels or pinches over the locked map: a hint to
+ *   click. Token: --ruter-map-scrim.
  */
 export class RuterMap extends LitElement {
   static properties = {
@@ -63,7 +160,10 @@ export class RuterMap extends LitElement {
     flavor: { type: String },
     glyphs: { type: String },
     controls: { type: String },
-    attribution: { type: String }
+    attribution: { type: String },
+    gestures: { type: String, reflect: true },
+    lockedText: { type: String, attribute: "locked-text" },
+    unlockedText: { type: String, attribute: "unlocked-text" }
   }
 
   #overlays = new Set()
@@ -72,6 +172,10 @@ export class RuterMap extends LitElement {
   #styleToken = 0
   #styleLang = null
   #unsubscribeTheme
+  #mode = GESTURE_MODES.default
+  #unlocked = false
+  #suspended = new Set()
+  #pulsing = false
 
   constructor() {
     super()
@@ -87,29 +191,82 @@ export class RuterMap extends LitElement {
   }
 
   render() {
-    return nothing
+    if (!this.#mode.lock) return nothing
+    const unlocked = this.#unlocked
+    const label = unlocked
+      ? this.unlockedText || t(LOCK_LABELS.unlocked, langFor(this))
+      : this.lockedText || t(LOCK_LABELS.locked, langFor(this))
+    return html`
+      <div data-part="lock-scrim" @click=${this.#onScrimClick}></div>
+      <button
+        type="button"
+        data-part="lock"
+        aria-pressed=${unlocked ? "true" : "false"}
+        title=${label}
+        @click=${this.#onLockClick}
+      >
+        <ruter-icon data-part="lock-icon" name=${unlocked ? "lock-open" : "lock"}></ruter-icon>
+        <span data-part="lock-label">${label}</span>
+      </button>
+    `
   }
 
   whenReady() {
     return this.#ready
   }
 
+  get isLocked() {
+    return !!this.#mode.lock && !this.#unlocked
+  }
+
+  lock() {
+    if (!this.#mode.lock || !this.#unlocked) return
+    this.#setUnlocked(false)
+  }
+
+  unlock() {
+    if (!this.#mode.lock || this.#unlocked) return
+    this.#setUnlocked(true)
+  }
+
   connectedCallback() {
     super.connectedCallback()
     this.#unsubscribeTheme = onThemeChange(() => this.refreshTheme())
+    // Passive: while locked, wheel and touch must keep scrolling the page.
+    this.addEventListener("wheel", this.#onWheel, { passive: true })
+    this.addEventListener("touchstart", this.#onTouchStart, { passive: true })
     if (!this.map) this.#create()
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
     this.#unsubscribeTheme?.()
+    this.removeEventListener("wheel", this.#onWheel)
+    this.removeEventListener("touchstart", this.#onTouchStart)
     // A move (e.g. Turbo permanent elements) reconnects in the same task; only tear down on a real removal.
     queueMicrotask(() => {
       if (this.isConnected || !this.map) return
       this.map.remove()
       this.map = null
+      this.#suspended.clear()
       this.querySelector(':scope > [data-part="canvas"]')?.remove()
     })
+  }
+
+  willUpdate(changed) {
+    if (!changed.has("gestures")) return
+    const name = this.gestures || "default"
+    if (!Object.hasOwn(GESTURE_MODES, name)) {
+      console.warn(`ruter-map: unknown gestures="${this.gestures}"; using the default`)
+    }
+    const mode = GESTURE_MODES[name] ?? GESTURE_MODES.default
+    if (mode === this.#mode) return
+    // Tear the old mode down completely, then start the new one (locked, if it locks).
+    this.#mode = GESTURE_MODES.default
+    this.#unlocked = false
+    this.#syncGestures()
+    this.#mode = mode
+    this.#syncGestures()
   }
 
   updated(changed) {
@@ -143,6 +300,94 @@ export class RuterMap extends LitElement {
   refreshTheme() {
     if (this.map && this.#styleLang && this.#styleLang !== langFor(this)) this.#loadStyle()
     for (const overlay of this.#overlays) overlay.applyTheme?.(this.map)
+    if (this.#mode.lock) this.requestUpdate() // the lock label follows lang
+    this.#localiseCooperativeHint()
+  }
+
+  #setUnlocked(unlocked) {
+    this.#unlocked = unlocked
+    this.#syncGestures()
+    this.requestUpdate()
+    this.dispatchEvent(new CustomEvent("ruter:map-lock-change", { bubbles: true, detail: { locked: !unlocked } }))
+  }
+
+  // data-state and MapLibre's handlers follow the mode and the lock; called
+  // again once the map exists. Idempotent.
+  #syncGestures() {
+    if (this.#mode.lock) this.dataset.state = this.#unlocked ? "unlocked" : "locked"
+    else if (this.dataset.state === "locked" || this.dataset.state === "unlocked") delete this.dataset.state
+
+    const map = this.map
+    if (!map) return
+
+    const cooperative = !!this.#mode.cooperative && !this.isLocked
+    if (cooperative !== map.cooperativeGestures.isEnabled()) {
+      if (cooperative) {
+        map.cooperativeGestures.enable()
+        this.#localiseCooperativeHint()
+      } else {
+        map.cooperativeGestures.disable()
+      }
+    }
+
+    if (this.isLocked) {
+      for (const name of LOCK_HANDLERS) {
+        const handler = map[name]
+        if (handler?.isEnabled() && !this.#suspended.has(name)) {
+          handler.disable()
+          this.#suspended.add(name)
+        }
+      }
+    } else {
+      for (const name of this.#suspended) map[name]?.enable()
+      this.#suspended.clear()
+    }
+  }
+
+  // MapLibre reads its hint from the map's locale once, when cooperative
+  // gestures are enabled; this keeps it in step with lang afterwards.
+  #localiseCooperativeHint() {
+    const screen = this.map?.cooperativeGestures.isEnabled()
+      ? this.querySelector(".maplibregl-cooperative-gesture-screen")
+      : null
+    if (!screen) return
+    const locale = cooperativeLocale(langFor(this))
+    const mac = navigator.userAgent.includes("Mac") // as MapLibre picks its bypass key
+    const desktop = screen.querySelector(".maplibregl-desktop-message")
+    const mobile = screen.querySelector(".maplibregl-mobile-message")
+    if (desktop) {
+      desktop.textContent = locale[`CooperativeGesturesHandler.${mac ? "MacHelpText" : "WindowsHelpText"}`]
+    }
+    if (mobile) mobile.textContent = locale["CooperativeGesturesHandler.MobileHelpText"]
+  }
+
+  #onLockClick = () => (this.#unlocked ? this.lock() : this.unlock())
+
+  #onScrimClick = () => this.unlock()
+
+  #onWheel = (event) => {
+    if (this.isLocked && event.target.closest?.('[data-part="lock-scrim"], [data-part="canvas"]')) this.#pulse()
+  }
+
+  // One finger scrolls the page (or taps to unlock); two or more is an attempt to zoom.
+  #onTouchStart = (event) => {
+    if (this.isLocked && event.touches.length > 1) this.#pulse()
+  }
+
+  // Sets data-pulse on the lock button until the theme's animations on it end.
+  // Wheel events come in bursts, so a running pulse isn't restarted.
+  #pulse() {
+    const button = this.querySelector(':scope > [data-part="lock"]')
+    if (!button || this.#pulsing) return
+    this.#pulsing = true
+    button.toggleAttribute("data-pulse", true)
+    requestAnimationFrame(() => {
+      const running = button.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))
+      Promise.all(running).then(() => {
+        button.removeAttribute("data-pulse")
+        this.#pulsing = false
+      })
+    })
   }
 
   async #create() {
@@ -161,9 +406,11 @@ export class RuterMap extends LitElement {
       style,
       center: parseLngLat(this.center, [10.4, 56.1]),
       zoom: this.zoom,
-      attributionControl: false
+      attributionControl: false,
+      locale: cooperativeLocale(langFor(this))
     })
     this.map = map
+    this.#syncGestures()
 
     const controls = new Set((this.controls || "").split(/\s+/).filter(Boolean))
     if (controls.has("zoom")) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right")
