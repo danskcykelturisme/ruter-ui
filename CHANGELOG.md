@@ -11,6 +11,17 @@ API: changing or removing any of them is a major version.
   map; the theme's `22rem` stays the default. It's capped to fit the map, and the map's padding
   follows the panel's width, including when it changes while open. On phones the bottom sheet
   stays full width. `--ruter-panel-width` is now a per-item value in the markup contract.
+- `<ruter-button variant="outline">` is filled with `--ruter-surface` (white), as shadcn/ui's outline
+  button is, instead of see-through, so it reads the same on a tinted panel or over a map. Hover and
+  `aria-expanded="true"` lay their tint (`--ruter-wash`, or the colour's soft shade with `color`) over
+  the fill. The tint now switches rather than fading. An outline button on a tinted background (a muted
+  card, the paper) now shows as a white block; use `variant="ghost"` where it should stay see-through.
+  Outline `<ruter-pills>` and `<ruter-select>` are unchanged.
+- `<ruter-map-controls>`: an app's own outline `<ruter-button>` in a corner area, on its own, in a
+  `<ruter-button-group>` or as a `<ruter-dropdown-menu>`'s trigger, looks like the map's controls: their
+  shadow (one per group), the accent tint and border when `aria-pressed` or `aria-expanded` is `true`,
+  and a grey icon rather than fading when disabled. No app CSS needed. The map's own controls look
+  exactly as before.
 
 ## 0.9.1
 

@@ -359,6 +359,53 @@ test.describe("controls", () => {
     await expect(filters).toHaveAttribute("aria-expanded", "true")
   })
 
+  test("an app's outline buttons in a corner area look like the controls", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-map basemap="none" ${MAP_STYLE}>
+        <ruter-map-controls>
+          <ruter-map-button id="control" icon="layers" label="Lag" expanded="false"></ruter-map-button>
+          <ruter-dropdown-menu id="menu">
+            <ruter-button variant="outline" square><button type="button" data-part="trigger" aria-label="Lag">L</button></ruter-button>
+            <div data-part="content"><button type="button" data-part="item">Kort</button></div>
+          </ruter-dropdown-menu>
+          <ruter-button id="own" variant="outline" square><button type="button" aria-label="Egen" aria-pressed="false">E</button></ruter-button>
+          <ruter-button-group id="group" orientation="vertical">
+            <ruter-button variant="outline" square><button type="button" aria-label="a">a</button></ruter-button>
+            <ruter-button variant="outline" square><button type="button" aria-label="b">b</button></ruter-button>
+          </ruter-button-group>
+        </ruter-map-controls>
+      </ruter-map>`,
+      { maplibre: true }
+    )
+    await ready(page)
+    const props = ["background-color", "background-image", "color", "border-top-color", "box-shadow"]
+    const look = (selector) =>
+      page.locator(selector).evaluate((el, props) => {
+        const cs = getComputedStyle(el)
+        return Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]))
+      }, props)
+    const control = '#control [data-part="button"]'
+    const trigger = '#menu [data-part="trigger"]'
+    const own = "#own > button"
+
+    expect(await look(trigger)).toEqual(await look(control))
+    expect(await look(own)).toEqual(await look(control))
+    // A group casts one shadow, as the zoom buttons do
+    expect((await look("#group > ruter-button:first-child > button"))["box-shadow"]).toBe("none")
+    expect(await page.locator("#group").evaluate((el) => getComputedStyle(el).boxShadow)).toBe((await look(control))["box-shadow"])
+
+    // On: an open menu, a pressed toggle. Without transitions, so the control is read at its end state
+    await page.addStyleTag({ content: "* { transition: none !important }" })
+    await page.locator(control).evaluate((b) => b.setAttribute("aria-expanded", "true"))
+    await page.locator(trigger).click()
+    await page.locator(own).evaluate((b) => b.setAttribute("aria-pressed", "true"))
+    await page.mouse.move(0, 0)
+    await expect(page.locator("#menu")).toHaveAttribute("data-state", "open")
+    expect(await look(trigger)).toEqual(await look(control))
+    expect(await look(own)).toEqual(await look(control))
+  })
+
   test("labels follow lang, and label overrides them", async ({ page }) => {
     await mount(
       page,
