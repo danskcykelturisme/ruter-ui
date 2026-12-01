@@ -176,6 +176,11 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
 ```
 
 Tokens are named by role (`--ruter-accent`, `--ruter-surface`, `--ruter-route-color`), not by colour.
+`--ruter-accent-strong` (fills under white text, accent-coloured text) and `--ruter-accent-soft` (hover
+tints) are worked out from `--ruter-accent` in OKLCH, so setting the accent alone re-colours every
+control; the strong shade stays dark enough for white text (5:1 or better). Set the accent on `:root`:
+the shades are computed there, so an accent set on a nested element doesn't reach them. Set either
+shade yourself to override it.
 Set `--ruter-control-sm`, `--ruter-control-md` and `--ruter-control-lg` to change the three control
 heights everywhere at once; use them for an app's own buttons and inputs so they line up with ruter controls.
 Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accordion entries aren't hidden under it.

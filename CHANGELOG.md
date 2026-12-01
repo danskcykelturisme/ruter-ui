@@ -21,6 +21,11 @@ API: changing or removing any of them is a major version.
   `dist/symbols.json` listing each one's group and `viewBox`. Exported as `ruter-ui/symbols/*` and
   `ruter-ui/symbols.json`. `npm run import:symbols` refreshes them from ruter.dk through SVGO.
   Docs page: Symbols.
+- `--ruter-accent-strong` and `--ruter-accent-soft` are now worked out from `--ruter-accent` (OKLCH
+  relative colours), so a product that sets only the accent gets matching fills, hover tints and focus
+  rings instead of the default greens. The defaults are unchanged (the soft tint shifts by one step,
+  `#e9f2ee` to `#eaf2ed`). The strong shade's lightness is capped so white text on it stays at 5:1 or
+  better. Browsers without relative colours keep the literal values.
 
 ## 0.5.0
 
