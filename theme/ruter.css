@@ -1017,28 +1017,31 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* A plus that becomes a minus */
+  /* A plus that becomes a minus: icons/plus.svg, its two strokes masked
+     separately so the upright can fold away. Drawn in CSS, so it shows
+     without JavaScript too. */
   ruter-accordion [data-part="marker"] {
     position: relative;
     flex: none;
-    width: 12px;
-    height: 12px;
+    width: 1.25em;
+    height: 1.25em;
   }
 
   ruter-accordion [data-part="marker"]::before,
   ruter-accordion [data-part="marker"]::after {
     content: "";
     position: absolute;
+    inset: 0;
     background: currentColor;
-    border-radius: 1px;
+    mask: no-repeat center / 100%;
   }
 
   ruter-accordion [data-part="marker"]::before {
-    inset: 5px 0;
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M5 12h14'/></svg>");
   }
 
   ruter-accordion [data-part="marker"]::after {
-    inset: 0 5px;
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M12 5v14'/></svg>");
     transition: transform 0.2s var(--ruter-ease-out);
   }
 
@@ -1615,8 +1618,9 @@
     min-width: 0;
     block-size: var(--_ruter-control-height);
     margin: 0;
-    /* room for the chevron: its width plus the gap to the text */
-    padding: 0 calc(var(--_ruter-control-padding) + 8px + var(--ruter-space-2)) 0 var(--_ruter-control-padding);
+    /* room for the chevron: its drawn width plus the gap to the text */
+    padding-block: 0;
+    padding-inline: var(--_ruter-control-padding) calc(var(--_ruter-control-padding) + var(--_ruter-select-chevron) * 0.75 + var(--ruter-space-2));
     font: inherit;
     font-size: var(--_ruter-control-text);
     line-height: var(--ruter-leading);
@@ -1648,15 +1652,24 @@
     cursor: not-allowed;
   }
 
-  /* Same chevron as <ruter-dropdown-menu>'s */
+  /* icons/chevron-down.svg, 1.25 × the text like a button's icon. The
+     drawn chevron is the middle half of its box, so the box overhangs
+     the padding by a quarter to line the chevron up with it. */
+  ruter-select {
+    --_ruter-select-chevron: calc(var(--_ruter-control-text) * 1.25);
+  }
+
   ruter-select::after {
     content: "";
     position: absolute;
-    inset-inline-end: var(--_ruter-control-padding);
+    inset-inline-end: calc(var(--_ruter-control-padding) - var(--_ruter-select-chevron) * 0.25);
     top: 50%;
     translate: 0 -50%;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid var(--_ruter-button-fg);
+    width: var(--_ruter-select-chevron);
+    height: var(--_ruter-select-chevron);
+    background: var(--_ruter-button-fg);
+    mask: no-repeat center / 100%;
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
   }
 
   ruter-select:has(> select:disabled)::after {
