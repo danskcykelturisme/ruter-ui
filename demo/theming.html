@@ -27,7 +27,7 @@ ruter-legend [data-part="swatch"] { border-radius: 3px; }
 @layer app { … }</code></pre>
 
     <h2 id="colours">Colours</h2>
-    <p>Tokens are named by role, not by colour.</p>
+    <p>Tokens are named by role, not by colour. <code>--ruter-accent-strong</code> and <code>--ruter-accent-soft</code> are worked out from <code>--ruter-accent</code>, so setting the accent on <code>:root</code> re-colours fills, hover tints and focus rings too. White text on the strong shade stays at 5:1 or better, whatever the accent.</p>
     <div class="swatches">
       <div><span style="--c: var(--ruter-paper)"></span><code>--ruter-paper</code></div>
       <div><span style="--c: var(--ruter-paper-deep)"></span><code>--ruter-paper-deep</code></div>

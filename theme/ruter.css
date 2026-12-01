@@ -46,8 +46,8 @@
     --ruter-ink-faint: #7d8a81;
     --ruter-border: #e9f2ee;
     --ruter-accent: #229966;
-    --ruter-accent-strong: #17724b;
-    --ruter-accent-soft: #e9f2ee;
+    --ruter-accent-strong: #17724b; /* fills under white text; worked out from the accent below */
+    --ruter-accent-soft: #e9f2ee;   /* hover tint; worked out from the accent below */
     --ruter-on-accent: #ffffff;
     --ruter-focus: color-mix(in srgb, var(--ruter-accent) 45%, transparent);
 
@@ -100,6 +100,20 @@
     --ruter-route-casing: var(--ruter-paper);
     --ruter-route-width: 5;
     --ruter-route-casing-width: 8;
+  }
+
+  /* The accent's shades follow --ruter-accent, so a product that sets
+     only the accent gets matching fills and hover tints. With the
+     default accent they give the literal values above. The strong
+     shade's lightness is capped at OKLCH 0.52, so white text on it
+     stays at 5:1 or better whatever the accent. Set either token
+     yourself to override it. Browsers without relative colours keep
+     the literals.                                                   */
+  @supports (color: oklch(from red l c h)) {
+    :root {
+      --ruter-accent-strong: oklch(from var(--ruter-accent) min(l - 0.116, 0.52) calc(c * 0.81) h);
+      --ruter-accent-soft: oklch(from var(--ruter-accent) 0.953 calc(c * 0.085) h);
+    }
   }
 }
 
