@@ -23,6 +23,7 @@ API: changing or removing any of them is a major version.
 - Theme: the attribution's info button no longer jumps 4px when toggled on pages with a
   `box-sizing: border-box` reset, and a hovered or focused zoom-out button shows its accent border
   and focus ring all round instead of losing the top edge to the zoom-in button.
+- Theme: the `gestures="locked"` lock label drops its grey outer ring; the white ring stays.
 
 ## 0.7.0
 

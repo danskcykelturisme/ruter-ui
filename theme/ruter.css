@@ -537,7 +537,7 @@
   ruter-map > [data-part="lock"] {
     top: var(--ruter-map-inset);
     left: var(--ruter-map-inset);
-    gap: calc(var(--ruter-space-2) + 6px);
+    gap: calc(var(--ruter-space-2) + 4px); /* + the label's 4px ring */
     margin: 0;
     padding: 0;
     border: 0;
@@ -584,7 +584,7 @@
     background: var(--ruter-accent);
     color: var(--ruter-on-accent);
     border-radius: var(--ruter-radius-pill);
-    box-shadow: 0 0 0 4px var(--ruter-surface), 0 0 0 6px var(--ruter-border), var(--ruter-shadow-1);
+    box-shadow: 0 0 0 4px var(--ruter-surface), var(--ruter-shadow-1);
     white-space: nowrap;
   }
 
