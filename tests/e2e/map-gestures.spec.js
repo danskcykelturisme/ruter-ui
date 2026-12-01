@@ -99,6 +99,35 @@ test("clicking the locked map unlocks it", async ({ page }) => {
   expect(await handlers(page)).toEqual(all(true))
 })
 
+test("hovering the locked map hovers the lock button; not once unlocked", async ({ page }) => {
+  await mount(page, lockedMap(), { maplibre: true })
+  const map = page.locator("ruter-map")
+  await handlers(page)
+  // The icon's and label's colours, once the icon's transition has run
+  const styles = () =>
+    page.evaluate(async () => {
+      const icon = document.querySelector('[data-part="lock-icon"]')
+      await Promise.all(icon.getAnimations().map((a) => a.finished))
+      return {
+        icon: getComputedStyle(icon).borderColor,
+        label: getComputedStyle(document.querySelector('[data-part="lock-label"]')).backgroundColor
+      }
+    })
+  const rest = await styles()
+
+  await page.locator('[data-part="lock"]').hover()
+  const hovered = await styles()
+  expect(hovered.icon).not.toBe(rest.icon)
+  expect(hovered.label).not.toBe(rest.label)
+
+  await map.hover({ position: { x: 200, y: 200 } })
+  expect(await styles()).toEqual(hovered)
+
+  await map.click({ position: { x: 200, y: 200 } })
+  await map.hover({ position: { x: 220, y: 220 } })
+  expect((await styles()).icon).toBe(rest.icon)
+})
+
 test("lock() and unlock()", async ({ page }) => {
   await mount(page, lockedMap(), { maplibre: true })
   const events = await recordEvents(page, "ruter:map-lock-change")
