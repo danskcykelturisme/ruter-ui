@@ -28,6 +28,11 @@ const NO_PADDING = { top: 0, right: 0, bottom: 0, left: 0 }
  *   side        start | end   the side it sits on, on wider screens (default start)
  *   lang        (inherited) language of the close button's default label
  *
+ * Custom properties
+ *   --ruter-panel-width   width beside the map (default 22rem); set it on a panel
+ *                         to give that panel its own: a length, or a % of the map
+ *   --ruter-panel-height  most of the map a bottom sheet covers (default 60%)
+ *
  * Behaviour
  *   Open and close, Escape, focus and labelling as RuterPopup (ruter-popup.js).
  *   While open, the map's padding covers the panel, so fitting a route (e.g.

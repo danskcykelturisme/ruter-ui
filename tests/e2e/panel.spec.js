@@ -127,6 +127,26 @@ test("an open panel pads the map on its side without moving it", async ({ page }
   await expect.poll(() => view(page)).toEqual(before)
 })
 
+test("each panel takes its own --ruter-panel-width, and the map pads to it", async ({ page }) => {
+  await mount(
+    page,
+    inMap(panel('id="a" style="--ruter-panel-width: 200px" open') + panel('id="b" side="end" style="--ruter-panel-width: 40%" open')),
+    { maplibre: true }
+  )
+  const widths = () => page.locator("ruter-panel").evaluateAll((els) => els.map((el) => el.offsetWidth))
+  expect(await widths()).toEqual([200, 320]) // 40% of the 800px map
+  await expect.poll(async () => (await view(page)).padding).toEqual({ top: 0, right: 332, bottom: 0, left: 212 }) // plus the 12px inset
+
+  // Changing the width of an open panel re-pads the map
+  await page.locator("#a").evaluate((el) => el.style.setProperty("--ruter-panel-width", "300px"))
+  expect(await widths()).toEqual([300, 320])
+  await expect.poll(async () => (await view(page)).padding).toEqual({ top: 0, right: 332, bottom: 0, left: 312 })
+
+  // A width wider than the map is capped, leaving the inset on both sides
+  await page.locator("#b").evaluate((el) => el.style.setProperty("--ruter-panel-width", "2000px"))
+  expect(await widths()).toEqual([300, 776])
+})
+
 test("on a phone, an open panel pads the bottom of the map", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 })
   await mount(page, panelPhone(), { maplibre: true })
