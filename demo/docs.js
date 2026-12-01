@@ -22,6 +22,7 @@
         { name: "Badge", href: "components/badge.html", text: "A small label with an optional icon. CSS only." },
         { name: "Card", href: "components/card.html", text: "A surface for a route, a host or a form. CSS only." },
         { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "A button that opens a popover of links or actions." },
+        { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
         { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
         { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and controls." },
         { name: "Pills", href: "components/pills.html", text: "Section links or filter chips. CSS only." },

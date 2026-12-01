@@ -4,11 +4,12 @@ import { RuterRouteLine } from "./elements/ruter-route-line.js"
 import { RuterLegend } from "./elements/ruter-legend.js"
 import { RuterAccordion } from "./elements/ruter-accordion.js"
 import { RuterDropdownMenu } from "./elements/ruter-dropdown-menu.js"
+import { RuterIcon } from "./elements/ruter-icon.js"
 
 export { configure } from "./maplibre.js"
 export { refreshTheme } from "./theme.js"
 export * from "./taxonomy.js"
-export { RuterMap, RuterTaxonomyLayer, RuterRouteLine, RuterLegend, RuterAccordion, RuterDropdownMenu }
+export { RuterMap, RuterTaxonomyLayer, RuterRouteLine, RuterLegend, RuterAccordion, RuterDropdownMenu, RuterIcon }
 
 // <ruter-map> first, so overlays find an upgraded parent.
 // <ruter-badge>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
@@ -18,7 +19,8 @@ const elements = {
   "ruter-route-line": RuterRouteLine,
   "ruter-legend": RuterLegend,
   "ruter-accordion": RuterAccordion,
-  "ruter-dropdown-menu": RuterDropdownMenu
+  "ruter-dropdown-menu": RuterDropdownMenu,
+  "ruter-icon": RuterIcon
 }
 
 for (const [name, ctor] of Object.entries(elements)) {

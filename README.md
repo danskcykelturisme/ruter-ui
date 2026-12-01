@@ -10,6 +10,7 @@ Prototype.
 | **Primitives** | Unstyled Web Components: behaviour, structure, accessibility. Light DOM (no Shadow DOM), so any stylesheet can style them. | `src/elements/` → `dist/ruter-ui.js` |
 | **Data** | `taxonomy.json`: the road-taxonomy scales (suitability 1–7, traffic, surface, transport) with keys, colours and da/en/de labels. One source of truth for every app. | `src/data/` → `dist/taxonomy.json` |
 | **Theme** | `ruter.css`: the ruter base theme in cascade layers, extendable per product. `ruter-fonts.css`: Kontrapunkt Miki. | `theme/` → `dist/` |
+| **Icons** | The shared UI icons (copied from Lucide, so ruter-ui owns them), as `<ruter-icon>` and as one SVG file each. | `icons/` → `dist/icons/`, `dist/icons.json`, bundled into `dist/ruter-ui.js` |
 | **Symbols** | Full-colour SVG symbols for POIs, facilities, route types, certifications and landmarks, plus `symbols.json` listing them. | `symbols/` → `dist/symbols/`, `dist/symbols.json` |
 
 ## Components
@@ -30,6 +31,7 @@ Prototype.
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
 | `<ruter-accordion>` | `exclusive` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant` (CSS only) | none |
+| `<ruter-icon>` | `name`, `label`, `size` | none |
 | `<ruter-dropdown-menu>` | `size`, `variant`, `placement` (`start` \| `end`) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
@@ -88,6 +90,10 @@ and most of it works before (or without) JavaScript.
   <select name="region"><option>Hele Danmark</option><option>Sjælland</option></select>
 </ruter-select>
 
+<!-- A UI icon in the text colour. Decorative unless it has a label. -->
+<ruter-icon name="search"></ruter-icon>
+<button><ruter-icon name="x" label="Luk"></ruter-icon></button>
+
 <!-- CSS only. A static label; the icon part is optional. -->
 <ruter-badge><img data-part="icon" src="/icons/cykelvaert.svg" alt="">God Cykelvært</ruter-badge>
 
@@ -128,16 +134,17 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `[data-part="canvas"]` (map); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `marker`, `content` (accordion); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge); a native `<select>` child (select);
-  `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card)
+  `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-dropdown-menu>`, `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
-  `<ruter-badge>`, `<ruter-card>` (padding)
+  `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
 - **Variant:** `variant="primary|outline|ghost|muted"` on `<ruter-dropdown-menu>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`
 - **State:** `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
-- **Per-item values:** `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
+- **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
+- **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`
 - **Events:** `ruter:map-ready`, `ruter:feature-click`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`
 
@@ -209,6 +216,27 @@ where the theme should sit, e.g. `@layer reset, ruter, components, utilities;`.
 
 `dist/taxonomy.json` is plain JSON, so the server can read the same labels and colours for
 server-rendered text (e.g. a segment's suitability in a detail view).
+
+### Icons
+
+`<ruter-icon name="…">` draws one of the shared UI icons inline, stroked in `currentColor`. It is 1em by
+default, so it follows the text it sits in; `size="sm|md|lg"` pins it to 16, 20 or 24px. Without a
+`label` it is `aria-hidden`; with one it becomes `role="img"` with that name, for icon-only buttons.
+
+The icons are copied from [Lucide](https://lucide.dev) into `icons/`, so neither app depends on Lucide.
+The build bundles them into `ruter-ui.js` (about 6 KB for 44 icons), so nothing is fetched and
+fingerprinting asset pipelines don't matter. `dist/icons/<name>.svg` has the same icons one file each,
+for inlining on the server where a page must work without JavaScript, and `dist/icons.json` lists the names.
+
+To add an icon, find it on lucide.dev, add its name to `icons/lucide.json` and run `npm run import:icons`.
+That fetches the pinned `lucide-static` release once with `npm pack` and copies just the listed icons
+and Lucide's licence. Bumping `version` re-imports every listed icon; review the diff, since Lucide
+redraws icons now and then. Icons of our own can sit in `icons/` too, drawn the same way: a 24×24
+`viewBox`, strokes only, no fills or colours.
+
+Lucide is ISC licensed, and its icons that came from Feather are MIT. Both only ask that the notice
+stays with the copies: `icons/LICENSE` ships as `dist/icons/LICENSE`, each SVG keeps Lucide's licence
+comment, and `ruter-ui.js` carries a short notice.
 
 ### Symbols
 

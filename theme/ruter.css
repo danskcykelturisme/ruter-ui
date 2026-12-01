@@ -147,6 +147,22 @@
     flex: none;
   }
 
+  ruter-icon {
+    --_ruter-icon-size: var(--ruter-icon-size, 1em);
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_ruter-icon-size);
+    block-size: var(--_ruter-icon-size);
+    vertical-align: -0.125em;
+  }
+
+  ruter-icon > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    stroke-width: var(--ruter-icon-stroke, 2);
+  }
+
   ruter-pills {
     display: flex;
     flex-wrap: wrap;
@@ -630,6 +646,13 @@
   ruter-badge:has(> [data-part="icon"]:first-child) {
     padding-inline-start: 2px;
   }
+
+  /* Icon. 1em by default, so it follows the text it sits in;
+     size="sm|md|lg" pins it to 16, 20 or 24px.                 */
+
+  ruter-icon[size="sm"] { --_ruter-icon-size: 16px; }
+  ruter-icon[size="md"] { --_ruter-icon-size: 20px; }
+  ruter-icon[size="lg"] { --_ruter-icon-size: 24px; }
 
   /* Pills and toggle groups share the "on" selector:
      links           aria-current="page"

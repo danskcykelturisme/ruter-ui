@@ -10,7 +10,8 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",
-    "import:symbols": "node scripts/import-symbols.mjs"
+    "import:symbols": "node scripts/import-symbols.mjs",
+    "import:icons": "node scripts/import-icons.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",
@@ -31,7 +32,9 @@
     "./ruter-fonts.css": "./dist/ruter-fonts.css",
     "./taxonomy.json": "./dist/taxonomy.json",
     "./symbols.json": "./dist/symbols.json",
-    "./symbols/*": "./dist/symbols/*"
+    "./symbols/*": "./dist/symbols/*",
+    "./icons.json": "./dist/icons.json",
+    "./icons/*": "./dist/icons/*"
   },
   "files": [
     "dist"
