@@ -27,7 +27,7 @@
         { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
         { name: "Pills", href: "components/pills.html", text: "Section links or filter chips. CSS only." },
         { name: "Select", href: "components/select.html", text: "A native select in the ruter style. CSS only." },
-        { name: "Toggle Group", href: "components/toggle-group.html", text: "One or more pressed options in a track. CSS only." }
+        { name: "Toggle Group", href: "components/toggle-group.html", text: "One or more pressed options in a track. Works without JavaScript; presses its buttons with it." }
       ]
     },
     {
@@ -49,11 +49,16 @@
     "ruter:geolocate",
     "ruter:geolocate-error",
     "ruter:feature-click",
+    "ruter:feature-select",
     "ruter:legend-change",
     "ruter:accordion-toggle",
     "ruter:dropdown-menu-toggle",
     "ruter:dropdown-menu-select",
-    "ruter:panel-toggle"
+    "ruter:panel-toggle",
+    "ruter:open-change",
+    "ruter:open-change-complete",
+    "ruter:value-change",
+    "ruter:pressed-change"
   ]
 
   const el = (html) => {
@@ -141,15 +146,10 @@
     main.after(rail)
   }
 
-  // Demo-only behaviour an app would own: flip aria-pressed in toggle groups,
-  // and keep the language-switch forms from navigating.
+  // Demo-only behaviour an app would own: keep the language-switch forms from
+  // navigating, and press the option that was submitted. (<ruter-toggle-group>
+  // presses buttons outside forms itself.)
   function wireDemo() {
-    document.addEventListener("click", (e) => {
-      const button = e.target.closest("ruter-toggle-group button[aria-pressed]")
-      if (!button || button.form) return
-      const group = button.closest("ruter-toggle-group")
-      for (const b of group.querySelectorAll("button[aria-pressed]")) b.setAttribute("aria-pressed", String(b === button))
-    })
     document.addEventListener("submit", (e) => {
       const group = e.target.closest("ruter-toggle-group")
       if (!group) return

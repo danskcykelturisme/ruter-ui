@@ -39,10 +39,6 @@ API: changing or removing any of them is a major version.
     disclosure, as before.
   - `placement` is deprecated in favour of `align`; it keeps working.
   - Arrow keys in a nested menu no longer also move focus in the menu around it.
-
-- `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
-  `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
-  means none is on, and only a missing `keys` means all are.
 - `<ruter-panel>` (and `RuterPopup`, for the popovers to come) follows Base UI's popup conventions.
   Additions only; `ruter:panel-toggle`, `open`, the parts and the methods work as before.
   - `ruter:open-change { open, reason }` fires before a change the user or a method asks for, and is

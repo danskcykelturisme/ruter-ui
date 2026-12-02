@@ -299,7 +299,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
   `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
+  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `description`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
@@ -308,27 +308,39 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
-- **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`
-- **State:** `open` on `<ruter-panel>`; `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state
-  `hover` / `selected` on its source; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
-  `data-pressed` and
+- **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`;
+  `orientation="horizontal|vertical"` on `<ruter-legend>`, `<ruter-toggle-group>`
+- **State:** `open` on `<ruter-panel>`, `<ruter-dropdown-menu>`, `<ruter-map-attribution>`; `pressed` on `<ruter-map-globe>`,
+  `<ruter-map-terrain>`, `<ruter-map-fullscreen>`; `value`, `multiple`, `disabled`, `loop-focus` on `<ruter-toggle-group>`;
+  `keys`, `loop-focus` on `<ruter-legend>`; `disabled` on `<ruter-accordion>` and on its `<details>` items;
+  `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state `hover` / `selected` on its source
+- **State attributes (set by the elements, after Base UI's):** `data-open` / `data-closed`, with `data-starting-style`
+  on the first frame of opening and `data-ending-style` while closing (panel, dropdown content, accordion items;
+  `data-open` / `data-closed` alone on attribution); `data-popup-open` (dropdown trigger, `<ruter-map-button>` while
+  expanded); `data-panel-open` (accordion triggers); `data-pressed` (map toggles while on, the map's `lock` button,
+  legend items and toggles, toggle-group items); `data-disabled` (map controls, dropdown trigger and items, accordion,
+  its items and triggers, toggle group and its items); `data-highlighted` (the focused dropdown item); `data-side` /
+  `data-align` (dropdown content); `data-orientation` (legend, toggle group); `data-multiple` (toggle group);
+  `data-swiping` and `--ruter-panel-swipe-y` (a panel's bottom sheet while dragged)
+- **Older state hooks (kept):** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
-  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons, and
-  `data-disabled`, `data-pressed` (toggles while on), `data-open` / `data-closed` (attribution), `data-popup-open`
-  (`<ruter-map-button expanded="true">`) on the controls; `pressed` on `<ruter-map-globe>`, `<ruter-map-terrain>`,
-  `<ruter-map-fullscreen>`; `data-state="on|off"`, `aria-pressed`, `data-pressed`, `data-kind="step|width|category"`, `data-orientation`, `data-dashed`, `data-key`
-  (legend); `data-open|data-closed`, `data-starting-style`, `data-ending-style`, `data-disabled` and `data-state="targeted"` (just linked to)
-  on accordion items, `data-panel-open`, `data-disabled`, `aria-disabled` on their triggers, `data-disabled` on the accordion; `data-state="open|closed"` on
-  `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
+  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons;
+  `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key` (legend);
+  `data-state="targeted"` on an accordion item just linked to, and `aria-disabled` on a disabled item's trigger;
+  `data-state="open|closed"` on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` /
+  `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
-- **Side:** `side="start|end"` on `<ruter-panel>`
+- **Side:** `side="start|end"` on `<ruter-panel>`; `side`, `align`, `side-offset`, `align-offset` (and the deprecated
+  `placement`) on `<ruter-dropdown-menu>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
-  `ruter:geolocate-error`, `ruter:pressed-change` and `ruter:open-change` / `ruter:open-change-complete` (map controls), `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
-  `ruter:open-change`, `ruter:open-change-complete` (accordion), `ruter:value-change` (legend),
-  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
+  `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
+  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`; and, after Base UI's, the cancelable
+  `ruter:open-change { open, reason }` (panel, dropdown menu, accordion, attribution), `ruter:value-change { value, reason }`
+  (legend, toggle group) and `ruter:pressed-change { pressed, reason }` (map toggles, geolocate), plus
+  `ruter:open-change-complete { open }` once an open or close has finished animating
 
 ## Theming
 
@@ -490,5 +502,4 @@ font and map labels to the basemap's.
 
 - Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
-- No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
-- `<ruter-dropdown-menu>`'s JS fallback (for browsers without CSS anchor positioning) is untested.
+- No `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
