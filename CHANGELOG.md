@@ -14,6 +14,13 @@ API: changing or removing any of them is a major version.
   anchor positioning handles every combination. Defaults are unchanged, so existing menus don't move.
   `placement` still works as the old name for `align`, used when `align` is absent. The element also
   has `side` and `align` properties.
+- `<ruter-dropdown-menu>`: `data-side` and `data-align` on the menu and its content say where the
+  content last opened, after any flip, as Base UI's do (`side` and `align` until it first opens), so
+  app CSS can follow it. They're set before the first paint.
+- Deprecated, still working: the `chevron` part of `<ruter-dropdown-menu>`. What's in the trigger,
+  its icon included, is the app's: put a `<ruter-icon name="chevron-down">` there and rotate it off the
+  trigger's `aria-expanded="true"` (and `data-side`, if it should follow a flip). It goes in the next
+  major.
 
 ## 0.10.0
 

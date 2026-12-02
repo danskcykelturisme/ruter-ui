@@ -171,7 +171,7 @@ and most of it works before (or without) JavaScript.
 <!-- The trigger is any element marked data-part="trigger", styled however you like: here a ghost <ruter-button>. -->
 <ruter-dropdown-menu>
   <ruter-button variant="ghost">
-    <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+    <button type="button" data-part="trigger">Ruter <ruter-icon data-part="icon" name="chevron-down"></ruter-icon></button>
   </ruter-button>
   <div data-part="content">
     <a data-part="item" href="/ruter/national" aria-current="page"><span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute</a>
@@ -228,7 +228,9 @@ other links and buttons inside stay clickable above it.
 `<ruter-dropdown-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
 navigation and keeps links behaving as links. Its trigger can be any element; one that isn't a `<button>` gets
 `role="button"` and `tabindex="0"` and opens on Enter and Space, but a real button is still the better choice. Its content stays hidden until the element upgrades, so keep
-the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu).
+the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu). What's in the trigger, its icon
+included, is the app's: to turn a caret while open, rotate it off the trigger's `aria-expanded="true"`, and off the
+menu's `data-side` if it should follow a flip. The `chevron` part still works but is deprecated.
 
 ## The markup contract
 
@@ -237,8 +239,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
   `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
-  `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
+  `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `content`, `item`, `swatch`,
+  `separator`, and the deprecated `chevron` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
   `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
@@ -253,8 +255,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
   (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
-  (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
-  `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
+  (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"`, and
+  `data-side` / `data-align` (where the content last opened, after any flip, also on its `content`), on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
@@ -423,4 +425,3 @@ font and map labels to the basemap's.
 - Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
 - No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
-- `<ruter-dropdown-menu>`'s JS fallback (for browsers without CSS anchor positioning) is untested.

@@ -293,6 +293,15 @@ test.describe("positioning", () => {
       }
     })
 
+  // data-side and data-align, on the menu and on the content, once settled after opening
+  const placement = (page) =>
+    page.evaluate(() => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      const { side, align } = menu.dataset
+      const same = menu.content.dataset.side === side && menu.content.dataset.align === align
+      return same ? `${side} ${align}` : "menu and content differ"
+    })
+
   // Expected content edges for each side and align, from the trigger (t) and content (c).
   const sides = {
     bottom: (t, c, gap) => ({ top: t.bottom + gap }),
@@ -344,6 +353,7 @@ test.describe("positioning", () => {
             const vertical = side === "top" || side === "bottom"
             const expected = { ...sides[side](t, c, 6), ...aligns[align](t, c, vertical, 0) }
             for (const [edge, value] of Object.entries(expected)) expect(c[edge], edge).toBeCloseTo(value, 0)
+            await expect.poll(() => placement(page)).toBe(`${side} ${align}`)
           })
         }
       }
@@ -354,6 +364,7 @@ test.describe("positioning", () => {
         const { t, c } = await rects(page)
         expect(c.right).toBeCloseTo(t.left - 12, 0)
         expect(c.bottom).toBeCloseTo(t.bottom - 8, 0)
+        await expect.poll(() => placement(page)).toBe("left end")
       })
 
       test('placement="end" still aligns to the end', async ({ page }) => {
@@ -362,13 +373,29 @@ test.describe("positioning", () => {
         const { t, c } = await rects(page)
         expect(c.top).toBeCloseTo(t.bottom + 6, 0)
         expect(c.right).toBeCloseTo(t.right, 0)
+        await expect.poll(() => placement(page)).toBe("bottom end")
       })
 
-      test("flips to the other side when it would overflow", async ({ page }) => {
-        await mount(page, menu(`side="top"`).replace("top: 300px", "top: 8px"))
+      test("flips to the other side when it would overflow, and data-side says so", async ({ page }) => {
+        await mount(page, menu(`side="top" align="center"`).replace("top: 300px", "top: 8px"))
+        await expect.poll(() => placement(page)).toBe("top center")
         await open(page)
         const { t, c } = await rects(page)
         expect(c.top).toBeCloseTo(t.bottom + 6, 0)
+        await expect.poll(() => placement(page)).toBe("bottom center")
+
+        // Kept once closed, as Base UI does, so nothing turns while it goes
+        await page.keyboard.press("Escape")
+        await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "closed")
+        expect(await placement(page)).toBe("bottom center")
+      })
+
+      test("data-side and data-align follow side and align changes while open", async ({ page }) => {
+        await mount(page, menu(""))
+        await open(page)
+        await expect.poll(() => placement(page)).toBe("bottom start")
+        await page.locator("ruter-dropdown-menu").evaluate((el) => (el.side = "right"))
+        await expect.poll(() => placement(page)).toBe("right start")
       })
 
       test("inline-start and start follow the direction", async ({ page }) => {
