@@ -15,6 +15,26 @@ API: changing or removing any of them is a major version.
   `placement` still works as the old name for `align`, used when `align` is absent. The element also
   has `side` and `align` properties.
 
+- `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
+  `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
+  means none is on, and only a missing `keys` means all are.
+- `<ruter-panel>` (and `RuterPopup`, for the popovers to come) follows Base UI's popup conventions.
+  Additions only; `ruter:panel-toggle`, `open`, the parts and the methods work as before.
+  - `ruter:open-change { open, reason }` fires before a change the user or a method asks for, and is
+    cancelable: `preventDefault()` keeps the panel as it is. `reason` is `close-press`, `escape-key`,
+    `swipe` or `imperative-action` (`show()`, `hide()`, `toggle()`). Setting `open` yourself fires none.
+  - `ruter:open-change-complete { open }` fires once the open or close animation has ended.
+  - State attributes: `data-open` / `data-closed`, `data-starting-style` for the first frame open, and
+    `data-ending-style` while it closes. Closing now keeps the panel shown and usable until its
+    transitions end (at once with `prefers-reduced-motion: reduce`), then makes it inert; opening
+    again mid-close cancels the close. The theme's slide-in uses them, so closing slides out too.
+  - Opening by a method or the user focuses the panel's `[autofocus]` element, if it has one; otherwise
+    focus stays where it is, as before.
+  - A `description` part describes the dialog (`aria-describedby`).
+  - On phones, drag the bottom sheet down by its header to close it: past 30% of its height, or a
+    flick. `data-swiping` and `--ruter-panel-swipe-y` are set while it's dragged; the header gets
+    `touch-action: none`, and the content scrolls as before.
+
 ## 0.10.0
 
 - `<ruter-panel>`: each panel can have its own width. Set `--ruter-panel-width` on the panel

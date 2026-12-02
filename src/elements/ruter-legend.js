@@ -24,7 +24,8 @@ import { onThemeChange, scaleColors } from "../theme.js"
  *   include-missing  also list the "unknown" entry of step scales
  *   reverse          list from the highest step down
  *   toggle           items become toggle buttons
- *   keys             space-separated keys that are "on" (default: all)
+ *   keys             space-separated keys that are "on". Absent: all are;
+ *                    keys="": none is
  *   orientation      vertical | horizontal (styling hook only)
  *   lang             (inherited) label language
  *
@@ -72,9 +73,11 @@ export class RuterLegend extends LitElement {
     return list
   }
 
+  // Without `keys` every item is on; keys="" means none is, so toggling the
+  // last one off leaves them all off.
   get activeKeys() {
-    const keys = (this.keys || "").split(/\s+/).filter(Boolean)
-    return keys.length ? keys : this.#entries.map((e) => e.key)
+    if (this.keys == null) return this.#entries.map((e) => e.key)
+    return this.keys.split(/\s+/).filter(Boolean)
   }
 
   willUpdate() {
