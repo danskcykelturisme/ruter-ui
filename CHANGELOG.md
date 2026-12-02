@@ -4,6 +4,14 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-dropdown-menu>`: `align="end"` or `align="center"` no longer right-aligns or centres the text in
+  the content. `align` is also HTML's old presentational attribute, so browsers turned it into `text-align`
+  on the menu, which its content inherited; items kept `text-align: start`, but headings, paragraphs and
+  wrapped labels followed the alignment (since 0.11.0, when `align` replaced `placement`). The menu now
+  inherits `text-align` from where it sits, as any element does.
+
 ## 0.12.0
 
 - Icons: `settings-2` (two sliders, for a filter or settings button).

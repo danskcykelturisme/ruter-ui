@@ -425,6 +425,29 @@ test.describe("positioning", () => {
       })
     })
   }
+
+  // align is also HTML's legacy presentational attribute, which maps to text-align.
+  // Where the content opens must not move the text inside it.
+  for (const align of ["end", "center"]) {
+    test(`align="${align}" leaves the text inside aligned to the start`, async ({ page }) => {
+      await mount(
+        page,
+        menu(`align="${align}"`).replace('<a data-part="item" href="#a">', "<h3>Filters</h3><p>Some text</p>$&")
+      )
+      await page.locator("[data-part=trigger]").click()
+      const textAlign = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el).textAlign)
+      for (const selector of ["ruter-dropdown-menu", "[data-part=content]", "h3", "p"]) {
+        expect(await textAlign(selector), selector).toBe("start")
+      }
+    })
+  }
+
+  test("the menu inherits text-align from where it sits", async ({ page }) => {
+    await mount(page, menu(`align="end"`).replace('<div style="', '<div style="text-align: center; '))
+    await page.locator("[data-part=trigger]").click()
+    const textAlign = await page.locator("[data-part=content]").evaluate((el) => getComputedStyle(el).textAlign)
+    expect(textAlign).toBe("center")
+  })
 })
 
 // Base UI's conventions: state attributes, the animation lifecycle, cancelable
