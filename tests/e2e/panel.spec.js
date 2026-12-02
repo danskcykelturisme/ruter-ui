@@ -168,3 +168,312 @@ test("warns outside a map", async ({ page }) => {
   await mount(page, panel())
   await expect.poll(() => warnings).toContain("<ruter-panel> must be placed inside <ruter-map>")
 })
+
+test.describe("open-change", () => {
+  test.beforeEach(async ({ page }) => {
+    await mount(page, inMap(panel()), { maplibre: true })
+  })
+
+  test("fires before every change the user or a method asks for, with its reason", async ({ page }) => {
+    const changes = await recordEvents(page, "ruter:open-change")
+    const toggles = await recordEvents(page, "ruter:panel-toggle")
+    const el = page.locator("ruter-panel")
+
+    await el.evaluate((el) => el.show())
+    await page.getByRole("button", { name: "Luk" }).click()
+    await el.evaluate((el) => el.toggle())
+    await page.getByRole("link", { name: "Se rutedetaljer" }).focus()
+    await page.keyboard.press("Escape")
+    await expect(el).not.toHaveAttribute("open")
+    // hide() while closed changes nothing
+    await el.evaluate((el) => el.hide())
+
+    // The app's own change to `open` is not asked for, so it isn't announced
+    await el.evaluate((el) => el.setAttribute("open", ""))
+    await el.evaluate((el) => (el.open = false))
+
+    expect(await changes()).toEqual([
+      { open: true, reason: "imperative-action" },
+      { open: false, reason: "close-press" },
+      { open: true, reason: "imperative-action" },
+      { open: false, reason: "escape-key" }
+    ])
+    // ruter:panel-toggle still fires on every change
+    expect(await toggles()).toHaveLength(6)
+  })
+
+  test("preventDefault() leaves it as it is", async ({ page }) => {
+    const toggles = await recordEvents(page, "ruter:panel-toggle")
+    const el = page.locator("ruter-panel")
+    await page.evaluate(() => {
+      document.addEventListener("ruter:open-change", (e) => {
+        if (e.detail.reason !== "imperative-action") e.preventDefault()
+      })
+    })
+    await el.evaluate((el) => el.show())
+    await page.getByRole("button", { name: "Luk" }).click()
+    await page.getByRole("link", { name: "Se rutedetaljer" }).focus()
+    await page.keyboard.press("Escape")
+    await expect(el).toHaveAttribute("open", "")
+    expect(await toggles()).toEqual([{ open: true }])
+
+    await page.evaluate(() => document.addEventListener("ruter:open-change", (e) => e.preventDefault()))
+    await el.evaluate((el) => el.hide())
+    await expect(el).toHaveAttribute("open", "")
+  })
+})
+
+test.describe("state attributes and animation", () => {
+  test.beforeEach(async ({ page }) => {
+    await mount(page, inMap(panel()), { maplibre: true })
+  })
+
+  test("data-open and data-closed follow the state from the start", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    await expect(el).toHaveAttribute("data-closed", "")
+    await expect(el).not.toHaveAttribute("data-open")
+    await el.evaluate((el) => el.show())
+    await expect(el).toHaveAttribute("data-open", "")
+    await expect(el).not.toHaveAttribute("data-closed")
+    await el.evaluate((el) => el.hide())
+    await expect(el).toHaveAttribute("data-closed", "")
+    await expect(el).not.toHaveAttribute("data-open")
+  })
+
+  test("opens from data-starting-style and completes when its transition ends", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const opened = await el.evaluate(async (el) => {
+      el.show()
+      const starting = el.hasAttribute("data-starting-style")
+      await new Promise((resolve) => el.addEventListener("ruter:open-change-complete", resolve, { once: true }))
+      return { starting, after: el.hasAttribute("data-starting-style"), running: el.getAnimations().length }
+    })
+    expect(opened).toEqual({ starting: true, after: false, running: 0 })
+  })
+
+  test("closing keeps it shown and usable with data-ending-style until its transition ends", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const complete = await recordEvents(page, "ruter:open-change-complete")
+    await el.evaluate((el) => el.show())
+    await expect.poll(complete).toEqual([{ open: true }])
+
+    const closing = await el.evaluate(async (el) => {
+      el.hide()
+      const during = {
+        ending: el.hasAttribute("data-ending-style"),
+        closed: el.hasAttribute("data-closed"),
+        inert: el.inert,
+        visibility: getComputedStyle(el).visibility,
+        running: el.getAnimations().length > 0
+      }
+      await new Promise((resolve) => el.addEventListener("ruter:open-change-complete", resolve, { once: true }))
+      const after = {
+        ending: el.hasAttribute("data-ending-style"),
+        inert: el.inert,
+        visibility: getComputedStyle(el).visibility,
+        running: el.getAnimations().length > 0
+      }
+      return { during, after }
+    })
+    expect(closing.during).toEqual({ ending: true, closed: true, inert: false, visibility: "visible", running: true })
+    expect(closing.after).toEqual({ ending: false, inert: true, visibility: "hidden", running: false })
+    expect(await complete()).toEqual([{ open: true }, { open: false }])
+  })
+
+  test("opening again mid-close cancels the close", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const complete = await recordEvents(page, "ruter:open-change-complete")
+    await el.evaluate((el) => el.show())
+    await expect.poll(complete).toEqual([{ open: true }])
+
+    await el.evaluate((el) => {
+      el.hide()
+      el.show()
+    })
+    await expect(el).not.toHaveAttribute("data-ending-style")
+    await expect.poll(complete).toEqual([{ open: true }, { open: true }])
+    await expect(el).toBeVisible()
+    await expect(el).toHaveJSProperty("inert", false)
+  })
+
+  test("with reduced motion it closes at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const el = page.locator("ruter-panel")
+    await el.evaluate((el) => el.show())
+    const state = await el.evaluate((el) => {
+      el.hide()
+      return { inert: el.inert, ending: el.hasAttribute("data-ending-style") }
+    })
+    expect(state).toEqual({ inert: true, ending: false })
+  })
+})
+
+test.describe("focus and description", () => {
+  const form = `
+    <ruter-panel>
+      <div data-part="header">
+        <h2 data-part="title">Rapportér</h2>
+        <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+      </div>
+      <div data-part="content">
+        <p data-part="description">Fortæl os om vejen.</p>
+        <textarea autofocus aria-label="Bemærkning"></textarea>
+      </div>
+    </ruter-panel>
+  `
+
+  test("opening focuses its [autofocus] element, and closing returns focus", async ({ page }) => {
+    await mount(page, inMap(form), { maplibre: true })
+    await page.locator("#opener").focus()
+    await page.locator("ruter-panel").evaluate((el) => el.show())
+    await expect(page.getByRole("textbox", { name: "Bemærkning" })).toBeFocused()
+
+    await page.locator("ruter-panel").evaluate((el) => el.hide())
+    await expect(page.locator("#opener")).toBeFocused()
+  })
+
+  test("without [autofocus], opening leaves focus where it is", async ({ page }) => {
+    await mount(page, inMap(panel()), { maplibre: true })
+    await page.locator("#opener").focus()
+    await page.locator("ruter-panel").evaluate((el) => el.show())
+    await expect(page.locator("#opener")).toBeFocused()
+  })
+
+  test("the description part describes the dialog", async ({ page }) => {
+    await mount(page, inMap(form), { maplibre: true })
+    const el = page.locator("ruter-panel")
+    const id = await page.locator('[data-part="description"]').getAttribute("id")
+    expect(id).toBeTruthy()
+    await expect(el).toHaveAttribute("aria-describedby", id)
+    await el.evaluate((el) => el.show())
+    await expect(page.getByRole("dialog", { name: "Rapportér" })).toHaveAccessibleDescription("Fortæl os om vejen.")
+  })
+})
+
+test.describe("swipe to close", () => {
+  const sheet = `
+    <ruter-map basemap="none" style="width: 375px; height: 400px">
+      <ruter-panel open>
+        <div data-part="header">
+          <h2 data-part="title">Vestkystruten</h2>
+          <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+        </div>
+        <div data-part="content"><div style="height: 600px">Lang tekst</div></div>
+      </ruter-panel>
+    </ruter-map>
+  `
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await mount(page, sheet, { maplibre: true })
+  })
+
+  // Presses on `from` (the title) and drags down by dy in steps (a frame
+  // apart), then waits `pause` ms. Returns a function that lets go.
+  async function drag(page, dy, { pause = 0, steps = 8, from = page.locator('[data-part="title"]') } = {}) {
+    const box = await from.boundingBox()
+    const x = box.x + Math.min(box.width / 2, 20)
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + dy, { steps })
+    if (pause) await page.waitForTimeout(pause)
+    return () => page.mouse.up()
+  }
+
+  test("the header is the drag handle, so the content still scrolls", async ({ page }) => {
+    await expect(page.locator('[data-part="header"]')).toHaveCSS("touch-action", "none")
+    await expect(page.locator('[data-part="content"]')).toHaveCSS("touch-action", "auto")
+  })
+
+  test("the sheet follows the drag, and springs back from a short one", async ({ page }) => {
+    const changes = await recordEvents(page, "ruter:open-change")
+    const el = page.locator("ruter-panel")
+    const release = await drag(page, 30, { pause: 200 })
+    await expect(el).toHaveAttribute("data-swiping", "")
+    expect(await el.evaluate((el) => el.style.getPropertyValue("--ruter-panel-swipe-y"))).toBe("30px")
+    expect(await el.evaluate((el) => getComputedStyle(el).translate)).toBe("0px 30px")
+
+    await release()
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toHaveAttribute("open", "")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+    expect(await changes()).toEqual([])
+  })
+
+  test("let go past 30% of its height, it closes with reason swipe", async ({ page }) => {
+    const changes = await recordEvents(page, "ruter:open-change")
+    const el = page.locator("ruter-panel")
+    const height = await el.evaluate((el) => el.offsetHeight)
+    const release = await drag(page, Math.ceil(height * 0.3) + 10, { pause: 200 })
+    await release()
+    await expect(el).not.toHaveAttribute("open")
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toBeHidden()
+    expect(await changes()).toEqual([{ open: false, reason: "swipe" }])
+  })
+
+  test("a flick closes it; the same drag held still before letting go doesn't", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const height = await el.evaluate((el) => el.offsetHeight)
+    expect(height * 0.3).toBeGreaterThan(60)
+
+    // Dragged, then held still before letting go
+    let release = await drag(page, 60, { pause: 200 })
+    await release()
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toHaveAttribute("open", "")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+
+    // Let go while moving fast: dispatched in the page, so the timing holds on a busy machine
+    await page.locator('[data-part="title"]').evaluate(async (title) => {
+      const { left, top } = title.getBoundingClientRect()
+      const at = (type, dy) =>
+        title.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true, clientX: left + 10, clientY: top + 10 + dy })
+        )
+      const frame = () => new Promise((resolve) => setTimeout(resolve, 10))
+      at("pointerdown", 0)
+      await frame()
+      at("pointermove", 30)
+      await frame()
+      at("pointermove", 60)
+      await frame()
+      at("pointerup", 60)
+    })
+    await expect(el).not.toHaveAttribute("open")
+  })
+
+  test("a cancelled swipe springs back", async ({ page }) => {
+    await page.evaluate(() => document.addEventListener("ruter:open-change", (e) => e.preventDefault()))
+    const el = page.locator("ruter-panel")
+    const release = await drag(page, 200, { pause: 200 })
+    await release()
+    await expect(el).toHaveAttribute("open", "")
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+  })
+
+  test("a drag that starts on the close button or the content isn't a swipe", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    let release = await drag(page, 200, { from: page.locator('[data-part="close"]') })
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await release()
+    release = await drag(page, 200, { from: page.getByText("Lang tekst") })
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await release()
+    await expect(el).toHaveAttribute("open", "")
+  })
+})
+
+test("a panel beside the map doesn't swipe", async ({ page }) => {
+  await mount(page, inMap(panel("open")), { maplibre: true })
+  const el = page.locator("ruter-panel")
+  const box = await page.locator('[data-part="title"]').boundingBox()
+  await page.mouse.move(box.x + 10, box.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 10, box.y + 300, { steps: 8 })
+  await expect(el).not.toHaveAttribute("data-swiping")
+  await page.mouse.up()
+  await expect(el).toHaveAttribute("open", "")
+})

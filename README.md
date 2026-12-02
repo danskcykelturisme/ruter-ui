@@ -43,7 +43,7 @@ Prototype.
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
-| `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:panel-toggle` |
+| `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:panel-toggle` |
 | `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant`, `color` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
@@ -134,12 +134,20 @@ While it's open it sets the map's padding to the edge it covers, so `<ruter-rout
 `flyTo` and `easeTo` centre in the part of the map that shows; setting the padding doesn't move the map.
 The `open` attribute shows it, so a panel the server renders open works without JavaScript;
 `.show()` / `.hide()` / `.toggle()` do it from code and every change fires `ruter:panel-toggle { open }`.
-A `close` part button closes it, as does Escape (unless focus is in a text field outside it).
-It is a non-modal dialog named by its `title` part, inert while closed, and a close button with
-no text gets an `aria-label` by `lang` (*Luk* / *Close* / *Schließen*).
+A `close` part button closes it, as does Escape (unless focus is in a text field outside it), and on
+phones a swipe down on its header (past 30% of its height, or a flick; `data-swiping` and
+`--ruter-panel-swipe-y` while dragged). Before a change the user or a method asks for it fires a
+cancelable `ruter:open-change { open, reason }` (`reason`: `close-press`, `escape-key`, `swipe`,
+`imperative-action`); `preventDefault()` keeps it as it is. Setting `open` yourself fires none.
+It has `data-open` or `data-closed`, `data-starting-style` for its first frame open and
+`data-ending-style` while it closes, shown and usable until its transitions end; then
+`ruter:open-change-complete { open }` fires. The theme's slide uses these, so closing animates too.
+It is a non-modal dialog named by its `title` part and described by its `description` part, inert while
+closed, and a close button with no text gets an `aria-label` by `lang` (*Luk* / *Close* / *Schließen*).
+Opening focuses its `[autofocus]` element if it has one and otherwise leaves focus where it is.
 That behaviour lives in a shared base class, `RuterPopup` (`src/elements/ruter-popup.js`), for the
-popovers to come: it opens and closes, labels, handles Escape (newest popup first) and returns focus,
-and each element places itself. The theme's shared popup styles (surface, header, title, close,
+popovers to come: it opens and closes (with the events and state attributes above), labels, handles
+Escape (newest popup first), sets initial focus and returns focus, and each element places itself. The theme's shared popup styles (surface, header, title, close,
 content, footer) are `:is(ruter-panel)` lists a new popup joins.
 
 ```html
