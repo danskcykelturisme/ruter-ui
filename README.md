@@ -407,6 +407,18 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 Pushing a tag that matches `package.json`'s version (e.g. `v0.12.1`) runs `.github/workflows/release.yml`,
 which builds `dist/` and attaches it to a GitHub release as `ruter-ui-<version>.tgz`.
 
+`npm run release` does the whole thing. Changes land with a note under `## Unreleased` in
+`CHANGELOG.md`; to release them:
+
+```sh
+npm run release -- minor    # or patch, major, or an exact X.Y.Z; add --dry-run to preview
+```
+
+That branches `release/<version>` from `origin/main`, bumps `package.json` and the lockfile, renames
+`## Unreleased` to the version, builds, runs the unit tests and opens the release PR. It then offers to
+finish; later, `npm run release -- finish` does the same: it waits for the PR's checks, squash-merges it,
+pushes the `v<version>` tag and waits for the release.
+
 There's no registry package: an app vendors a pinned release into its own repo, so upgrades are
 reviewable diffs and deploys never depend on a CDN. Keep `dist/` together: `ruter.css` loads
 `maplibre-gl.css` and `fonts/` by relative path, which fingerprinting asset pipelines rewrite.
