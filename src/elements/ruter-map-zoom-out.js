@@ -1,4 +1,4 @@
-import { RuterMapControl } from "./ruter-map-control.js"
+import { RuterMapControl, zoomBy } from "./ruter-map-control.js"
 
 const LABEL = { da: "Zoom ud", en: "Zoom out", de: "Verkleinern" }
 
@@ -22,7 +22,7 @@ export class RuterMapZoomOut extends RuterMapControl {
       icon: "minus",
       label: this.text(LABEL),
       disabled: !map || map.getZoom() <= map.getMinZoom(),
-      onClick: () => this.map?.zoomOut({ duration: 300 })
+      onClick: () => this.map && zoomBy(this.map, -1)
     })
   }
 }
