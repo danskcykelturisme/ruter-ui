@@ -1529,11 +1529,13 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* A caret for any trigger, in its text colour: icons/chevron-down.svg,
-     1.25 × the text like a button's icon (the same chevron as
-     <ruter-select>'s). The drawn chevron is the middle half of its box,
-     so the box overhangs the end by a quarter to line the chevron up with
-     the trigger's padding. It turns over while the menu is open. */
+  /* Deprecated: what's drawn in the trigger is the app's own (an icon
+     turned off aria-expanded="true", say). Kept for compatibility: a
+     caret in the trigger's text colour, icons/chevron-down.svg, 1.25 ×
+     the text like a button's icon (the same chevron as <ruter-select>'s).
+     The drawn chevron is the middle half of its box, so the box overhangs
+     the end by a quarter to line the chevron up with the trigger's
+     padding. It turns over while the menu is open. */
   ruter-dropdown-menu [data-part="chevron"] {
     display: inline-block;
     flex: none;

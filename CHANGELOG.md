@@ -14,6 +14,13 @@ API: changing or removing any of them is a major version.
   anchor positioning handles every combination. Defaults are unchanged, so existing menus don't move.
   `placement` still works as the old name for `align`, used when `align` is absent. The element also
   has `side` and `align` properties.
+- `<ruter-dropdown-menu>`: `data-side` and `data-align` on the menu and its content say where the
+  content last opened, after any flip, as Base UI's do (`side` and `align` until it first opens), so
+  app CSS can follow it. They're set before the first paint.
+- Deprecated, still working: the `chevron` part of `<ruter-dropdown-menu>`. What's in the trigger,
+  its icon included, is the app's: put a `<ruter-icon name="chevron-down">` there and rotate it off the
+  trigger's `aria-expanded="true"` (and `data-side`, if it should follow a flip). It goes in the next
+  major.
 - `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
   `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
   means none is on, and only a missing `keys` means all are.
@@ -26,7 +33,7 @@ API: changing or removing any of them is a major version.
   - `ruter:open-change-complete` `{ open }` fires once the open or close animation has finished.
   - An `open` attribute and a settable `.open` property: it reflects the state, and setting it opens or closes the
     menu without a `ruter:open-change`.
-  - State attributes: `data-open` / `data-closed`, `data-side` / `data-align`, `data-starting-style` /
+  - State attributes: `data-open` / `data-closed`, `data-starting-style` /
     `data-ending-style` on the content; `data-popup-open` and `data-disabled` on the trigger; `data-highlighted`
     (mirroring focus) and `data-disabled` on items. `data-state` and `aria-expanded` stay as they were.
   - The theme fades the content in and out (0.12s; none with reduced motion) and tints the `data-highlighted` item.

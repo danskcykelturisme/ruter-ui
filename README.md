@@ -209,7 +209,7 @@ and most of it works before (or without) JavaScript.
 <!-- The trigger is any element marked data-part="trigger", styled however you like: here a ghost <ruter-button>. -->
 <ruter-dropdown-menu>
   <ruter-button variant="ghost">
-    <button type="button" data-part="trigger">Ruter <span data-part="chevron" aria-hidden="true"></span></button>
+    <button type="button" data-part="trigger">Ruter <ruter-icon data-part="icon" name="chevron-down"></ruter-icon></button>
   </ruter-button>
   <div data-part="content">
     <a data-part="item" href="/ruter/national" aria-current="page"><span data-part="swatch" style="--ruter-swatch: #2a6ebb"></span>National Cykelrute</a>
@@ -290,7 +290,9 @@ the content gets `role="menu"`, items `role="menuitem"` and the trigger `aria-ha
 it opens or closes it fires a cancelable `ruter:open-change` with `{ open, reason }`, as Base UI's Menu (a click
 outside is the browser's own light dismiss, so that one can't be cancelled). Its trigger can be any element; one that isn't a `<button>` gets
 `role="button"` and `tabindex="0"` and opens on Enter and Space, but a real button is still the better choice. Its content stays hidden until the element upgrades, so keep
-the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu).
+the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu). What's in the trigger, its icon
+included, is the app's: to turn a caret while open, rotate it off the trigger's `aria-expanded="true"`, and off the
+menu's `data-side` if it should follow a flip. The `chevron` part still works but is deprecated.
 
 ## The markup contract
 
@@ -299,8 +301,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
   `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `description`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
-  `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
+  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `description`, `close`, `content`, `footer` (panel); `trigger`, `content`, `item`, `swatch`,
+  `separator`, and the deprecated `chevron` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
   `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
@@ -320,7 +322,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   expanded); `data-panel-open` (accordion triggers); `data-pressed` (map toggles while on, the map's `lock` button,
   legend items and toggles, toggle-group items); `data-disabled` (map controls, dropdown trigger and items, accordion,
   its items and triggers, toggle group and its items); `data-highlighted` (the focused dropdown item); `data-side` /
-  `data-align` (dropdown content); `data-orientation` (legend, toggle group); `data-multiple` (toggle group);
+  `data-align` (dropdown menu and content: where it last opened, after any flip); `data-orientation` (legend, toggle group); `data-multiple` (toggle group);
   `data-swiping` and `--ruter-panel-swipe-y` (a panel's bottom sheet while dragged)
 - **Older state hooks (kept):** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the

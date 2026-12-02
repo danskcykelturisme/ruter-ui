@@ -22,7 +22,7 @@ const TYPEAHEAD_MS = 500
  *   <ruter-dropdown-menu>
  *     <ruter-button variant="ghost">
  *       <button type="button" data-part="trigger">
- *         Ruter <span data-part="chevron" aria-hidden="true"></span>
+ *         Ruter <ruter-icon data-part="icon" name="chevron-down"></ruter-icon>
  *       </button>
  *     </ruter-button>
  *     <div data-part="content">
@@ -45,6 +45,10 @@ const TYPEAHEAD_MS = 500
  *   role="menuitem", separators role="separator" (each unless it has a role of
  *   its own) and the trigger aria-haspopup="menu".
  *
+ * What's drawn in the trigger, an icon included, is the app's. To turn a caret
+ * while open, rotate it off the trigger's aria-expanded="true" (and the menu's
+ * data-side, if it should follow a flip). The `chevron` part is deprecated.
+ *
  * Attributes (positioning as Base UI's Menu.Positioner)
  *   open          reflects whether it's open; set or remove it (or .open) to open
  *                 or close it without a ruter:open-change event
@@ -66,9 +70,11 @@ const TYPEAHEAD_MS = 500
  * State
  *   data-state="open|closed" and open on <ruter-dropdown-menu>
  *   trigger: aria-expanded, data-popup-open while open, data-disabled while disabled
- *   content: data-open | data-closed, data-side, data-align (the requested ones),
- *            data-starting-style for a frame as it opens, data-ending-style while
- *            it animates closed
+ *   content: data-open | data-closed, data-starting-style for a frame as it opens,
+ *            data-ending-style while it animates closed
+ *   data-side and data-align on <ruter-dropdown-menu> and the content: the side and
+ *   alignment the content actually opened with, after any flip (side and align
+ *   until it first opens), as Base UI's.
  *   item:    data-highlighted while focused, data-disabled while disabled
  *
  *   The content leaves the top layer as soon as it closes, so an exit animation
@@ -102,7 +108,7 @@ export class RuterDropdownMenu extends HTMLElement {
   #uid = `ruter-dropdown-menu-${++counter}`
   #native = false
   #openAtPointerDown = null
-  #reposition = () => this.#placeFallback()
+  #reposition = () => this.#place()
   #observer = new MutationObserver(() => this.#sync())
   // The open state a toggle we asked for (or announced) is heading to: its
   // ruter:open-change has been sent already.
@@ -165,7 +171,7 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#setState(this.open)
 
     this.#applyOffsets()
-    this.#applyPlacement()
+    this.#setPlacement(this.side, this.align)
     this.#sync()
     this.#observer.observe(this, {
       subtree: true,
@@ -209,7 +215,7 @@ export class RuterDropdownMenu extends HTMLElement {
     this.removeEventListener("focusout", this.#onFocusOut)
     this.#observer.disconnect()
     this.#watchDismiss(false)
-    this.#stopFallback()
+    this.#stopTracking()
   }
 
   attributeChangedCallback(name) {
@@ -219,8 +225,7 @@ export class RuterDropdownMenu extends HTMLElement {
       return
     }
     if (name in OFFSETS) this.#applyOffsets()
-    this.#applyPlacement()
-    this.#placeFallback()
+    this.#place()
   }
 
   get side() {
@@ -316,6 +321,13 @@ export class RuterDropdownMenu extends HTMLElement {
     if (!open) for (const item of this.#ownItems()) item.removeAttribute("data-highlighted")
   }
 
+  #setPlacement(side, align) {
+    for (const el of [this, this.#content]) {
+      el.dataset.side = side
+      el.dataset.align = align
+    }
+  }
+
   // beforetoggle fires synchronously, so state is right straight after show()/hide().
   // It's also where toggles the browser starts on its own (popovertarget, light
   // dismiss, Escape) are announced: opening can still be refused, closing can't.
@@ -333,12 +345,16 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#watchDismiss(open)
     this.#setState(open)
     this.#animate(open)
+    if (!open) return
+    this.#setPlacement(this.side, this.align)
+    // The toggle event can come after the first paint; a frame callback can't.
+    requestAnimationFrame(() => this.#place())
   }
 
   #onToggle = (event) => {
     const open = event.newState === "open"
-    if (open) this.#startFallback()
-    else this.#stopFallback()
+    if (open) this.#startTracking()
+    else this.#stopTracking()
     this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-toggle", { bubbles: true, detail: { open } }))
   }
 
@@ -555,12 +571,6 @@ export class RuterDropdownMenu extends HTMLElement {
     }
   }
 
-  // The requested side and align, for styling (the theme positions from the attributes).
-  #applyPlacement() {
-    this.#content.dataset.side = this.side
-    this.#content.dataset.align = this.align
-  }
-
   // The theme places the content with margins from these; unset, its defaults apply.
   #applyOffsets() {
     for (const [attribute, property] of Object.entries(OFFSETS)) {
@@ -570,17 +580,58 @@ export class RuterDropdownMenu extends HTMLElement {
     }
   }
 
-  // Browsers without CSS anchor positioning: place the content in script.
-  #startFallback() {
-    if (anchorSupported) return
-    this.#placeFallback()
+  // While open, follow the trigger: place the content in script where CSS anchor
+  // positioning isn't supported, and keep data-side / data-align on whichever
+  // side and alignment it ended up with.
+  #startTracking() {
+    this.#place()
     addEventListener("scroll", this.#reposition, { passive: true, capture: true })
     addEventListener("resize", this.#reposition, { passive: true })
   }
 
-  #stopFallback() {
+  #stopTracking() {
     removeEventListener("scroll", this.#reposition, { capture: true })
     removeEventListener("resize", this.#reposition)
+  }
+
+  #place() {
+    if (!this.open) return this.#setPlacement(this.side, this.align)
+    this.#placeFallback()
+    this.#setPlacement(...this.#measure())
+  }
+
+  // The side and alignment the content is actually on, read off where it is,
+  // since anchor positioning doesn't say which of its fallbacks it used.
+  #measure() {
+    const t = this.#trigger.getBoundingClientRect()
+    const c = this.#content.getBoundingClientRect()
+    const style = getComputedStyle(this.#content)
+    const rtl = style.direction === "rtl"
+    const offset = parseFloat(style.getPropertyValue(OFFSETS["align-offset"])) || 0
+    let side
+    if (c.top >= t.bottom - 1) side = "bottom"
+    else if (c.bottom <= t.top + 1) side = "top"
+    else if (c.left >= t.right - 1) side = "right"
+    else if (c.right <= t.left + 1) side = "left"
+    else return [this.side, this.align]
+
+    // Report a logical side asked for as a logical side
+    if (this.side.startsWith("inline-") && (side === "left" || side === "right")) {
+      side = (side === "left") !== rtl ? "inline-start" : "inline-end"
+    }
+
+    // Each physical edge as [content, trigger]; align-offset moves the content
+    // away from the edge it's aligned to, so inward from either one.
+    const near = ([a, b]) => Math.abs(a - b) < 1
+    const vertical = side === "top" || side === "bottom"
+    const edges = vertical
+      ? { left: [c.left, t.left + offset], right: [c.right, t.right - offset], middle: [c.left + c.width / 2, t.left + t.width / 2] }
+      : { left: [c.top, t.top + offset], right: [c.bottom, t.bottom - offset], middle: [c.top + c.height / 2, t.top + t.height / 2] }
+    const first = vertical && rtl ? "right" : "left"
+    const last = first === "left" ? "right" : "left"
+    const fits = { start: near(edges[first]), center: near(edges.middle), end: near(edges[last]) }
+    const align = fits[this.align] ? this.align : (ALIGNS.find((a) => fits[a]) ?? this.align)
+    return [side, align]
   }
 
   #placeFallback() {
