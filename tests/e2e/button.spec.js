@@ -177,7 +177,8 @@ test("on a touch screen, hover looks don't stick after a tap; the press look sho
   const button = page.locator("ruter-button > button")
   const rest = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
   await button.tap()
-  expect(await button.evaluate((el) => el.matches(":hover"))).toBe(true)
+  // The tap's hover lands a moment later, after Chromium's fake mouse move.
+  await expect.poll(() => button.evaluate((el) => el.matches(":hover"))).toBe(true)
   expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rest)
   await context.close()
 })
