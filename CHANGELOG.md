@@ -4,6 +4,17 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-dropdown-menu>`: the content can open from any side of the trigger, with any alignment,
+  using Base UI's Menu.Positioner names. `side` is `top`, `right`, `bottom` (default), `left`,
+  `inline-start` or `inline-end`; `align` is `start` (default), `center` or `end`; `side-offset` and
+  `align-offset` take pixels (the gap stays 6px by default). The content still flips to the other side,
+  or the other alignment, when it would overflow, and the script fallback for browsers without CSS
+  anchor positioning handles every combination. Defaults are unchanged, so existing menus don't move.
+  `placement` still works as the old name for `align`, used when `align` is absent. The element also
+  has `side` and `align` properties.
+
 ## 0.10.0
 
 - `<ruter-panel>`: each panel can have its own width. Set `--ruter-panel-width` on the panel

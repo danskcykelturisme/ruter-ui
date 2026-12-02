@@ -1521,14 +1521,26 @@
     transform: rotate(180deg);
   }
 
-  /* The content is a popover in the top layer, placed under the
-     trigger by anchor positioning; it flips when it would overflow. */
+  /* The content is a popover in the top layer, placed by anchor positioning
+     (Base UI's Menu.Positioner API): side="top|right|bottom|left|inline-start|
+     inline-end" is the trigger's edge it opens from, align="start|center|end"
+     where along that edge, side-offset / align-offset (px, set by the element)
+     nudge it. It flips when it would overflow. The --_ruter-menu-* properties
+     are internal.                                                           */
   ruter-dropdown-menu [data-part="content"] {
+    --_ruter-dropdown-menu-side-offset: 6px;
+    --_ruter-dropdown-menu-align-offset: 0px;
+    --_ruter-menu-span-x: span-x-end;
+    --_ruter-menu-span-y: span-y-end;
+    --_ruter-menu-align-start: var(--_ruter-dropdown-menu-align-offset);
+    --_ruter-menu-align-end: 0px;
     box-sizing: border-box;
     inset: auto;
-    margin: 6px 0 0;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-inline, flip-block;
+    margin: 0;
+    margin-block-start: var(--_ruter-dropdown-menu-side-offset);
+    margin-inline: var(--_ruter-menu-align-start) var(--_ruter-menu-align-end);
+    position-area: bottom var(--_ruter-menu-span-x);
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     min-width: 190px;
     max-height: 70vh;
     overflow: auto;
@@ -1541,8 +1553,48 @@
     box-shadow: var(--ruter-shadow-2);
   }
 
-  ruter-dropdown-menu[placement="end"] [data-part="content"] {
-    position-area: block-end span-inline-start;
+  ruter-dropdown-menu[side="top"] [data-part="content"] {
+    margin-block: 0 var(--_ruter-dropdown-menu-side-offset);
+    position-area: top var(--_ruter-menu-span-x);
+  }
+
+  ruter-dropdown-menu:is([side="left"], [side="right"], [side="inline-start"], [side="inline-end"]) [data-part="content"] {
+    margin: 0;
+    margin-block: var(--_ruter-menu-align-start) var(--_ruter-menu-align-end);
+  }
+
+  ruter-dropdown-menu[side="left"] [data-part="content"] {
+    margin-right: var(--_ruter-dropdown-menu-side-offset);
+    position-area: left var(--_ruter-menu-span-y);
+  }
+
+  ruter-dropdown-menu[side="right"] [data-part="content"] {
+    margin-left: var(--_ruter-dropdown-menu-side-offset);
+    position-area: right var(--_ruter-menu-span-y);
+  }
+
+  ruter-dropdown-menu[side="inline-start"] [data-part="content"] {
+    margin-inline-end: var(--_ruter-dropdown-menu-side-offset);
+    position-area: x-start var(--_ruter-menu-span-y);
+  }
+
+  ruter-dropdown-menu[side="inline-end"] [data-part="content"] {
+    margin-inline-start: var(--_ruter-dropdown-menu-side-offset);
+    position-area: x-end var(--_ruter-menu-span-y);
+  }
+
+  ruter-dropdown-menu[align="center"] [data-part="content"] {
+    --_ruter-menu-span-x: span-all;
+    --_ruter-menu-span-y: span-all;
+    --_ruter-menu-align-start: 0px;
+  }
+
+  /* placement="end" is the old name for align="end" */
+  ruter-dropdown-menu:is([align="end"], [placement="end"]:not([align])) [data-part="content"] {
+    --_ruter-menu-span-x: span-x-start;
+    --_ruter-menu-span-y: span-y-start;
+    --_ruter-menu-align-start: 0px;
+    --_ruter-menu-align-end: var(--_ruter-dropdown-menu-align-offset);
   }
 
   ruter-dropdown-menu [data-part="content"]:popover-open {

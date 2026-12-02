@@ -265,3 +265,137 @@ test("masked icons stay visible in forced colours", async ({ page }) => {
     expect(before.equals(after), `${name} draws nothing in forced colours`).toBe(false)
   }
 })
+
+// side and align as Base UI's Menu.Positioner; the CSS anchor positioning and the
+// script fallback (for browsers without it) must place the content the same way.
+test.describe("positioning", () => {
+  const menu = (attributes) => `
+    <div style="position: fixed; left: 400px; top: 300px">
+      <ruter-dropdown-menu ${attributes}>
+        <button type="button" data-part="trigger" style="width: 100px; height: 40px">Ruter</button>
+        <div data-part="content">
+          <a data-part="item" href="#a">A</a>
+          <a data-part="item" href="#b">B</a>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+  `
+
+  const rects = (page) =>
+    page.evaluate(() => {
+      const box = (el) => {
+        const { left, right, top, bottom, width, height } = el.getBoundingClientRect()
+        return { left, right, top, bottom, width, height }
+      }
+      return {
+        t: box(document.querySelector("[data-part=trigger]")),
+        c: box(document.querySelector("[data-part=content]"))
+      }
+    })
+
+  // Expected content edges for each side and align, from the trigger (t) and content (c).
+  const sides = {
+    bottom: (t, c, gap) => ({ top: t.bottom + gap }),
+    top: (t, c, gap) => ({ bottom: t.top - gap }),
+    right: (t, c, gap) => ({ left: t.right + gap }),
+    left: (t, c, gap) => ({ right: t.left - gap }),
+    "inline-end": (t, c, gap) => ({ left: t.right + gap }),
+    "inline-start": (t, c, gap) => ({ right: t.left - gap })
+  }
+  const aligns = {
+    start: (t, c, vertical, shift) => (vertical ? { left: t.left + shift } : { top: t.top + shift }),
+    center: (t, c, vertical) =>
+      vertical ? { left: t.left + (t.width - c.width) / 2 } : { top: t.top + (t.height - c.height) / 2 },
+    end: (t, c, vertical, shift) => (vertical ? { right: t.right - shift } : { bottom: t.bottom - shift })
+  }
+
+  for (const mode of ["anchor positioning", "script fallback"]) {
+    test.describe(mode, () => {
+      const fallback = mode === "script fallback"
+      if (fallback) {
+        // Chrome anchors a popover to its invoker by itself, so turn the theme's
+        // position-area off too, or it would place the content before the script.
+        test.beforeEach(async ({ page }) => {
+          await page.addInitScript(() => {
+            const supports = CSS.supports.bind(CSS)
+            CSS.supports = (...args) => !String(args[0]).includes("anchor") && supports(...args)
+            addEventListener("DOMContentLoaded", () => {
+              const style = document.createElement("style")
+              style.textContent = "[data-part=content] { position-area: none !important }"
+              document.head.append(style)
+            })
+          })
+        })
+      }
+
+      // Opens the menu and, for the fallback, waits for the script to place it.
+      const open = async (page) => {
+        await page.locator("[data-part=trigger]").click()
+        const placed = () => page.locator("[data-part=content]").evaluate((el) => el.style.left !== "")
+        if (fallback) await expect.poll(placed).toBe(true)
+      }
+
+      for (const side of Object.keys(sides)) {
+        for (const align of Object.keys(aligns)) {
+          test(`side="${side}" align="${align}"`, async ({ page }) => {
+            await mount(page, menu(`side="${side}" align="${align}"`))
+            await open(page)
+            const { t, c } = await rects(page)
+            const vertical = side === "top" || side === "bottom"
+            const expected = { ...sides[side](t, c, 6), ...aligns[align](t, c, vertical, 0) }
+            for (const [edge, value] of Object.entries(expected)) expect(c[edge], edge).toBeCloseTo(value, 0)
+          })
+        }
+      }
+
+      test("side-offset and align-offset", async ({ page }) => {
+        await mount(page, menu(`side="left" align="end" side-offset="12" align-offset="8"`))
+        await open(page)
+        const { t, c } = await rects(page)
+        expect(c.right).toBeCloseTo(t.left - 12, 0)
+        expect(c.bottom).toBeCloseTo(t.bottom - 8, 0)
+      })
+
+      test('placement="end" still aligns to the end', async ({ page }) => {
+        await mount(page, menu(`placement="end"`))
+        await open(page)
+        const { t, c } = await rects(page)
+        expect(c.top).toBeCloseTo(t.bottom + 6, 0)
+        expect(c.right).toBeCloseTo(t.right, 0)
+      })
+
+      test("flips to the other side when it would overflow", async ({ page }) => {
+        await mount(page, menu(`side="top"`).replace("top: 300px", "top: 8px"))
+        await open(page)
+        const { t, c } = await rects(page)
+        expect(c.top).toBeCloseTo(t.bottom + 6, 0)
+      })
+
+      test("inline-start and start follow the direction", async ({ page }) => {
+        await mount(page, menu(`side="inline-start" align="start"`).replace("<div ", '<div dir="rtl" '))
+        await page.evaluate(() => (document.documentElement.dir = "rtl"))
+        await open(page)
+        const { t, c } = await rects(page)
+        expect(c.left).toBeCloseTo(t.right + 6, 0)
+        expect(c.top).toBeCloseTo(t.top, 0)
+
+        await page.keyboard.press("Escape")
+        await page.locator("ruter-dropdown-menu").evaluate((el) => (el.side = "bottom"))
+        await open(page)
+        // The fallback re-places it once open, from where it was last time
+        const endGap = async () => {
+          const { t, c } = await rects(page)
+          return c.right - t.right
+        }
+        await expect.poll(endGap).toBeCloseTo(0, 0)
+      })
+
+      test(`is placed by ${fallback ? "the script" : "CSS"}`, async ({ page }) => {
+        await mount(page, menu(""))
+        await open(page)
+        const left = await page.locator("[data-part=content]").evaluate((el) => el.style.left)
+        expect(left !== "").toBe(fallback)
+      })
+    })
+  }
+})
