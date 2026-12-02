@@ -49,7 +49,7 @@ Prototype.
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
 | `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
-| `<ruter-dropdown-menu>` | `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
+| `<ruter-dropdown-menu>` | `open`, `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:open-change`, `ruter:open-change-complete`, `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
 | `<ruter-select>` | `size`, `variant`, `shape` (CSS only) | native `change` |
@@ -233,8 +233,12 @@ the start). The header lays out an optional `icon` (dot, icon or thumbnail) befo
 `action` after it. A `link` part stretches over the card, so the card is one link with one accessible name;
 other links and buttons inside stay clickable above it.
 
-`<ruter-dropdown-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
-navigation and keeps links behaving as links. Its trigger can be any element; one that isn't a `<button>` gets
+`<ruter-dropdown-menu>` with links among its items is a disclosure (a button plus a list of links), not an ARIA
+`menu`: that fits site navigation and keeps links behaving as links. When no item is a link it's a menu of actions:
+the content gets `role="menu"`, items `role="menuitem"` and the trigger `aria-haspopup="menu"`. Items with
+`data-close-on-click="false"` keep it open, and typing moves to the next item starting with what's typed. Before
+it opens or closes it fires a cancelable `ruter:open-change` with `{ open, reason }`, as Base UI's Menu (a click
+outside is the browser's own light dismiss, so that one can't be cancelled). Its trigger can be any element; one that isn't a `<button>` gets
 `role="button"` and `tabindex="0"` and opens on Enter and Space, but a real button is still the better choice. Its content stays hidden until the element upgrades, so keep
 the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu).
 

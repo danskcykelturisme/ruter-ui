@@ -399,3 +399,365 @@ test.describe("positioning", () => {
     })
   }
 })
+
+// Base UI's conventions: state attributes, the animation lifecycle, cancelable
+// ruter:open-change with a reason, typeahead, per-item close, menu roles.
+test.describe("state attributes", () => {
+  test("data-open / data-closed, data-popup-open, the open attribute and data-side / data-align", async ({ page }) => {
+    const menu = page.locator("ruter-dropdown-menu")
+    const trigger = page.locator('[data-part="trigger"]')
+    const content = page.locator('[data-part="content"]')
+
+    await expect(content).toHaveAttribute("data-closed", "")
+    await expect(content).not.toHaveAttribute("data-open")
+    await expect(trigger).not.toHaveAttribute("data-popup-open")
+    await expect(menu).not.toHaveAttribute("open")
+    await expect(content).toHaveAttribute("data-side", "bottom")
+    await expect(content).toHaveAttribute("data-align", "start")
+
+    await trigger.click()
+    await expect(content).toHaveAttribute("data-open", "")
+    await expect(content).not.toHaveAttribute("data-closed")
+    await expect(trigger).toHaveAttribute("data-popup-open", "")
+    await expect(menu).toHaveAttribute("open", "")
+
+    await menu.evaluate((el) => el.setAttribute("side", "top"))
+    await menu.evaluate((el) => el.setAttribute("placement", "end"))
+    await expect(content).toHaveAttribute("data-side", "top")
+    await expect(content).toHaveAttribute("data-align", "end")
+
+    await page.keyboard.press("Escape")
+    await expect(content).toHaveAttribute("data-closed", "")
+    await expect(trigger).not.toHaveAttribute("data-popup-open")
+    await expect(menu).not.toHaveAttribute("open")
+  })
+
+  test("data-highlighted follows focus", async ({ page }) => {
+    await page.locator('[data-part="trigger"]').focus()
+    await page.keyboard.press("ArrowDown")
+    const national = page.getByRole("link", { name: "National" })
+    const regional = page.getByRole("link", { name: "Regional" })
+    await expect(national).toHaveAttribute("data-highlighted", "")
+    await page.keyboard.press("ArrowDown")
+    await expect(regional).toHaveAttribute("data-highlighted", "")
+    await expect(national).not.toHaveAttribute("data-highlighted")
+    await page.keyboard.press("Escape")
+    await expect(regional).not.toHaveAttribute("data-highlighted")
+  })
+
+  test("data-disabled on disabled items and the trigger, kept up to date", async ({ page }) => {
+    const trigger = page.locator('[data-part="trigger"]')
+    const item = (name) => page.locator('[data-part="item"]', { hasText: name })
+    await expect(item("Disabled")).toHaveAttribute("data-disabled", "")
+    await expect(item("National")).not.toHaveAttribute("data-disabled")
+    await expect(trigger).not.toHaveAttribute("data-disabled")
+    await trigger.evaluate((el) => el.setAttribute("aria-disabled", "true"))
+    await expect(trigger).toHaveAttribute("data-disabled", "")
+    await trigger.evaluate((el) => el.removeAttribute("aria-disabled"))
+    await expect(trigger).not.toHaveAttribute("data-disabled")
+  })
+})
+
+test.describe("animation", () => {
+  test("data-starting-style for the first frame, data-ending-style while it fades out, then ruter:open-change-complete", async ({
+    page
+  }) => {
+    const events = await recordEvents(page, "ruter:open-change-complete")
+    const content = page.locator('[data-part="content"]')
+
+    const atOpen = await page.evaluate(() => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      menu.show()
+      return menu.content.hasAttribute("data-starting-style")
+    })
+    expect(atOpen).toBe(true)
+    await expect(content).not.toHaveAttribute("data-starting-style")
+    await expect.poll(events).toEqual([{ open: true }])
+    await expect(content).toHaveCSS("opacity", "1")
+
+    // Closing: still on screen and fading while data-ending-style is set
+    const atClose = await page.evaluate(async () => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      menu.hide()
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const content = menu.content
+      return {
+        ending: content.hasAttribute("data-ending-style"),
+        open: menu.open,
+        display: getComputedStyle(content).display,
+        animating: content.getAnimations().length > 0
+      }
+    })
+    expect(atClose).toEqual({ ending: true, open: false, display: "grid", animating: true })
+    await expect.poll(events).toEqual([{ open: true }, { open: false }])
+    await expect(content).not.toHaveAttribute("data-ending-style")
+    await expect(content).toBeHidden()
+  })
+
+  test("re-opening while it closes cancels the close", async ({ page }) => {
+    const events = await recordEvents(page, "ruter:open-change-complete")
+    await page.locator('[data-part="trigger"]').click()
+    await expect.poll(events).toEqual([{ open: true }])
+
+    await page.evaluate(async () => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      menu.hide()
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      menu.show()
+    })
+    const content = page.locator('[data-part="content"]')
+    await expect(content).not.toHaveAttribute("data-ending-style")
+    await expect(content).toHaveAttribute("data-open", "")
+    await expect.poll(events).toEqual([{ open: true }, { open: true }])
+    await expect(content).toHaveCSS("opacity", "1")
+  })
+
+  test("with reduced motion it completes at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const events = await recordEvents(page, "ruter:open-change-complete")
+    await page.locator('[data-part="trigger"]').click()
+    await expect.poll(events).toEqual([{ open: true }])
+    await page.keyboard.press("Escape")
+    await expect.poll(events).toEqual([{ open: true }, { open: false }])
+    await expect(page.locator('[data-part="content"]')).toBeHidden()
+  })
+})
+
+test.describe("ruter:open-change", () => {
+  const reasons = (events) => async () => (await events()).map(({ open, reason }) => `${open}:${reason}`)
+
+  test("says why: trigger-press, list-navigation, item-press, escape-key, focus-out, imperative-action", async ({ page }) => {
+    const events = await recordEvents(page, "ruter:open-change")
+    const trigger = page.locator('[data-part="trigger"]')
+
+    await trigger.click()
+    await trigger.click()
+    await trigger.focus()
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Escape")
+    await trigger.click()
+    await page.getByRole("link", { name: "Regional" }).click()
+    await trigger.focus()
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("Tab")
+    await page.evaluate(() => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      menu.show()
+      menu.toggle()
+    })
+
+    await expect.poll(reasons(events)).toEqual([
+      "true:trigger-press",
+      "false:trigger-press",
+      "true:list-navigation",
+      "false:escape-key",
+      "true:trigger-press",
+      "false:item-press",
+      "true:list-navigation",
+      "false:focus-out",
+      "true:imperative-action",
+      "false:imperative-action"
+    ])
+  })
+
+  test("a click outside closes it with outside-press, which can't be cancelled", async ({ page }) => {
+    await page.evaluate(() => {
+      window.__cancelable = []
+      document.addEventListener("ruter:open-change", (e) => {
+        window.__cancelable.push(`${e.detail.reason}:${e.cancelable}`)
+        if (e.detail.reason !== "trigger-press") e.preventDefault()
+      })
+    })
+    await page.locator('[data-part="trigger"]').click()
+    await page.locator("#after").click()
+    await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "closed")
+    expect(await page.evaluate(() => window.__cancelable)).toEqual(["trigger-press:true", "outside-press:false"])
+  })
+
+  test("preventDefault() keeps it as it is", async ({ page }) => {
+    const menu = page.locator("ruter-dropdown-menu")
+    const trigger = page.locator('[data-part="trigger"]')
+    const toggles = await recordEvents(page, "ruter:dropdown-menu-toggle")
+    const selects = await recordEvents(page, "ruter:dropdown-menu-select")
+    await page.evaluate(() => {
+      window.__refuse = true
+      document.addEventListener("ruter:open-change", (e) => window.__refuse && e.preventDefault())
+    })
+
+    // Opening: the native trigger, arrow keys, show()
+    await trigger.click()
+    await trigger.press("ArrowDown")
+    await menu.evaluate((el) => el.show())
+    await expect(menu).toHaveAttribute("data-state", "closed")
+    await expect(trigger).toBeFocused()
+
+    await page.evaluate(() => (window.__refuse = false))
+    await trigger.click()
+    await expect(menu).toHaveAttribute("data-state", "open")
+    await page.evaluate(() => (window.__refuse = true))
+
+    // Closing: the trigger, Escape, an item, tabbing out, hide()
+    await trigger.click()
+    await page.getByRole("link", { name: "National" }).focus()
+    await page.keyboard.press("Escape")
+    await page.getByRole("link", { name: "Regional" }).click()
+    await page.getByRole("link", { name: "Regional" }).focus()
+    await page.keyboard.press("Tab")
+    await menu.evaluate((el) => el.hide())
+    await expect(menu).toHaveAttribute("data-state", "open")
+    await expect(page.locator('[data-part="content"]')).toBeVisible()
+    expect(await toggles()).toEqual([{ open: true }])
+    expect(await selects()).toEqual([{ item: "Regional" }])
+  })
+
+  test("a trigger that isn't a button can be refused too", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-dropdown-menu>
+        <span data-part="trigger">Ruter</span>
+        <div data-part="content"><a data-part="item" href="#a">A</a></div>
+      </ruter-dropdown-menu>`
+    )
+    await page.evaluate(() => document.addEventListener("ruter:open-change", (e) => e.preventDefault()))
+    const trigger = page.locator('[data-part="trigger"]')
+    await trigger.click()
+    await trigger.press("Enter")
+    await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "closed")
+  })
+
+  test("the app's own open attribute and property change it without asking", async ({ page }) => {
+    const events = await recordEvents(page, "ruter:open-change")
+    const menu = page.locator("ruter-dropdown-menu")
+    const content = page.locator('[data-part="content"]')
+
+    await menu.evaluate((el) => el.setAttribute("open", ""))
+    await expect(content).toBeVisible()
+    await expect(menu).toHaveAttribute("data-state", "open")
+    await menu.evaluate((el) => el.removeAttribute("open"))
+    await expect(menu).toHaveAttribute("data-state", "closed")
+    await menu.evaluate((el) => (el.open = true))
+    await expect(menu).toHaveAttribute("open", "")
+    await expect(menu).toHaveAttribute("data-state", "open")
+    await menu.evaluate((el) => (el.open = false))
+    await expect(content).toBeHidden()
+    expect(await events()).toEqual([])
+  })
+
+  test("open in the markup starts it open", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-dropdown-menu open>
+        <button type="button" data-part="trigger">Ruter</button>
+        <div data-part="content"><a data-part="item" href="#a">A</a></div>
+      </ruter-dropdown-menu>`
+    )
+    await expect(page.locator('[data-part="content"]')).toBeVisible()
+    await expect(page.locator('[data-part="trigger"]')).toHaveAttribute("aria-expanded", "true")
+  })
+})
+
+test.describe("typeahead", () => {
+  test.beforeEach(async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-dropdown-menu>
+        <button type="button" data-part="trigger">Frugt</button>
+        <div data-part="content">
+          <button type="button" data-part="item">Apple</button>
+          <button type="button" data-part="item">Banana</button>
+          <button type="button" data-part="item" disabled>Bilberry</button>
+          <button type="button" data-part="item">Blueberry</button>
+          <button type="button" data-part="item" data-label="Cherry"><span>*</span> Kirsebær</button>
+        </div>
+      </ruter-dropdown-menu>`
+    )
+    await page.locator('[data-part="trigger"]').focus()
+    await page.keyboard.press("ArrowDown")
+  })
+
+  test("moves to the next item starting with what was typed", async ({ page }) => {
+    const item = (name) => page.locator('[data-part="item"]', { hasText: name })
+    await page.keyboard.type("bl")
+    await expect(item("Blueberry")).toBeFocused()
+
+    await page.waitForTimeout(600)
+    await page.keyboard.press("b") // a new search from the next item, wrapping round
+    await expect(item("Banana")).toBeFocused()
+    await page.keyboard.press("b") // the same letter again: the next with it, skipping the disabled one
+    await expect(item("Blueberry")).toBeFocused()
+
+    await page.waitForTimeout(600)
+    await page.keyboard.press("c") // data-label
+    await expect(item("Kirsebær")).toBeFocused()
+
+    await page.waitForTimeout(600)
+    await page.keyboard.press("z") // no match: stays
+    await expect(item("Kirsebær")).toBeFocused()
+    await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "open")
+  })
+
+  test("Space still presses the item when nothing is being typed", async ({ page }) => {
+    const selects = await recordEvents(page, "ruter:dropdown-menu-select")
+    await page.keyboard.press(" ")
+    await expect.poll(selects).toEqual([{ item: "Apple" }])
+  })
+})
+
+test("an item with data-close-on-click=false leaves it open", async ({ page }) => {
+  await mount(
+    page,
+    `<ruter-dropdown-menu>
+      <button type="button" data-part="trigger">Lag</button>
+      <div data-part="content">
+        <button type="button" data-part="item" data-close-on-click="false">Vis højdekurver</button>
+        <button type="button" data-part="item">Luk</button>
+      </div>
+    </ruter-dropdown-menu>`
+  )
+  const selects = await recordEvents(page, "ruter:dropdown-menu-select")
+  const menu = page.locator("ruter-dropdown-menu")
+  await page.locator('[data-part="trigger"]').click()
+  await page.getByRole("menuitem", { name: "Vis højdekurver" }).click()
+  await expect(menu).toHaveAttribute("data-state", "open")
+  await page.getByRole("menuitem", { name: "Luk" }).click()
+  await expect(menu).toHaveAttribute("data-state", "closed")
+  await expect.poll(selects).toEqual([{ item: "Vis højdekurver" }, { item: "Luk" }])
+})
+
+test.describe("menu or navigation", () => {
+  test("links keep disclosure semantics: no menu roles", async ({ page }) => {
+    await expect(page.locator('[data-part="content"]')).not.toHaveAttribute("role")
+    await expect(page.locator('[data-part="item"]').first()).not.toHaveAttribute("role")
+    await expect(page.locator('[data-part="trigger"]')).not.toHaveAttribute("aria-haspopup")
+  })
+
+  test("actions only make an ARIA menu, keeping roles the markup has", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-dropdown-menu>
+        <button type="button" data-part="trigger">Download</button>
+        <div data-part="content">
+          <button type="button" data-part="item">GPX</button>
+          <div data-part="separator"></div>
+          <button type="button" data-part="item" role="menuitemcheckbox" aria-checked="true">KML</button>
+        </div>
+      </ruter-dropdown-menu>`
+    )
+    const trigger = page.locator('[data-part="trigger"]')
+    const content = page.locator('[data-part="content"]')
+    await expect(content).toHaveAttribute("role", "menu")
+    await expect(page.locator('[data-part="separator"]')).toHaveAttribute("role", "separator")
+    await expect(trigger).toHaveAttribute("aria-haspopup", "menu")
+    await trigger.click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "GPX" })).toBeVisible()
+    await expect(page.getByRole("menuitemcheckbox", { name: "KML" })).toBeVisible()
+
+    // A link added later makes it navigation again
+    await content.evaluate((el) => el.insertAdjacentHTML("beforeend", '<a data-part="item" href="#print">Print</a>'))
+    await expect(content).not.toHaveAttribute("role")
+    await expect(page.locator('[data-part="item"]').first()).not.toHaveAttribute("role")
+    await expect(page.locator('[data-part="item"]').nth(1)).toHaveAttribute("role", "menuitemcheckbox")
+    await expect(trigger).not.toHaveAttribute("aria-haspopup")
+  })
+})
