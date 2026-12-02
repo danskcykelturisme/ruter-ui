@@ -4,6 +4,10 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- Icons: `settings-2` (two sliders, for a filter or settings button).
+
 ## 0.11.1
 
 - `<ruter-toggle-group>`: a group of tabs (`<button role="tab">` items, selected with `aria-selected`) is left
