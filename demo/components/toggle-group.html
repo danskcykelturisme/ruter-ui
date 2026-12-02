@@ -116,7 +116,8 @@
       <tr><td><code>ruter:value-change</code></td><td><code>{ value, reason: "trigger-press" }</code>. Cancelable, fired before a press changes the value. Not fired when the app writes <code>value</code> or an item's <code>aria-pressed</code>.</td></tr>
       </tbody>
     </table>
-    <p>The element only acts when every item is a <code>&lt;button&gt;</code> outside a form, and gives the group <code>role="group"</code>
+    <p>The element only acts when every item is a <code>&lt;button&gt;</code> outside a form with no role other than <code>button</code>,
+    so links, radios, forms and tabs (<code>role="tab"</code>) are left to their own state. It gives the group <code>role="group"</code>
     unless it has a role. One item is in the tab order (the last focused, else the pressed one, else the first enabled); the arrow keys,
     Home and End move focus without pressing. Writing <code>aria-pressed</code> yourself still works: the element takes it as the new value.</p>
     <p>An item is on when it carries <code>aria-current</code> (links), <code>aria-pressed="true"</code> (toggle buttons),

@@ -4,6 +4,14 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-toggle-group>`: a group of tabs (`<button role="tab">` items, selected with `aria-selected`) is left
+  alone, as links, radios and forms are. Since 0.11.0 the element pressed them too, so a tab got
+  `aria-pressed`, which has no place on a tab, and the theme showed the pressed tab and the selected one both
+  on once the app moved the selection itself (arrow keys, or from code); it also moved the tab stop to the
+  first tab. Only `<button>`s outside a form whose role, if any, is `button` are pressed now.
+
 ## 0.11.0
 
 - `<ruter-dropdown-menu>`: the content can open from any side of the trigger, with any alignment,

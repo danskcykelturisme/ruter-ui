@@ -267,7 +267,7 @@ Pills and toggle-group items are "on" when they carry `aria-current` (links), `a
 reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
 
 `<ruter-toggle-group>` styles any of those without JavaScript. When every item is a `<button>` outside a form,
-the element also presses them, as Base UI's ToggleGroup does: one at a time (pressing the pressed one unpresses
+with no role other than `button`, the element also presses them, as Base UI's ToggleGroup does: one at a time (pressing the pressed one unpresses
 it, leaving none) or, with `multiple`, independently. `value` holds the pressed items' values (an item's `value`
 attribute, else `data-value`) space-separated and reflects; without it the items' `aria-pressed="true"` is the
 initial value, so server-rendered state wins. A press fires a cancelable `ruter:value-change { value, reason }`
@@ -275,7 +275,8 @@ before it applies; writing `value` (attribute or `.value` array), or an item's `
 Items get `data-pressed` beside `aria-pressed` and `data-disabled` when disabled, the root `role="group"` (unless it
 has a role), `data-orientation`, `data-multiple` and `data-disabled`. One item is in the tab order; the arrow
 keys of the `orientation`, Home and End move focus without pressing, wrapping unless `loop-focus="false"`.
-With links, radios or one form per option it does nothing, so flipping their state stays native or the server's.
+With links, radios, one form per option or tabs (`role="tab"` items, selected with `aria-selected`) it does nothing,
+so their state stays native, the server's or the app's.
 
 `<ruter-card>` takes `variant="surface|outline|muted"` (default `surface`: filled, bordered, a shadow),
 `size="sm|md|lg"` (padding and title size, not a control height) and `orientation="horizontal"` (media at

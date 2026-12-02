@@ -2,7 +2,7 @@
  * <ruter-toggle-group> — a set of options in one track. The theme styles it
  * without JavaScript, whatever the items are (links, toggle buttons, labelled
  * radios, one form per option). When every item is a <button> outside a form,
- * the element adds the behaviour of Base UI's ToggleGroup: pressing, one
+ * with no role other than `button`, the element adds the behaviour of Base UI's ToggleGroup: pressing, one
  * pressed at a time unless `multiple`, and arrow-key focus between items.
  *
  *   <ruter-toggle-group aria-label="Sprog" value="da">
@@ -11,8 +11,8 @@
  *     <button type="button" data-part="item" value="de">DE</button>
  *   </ruter-toggle-group>
  *
- * With links, radios or forms as items it does nothing: their native state is
- * the state, as before.
+ * With links, radios, forms or tabs (role="tab", selected with aria-selected)
+ * as items it does nothing: their own state is the state, as before.
  *
  * Attributes
  *   value        space-separated values of the pressed items (reflects .value).
@@ -141,11 +141,13 @@ export class RuterToggleGroup extends HTMLElement {
     if (this.isConnected) this.#sync()
   }
 
-  // The items this element drives: all of them, when every one is a <button>
-  // outside a form. Otherwise none, and the group is left as it is.
+  // The items this element drives: all of them, when every one is a toggle
+  // button, i.e. a <button> outside a form whose role, if it has one, is button.
+  // Otherwise none, and the group is left as it is: a tab, say, is a <button>
+  // but is selected with aria-selected, and aria-pressed has no place on it.
   #buttons() {
     const items = this.items
-    if (!items.length || !items.every((item) => item.localName === "button" && !item.form)) return []
+    if (!items.length || !items.every(isToggleButton)) return []
     return items
   }
 
@@ -347,4 +349,9 @@ function setAttr(el, name, value) {
 
 function setData(el, name, value) {
   setAttr(el, `data-${name}`, value)
+}
+
+function isToggleButton(item) {
+  const role = item.getAttribute("role")
+  return item.localName === "button" && !item.form && (role === null || role === "button")
 }
