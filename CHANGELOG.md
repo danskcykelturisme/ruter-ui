@@ -108,6 +108,20 @@ API: changing or removing any of them is a major version.
 - `<ruter-taxonomy-layer>`: `ruter:feature-select` has a `reason`: `feature-press` for a click,
   `imperative-action` for `.select()` / `.clearSelection()`, `none` when the app writes `selected`. Clicking the
   road that is already selected no longer leaves its click details behind for the next selection made in code.
+- `<ruter-toggle-group>` is now a registered element with optional behaviour after Base UI's
+  ToggleGroup. When every item is a `<button>` outside a form it presses them: one at a time
+  (pressing the pressed one unpresses it, leaving none) or, with `multiple`, independently. New
+  attributes `value` (the pressed items' values, space-separated; reflects, and `.value` is the array),
+  `multiple`, `orientation` (`horizontal` | `vertical`, which also lays the track out in a column),
+  `disabled` and `loop-focus` (`"false"` stops the arrow keys at the ends). Without `value`, the
+  items' `aria-pressed="true"` is the initial value. A press fires the new cancelable
+  `ruter:value-change { value, reason: "trigger-press" }` before it applies; writing `value` or an
+  item's `aria-pressed` applies without it, so apps that flip `aria-pressed` themselves keep working.
+  New state attributes: `data-pressed` and `data-disabled` on items; `data-orientation`,
+  `data-multiple` and `data-disabled` on the root, which also gets `role="group"` unless it has a
+  role. One item is in the tab order and the arrow keys, Home and End move focus. Groups of links,
+  radios or forms are left as they were: CSS only. Flipping `aria-pressed` in app code for a group
+  of toggle buttons is now unnecessary (deprecated in the docs, still supported).
 
 ## 0.10.0
 
