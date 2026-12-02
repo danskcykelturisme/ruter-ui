@@ -85,8 +85,6 @@
     --ruter-shadow-1: 0 1px 2px rgb(18 41 29 / 0.06), 0 4px 12px -6px rgb(18 41 29 / 0.2);
     --ruter-shadow-2: 0 2px 4px rgb(18 41 29 / 0.06), 0 18px 40px -16px rgb(18 41 29 / 0.28);
     --ruter-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ruter-press-scale: 0.97;     /* a control shrinks this much while pressed */
-    --ruter-press-duration: 0.1s;
 
     /* Cards: media size beside (orientation="horizontal") or above the body */
     --ruter-card-media-width: 10rem;
@@ -328,7 +326,6 @@
   }
 
   ruter-toggle-group {
-    position: relative; /* the items' offsetParent, for the sliding highlight */
     display: inline-flex;
   }
 
@@ -848,7 +845,6 @@
     color: var(--_ruter-button-fg);
     cursor: pointer;
     transform-origin: left center;
-    transition: scale var(--ruter-press-duration) var(--ruter-ease-out);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -882,11 +878,6 @@
   ruter-map[data-state="locked"] > [data-part="lock-scrim"]:active ~ [data-part="lock"] [data-part="lock-icon"] {
     background-color: var(--_ruter-button-hover-bg);
     border-color: var(--_ruter-button-hover-border);
-  }
-
-  ruter-map > [data-part="lock"]:active,
-  ruter-map[data-state="locked"] > [data-part="lock-scrim"]:active ~ [data-part="lock"] {
-    scale: var(--ruter-press-scale);
   }
 
   ruter-map > [data-part="lock"]:focus-visible [data-part="lock-icon"] {
@@ -1319,8 +1310,7 @@
     border: 1px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius);
     cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s, color 0.15s,
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -1355,11 +1345,6 @@
     color: var(--_ruter-button-hover-fg);
     border-color: var(--_ruter-button-hover-border);
     background: var(--_ruter-button-hover-bg);
-  }
-
-  /* Pressed, it gives a little under the finger, at once */
-  ruter-button > :is(button, a):active:not(:disabled, [aria-disabled="true"]) {
-    scale: var(--ruter-press-scale);
   }
 
   ruter-button > :is(button, a):focus-visible {
@@ -1423,8 +1408,7 @@
     border: 1px solid var(--_ruter-button-border);
     border-radius: var(--ruter-radius-pill);
     cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s, color 0.15s,
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -1440,7 +1424,6 @@
     color: var(--_ruter-button-hover-fg);
     border-color: var(--_ruter-button-hover-border);
     background: var(--_ruter-button-hover-bg);
-    scale: var(--ruter-press-scale);
   }
 
   ruter-pills [data-part="item"]:is(:focus-visible, :has(> input:focus-visible)) {
@@ -1493,11 +1476,6 @@
 
   ruter-button-group ruter-button > :is(button, a):not(:focus-visible) {
     box-shadow: none;
-  }
-
-  /* Joined buttons don't give when pressed: their shared borders would part */
-  ruter-button-group ruter-button > :is(button, a):active:not(:disabled, [aria-disabled="true"]) {
-    scale: none;
   }
 
   ruter-button-group ruter-button > :is(button, a):is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
@@ -1588,8 +1566,7 @@
     border: 0;
     border-radius: var(--ruter-radius-pill);
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s,
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
+    transition: background-color 0.15s, color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -1601,10 +1578,6 @@
 
   ruter-toggle-group [data-part="item"]:active {
     background: color-mix(in srgb, var(--ruter-surface) 90%, transparent);
-  }
-
-  ruter-toggle-group [data-part="item"]:active:not(:disabled, [aria-disabled="true"], [data-disabled], :has(> input:disabled)) {
-    scale: var(--ruter-press-scale);
   }
 
   ruter-toggle-group [data-part="item"]:is(:focus-visible, :has(> input:focus-visible)) {
@@ -1621,57 +1594,6 @@
     ) {
     color: var(--ruter-on-accent);
     background: var(--ruter-accent);
-  }
-
-  /* With JavaScript, one highlight on the track slides to the item that's on
-     (the element sets data-indicator and places it under that item); the
-     item's text turns as it arrives. Without, each item fills on its own, as
-     above. It gives a little while its item is pressed. */
-  ruter-toggle-group[data-indicator] {
-    isolation: isolate;
-  }
-
-  ruter-toggle-group[data-indicator]::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    left: 0;
-    width: var(--_ruter-toggle-group-indicator-width);
-    height: var(--_ruter-toggle-group-indicator-height);
-    translate: var(--_ruter-toggle-group-indicator-x) var(--_ruter-toggle-group-indicator-y);
-    background: var(--ruter-accent);
-    border-radius: var(--ruter-radius-pill);
-    transition: var(--_ruter-toggle-group-indicator-transition,
-      translate 0.25s var(--ruter-ease-out),
-      width 0.25s var(--ruter-ease-out),
-      height 0.25s var(--ruter-ease-out),
-      scale var(--ruter-press-duration) var(--ruter-ease-out));
-  }
-
-  ruter-toggle-group[data-indicator]:has([data-part="item"]:is(
-      [aria-current]:not([aria-current="false"]),
-      [aria-pressed="true"],
-      [aria-selected="true"],
-      [data-state="on"],
-      :has(> input:checked)
-    ):active:not(:disabled, [aria-disabled="true"], [data-disabled]))::before {
-    scale: var(--ruter-press-scale);
-  }
-
-  ruter-toggle-group[data-indicator] [data-part="item"] {
-    transition: background-color 0.15s, color 0.25s var(--ruter-ease-out),
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
-  }
-
-  ruter-toggle-group[data-indicator] [data-part="item"]:is(
-      [aria-current]:not([aria-current="false"]),
-      [aria-pressed="true"],
-      [aria-selected="true"],
-      [data-state="on"],
-      :has(> input:checked)
-    ) {
-    background: transparent;
   }
 
   ruter-toggle-group [data-part="item"]:is(:disabled, [aria-disabled="true"], [data-disabled], :has(> input:disabled)) {
@@ -1714,7 +1636,6 @@
     background: currentColor;
     mask: no-repeat center / 100%;
     mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
-    transition: transform 0.2s var(--ruter-ease-out);
   }
 
   ruter-dropdown-menu[data-state="open"] [data-part="chevron"] {
@@ -1805,68 +1726,19 @@
     gap: 2px;
   }
 
-  /* It grows out of the trigger as it fades in, and shrinks back into it as
-     it fades out: scaled from the corner or edge nearest the trigger, by the
-     side and alignment it opened with (data-side, data-align). The element
-     sets data-starting-style for the first frame of opening and
-     data-ending-style while it closes; a closed popover leaves the top layer
-     at once, so display and overlay transition discretely to keep it on
-     screen while it goes. */
+  /* It fades in and out. The element sets data-starting-style for the
+     first frame of opening and data-ending-style while it closes; a closed
+     popover leaves the top layer at once, so display and overlay transition
+     discretely to keep it on screen while it fades. */
   ruter-dropdown-menu [data-part="content"] {
-    --_ruter-menu-origin-x: left;
-    --_ruter-menu-origin-y: top;
-    transform-origin: var(--_ruter-menu-origin-x) var(--_ruter-menu-origin-y);
     transition:
       opacity 0.15s var(--ruter-ease-out),
-      scale 0.15s var(--ruter-ease-out),
       display 0.15s allow-discrete,
       overlay 0.15s allow-discrete;
   }
 
   ruter-dropdown-menu [data-part="content"]:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    scale: 0.96;
-  }
-
-  ruter-dropdown-menu [data-part="content"][data-side="top"] {
-    --_ruter-menu-origin-y: bottom;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="left"], [data-side="inline-start"]) {
-    --_ruter-menu-origin-x: right;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="top"], [data-side="bottom"], :not([data-side]))[data-align="center"] {
-    --_ruter-menu-origin-x: center;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="top"], [data-side="bottom"], :not([data-side]))[data-align="end"] {
-    --_ruter-menu-origin-x: right;
-  }
-
-  /* Right to left, the inline sides and the start and end of top and bottom swap */
-  ruter-dropdown-menu [data-part="content"][data-side="inline-start"]:dir(rtl) {
-    --_ruter-menu-origin-x: left;
-  }
-
-  ruter-dropdown-menu [data-part="content"][data-side="inline-end"]:dir(rtl) {
-    --_ruter-menu-origin-x: right;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="top"], [data-side="bottom"], :not([data-side])):not([data-align="center"], [data-align="end"]):dir(rtl) {
-    --_ruter-menu-origin-x: right;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="top"], [data-side="bottom"], :not([data-side]))[data-align="end"]:dir(rtl) {
-    --_ruter-menu-origin-x: left;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="left"], [data-side="right"], [data-side="inline-start"], [data-side="inline-end"])[data-align="center"] {
-    --_ruter-menu-origin-y: center;
-  }
-
-  ruter-dropdown-menu [data-part="content"]:is([data-side="left"], [data-side="right"], [data-side="inline-start"], [data-side="inline-end"])[data-align="end"] {
-    --_ruter-menu-origin-y: bottom;
   }
 
   ruter-dropdown-menu [data-part="content"][data-ending-style] {
@@ -2052,9 +1924,7 @@
     border: 1px solid var(--_ruter-card-border);
     border-radius: var(--_ruter-card-radius);
     box-shadow: var(--_ruter-card-shadow);
-    transition: background-color 0.2s var(--ruter-ease-out), border-color 0.2s var(--ruter-ease-out),
-      box-shadow 0.2s var(--ruter-ease-out), translate 0.2s var(--ruter-ease-out),
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
 
   ruter-card[variant="outline"] {
@@ -2085,21 +1955,19 @@
     --_ruter-card-title: var(--ruter-text-xl);
   }
 
-  /* Linked cards respond as a whole: they lift under a pointer, and give a
-     little when pressed (less than a control: a bigger surface) */
+  /* Linked cards respond as a whole: they change colour under a pointer
+     and while pressed. They don't move. */
   @media (hover: hover) {
     ruter-card:has([data-part="link"]):hover {
       background: var(--_ruter-card-hover-bg);
       border-color: var(--_ruter-card-hover-border);
       box-shadow: var(--_ruter-card-hover-shadow);
-      translate: 0 -2px;
     }
   }
 
   ruter-card:has([data-part="link"]:active) {
     background: var(--_ruter-card-hover-bg);
     border-color: var(--_ruter-card-hover-border);
-    scale: calc(1 - (1 - var(--ruter-press-scale)) / 2);
   }
 
   ruter-card:has([data-part="link"]:focus-visible) {
@@ -2239,13 +2107,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale 0.2s var(--ruter-ease-out); /* with the card's lift */
-  }
-
-  @media (hover: hover) {
-    ruter-card:has([data-part="link"]):hover [data-part="media"] :is(img, video) {
-      scale: 1.04;
-    }
   }
 
   /* Horizontal: the media fills the start side, at full height. It
@@ -2324,8 +2185,7 @@
     border: 0;
     border-radius: var(--ruter-radius-pill);
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s,
-      scale var(--ruter-press-duration) var(--ruter-ease-out);
+    transition: background-color 0.15s, color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -2339,7 +2199,6 @@
   :is(ruter-panel) [data-part="close"]:active {
     color: var(--ruter-ink);
     background: var(--ruter-wash);
-    scale: var(--ruter-press-scale);
   }
 
   :is(ruter-panel) [data-part="close"]:focus-visible {
@@ -2435,7 +2294,7 @@
 
   /* Reduced motion keeps what fades and changes colour, which helps tell
      what happened, and drops what moves: things arrive and leave where they
-     stand. A press still gives a little (it doesn't travel). */
+     stand. */
   @media (prefers-reduced-motion: reduce) {
     /* Panels, bottom sheets too, fade in and out in place */
     ruter-panel {
@@ -2448,19 +2307,8 @@
       opacity: 0;
     }
 
-    /* The menu fades without growing out of its trigger */
-    ruter-dropdown-menu [data-part="content"]:is([data-starting-style], [data-ending-style]) {
-      scale: none;
-    }
-
-    ruter-dropdown-menu [data-part="chevron"],
     ruter-accordion [data-part="item"]::details-content {
       transition: none;
-    }
-
-    /* The toggle group's highlight jumps; the text still turns */
-    ruter-toggle-group[data-indicator]::before {
-      transition: scale var(--ruter-press-duration) var(--ruter-ease-out);
     }
 
     ruter-map-geolocate[data-state="locating"] [data-part="icon"] {
@@ -2470,12 +2318,6 @@
     /* Keep the glow, drop the movement */
     ruter-map > [data-part="lock"][data-pulse] {
       animation: none;
-    }
-
-    ruter-card:has([data-part="link"]):hover,
-    ruter-card:has([data-part="link"]):hover [data-part="media"] :is(img, video) {
-      translate: none;
-      scale: none;
     }
   }
 }
