@@ -1,12 +1,19 @@
-import { RuterPopup } from "./ruter-popup.js"
+import { RuterPopup, reducedMotion } from "./ruter-popup.js"
 
 const NO_PADDING = { top: 0, right: 0, bottom: 0, left: 0 }
 
-// Swipe to close: let go past this much of the sheet's height, or moving down
-// faster than this (px/ms, over the last 100ms), and it closes.
-const SWIPE_CLOSE_FRACTION = 0.3
-const SWIPE_FLICK_SPEED = 0.5
-const SWIPE_FLICK_WINDOW = 100
+// Swipe to close. Let go, and the sheet carries on at the finger's speed
+// (measured over the last VELOCITY_WINDOW ms) on a spring, to wherever the
+// throw would come to rest: closed if that's past half its height, else open.
+// The spring is Apple's sheet response, critically damped: an overshoot
+// would lift the sheet off the map's bottom edge.
+const VELOCITY_WINDOW = 100
+const SPRING_RESPONSE = 0.3
+const DECELERATION = 0.998 // UIScrollView's normal rate, for projecting a throw
+const FRAME = 1 / 60
+// Pulled up, the sheet resists, lifting at most this far (px). The theme's
+// skirt under a [data-swiping] sheet covers the gap, so keep it below that.
+const PULL_LIMIT = 40
 // A drag that starts on one of these in the header is theirs, not a swipe.
 const INTERACTIVE = "a[href], button, input, select, textarea, label, [contenteditable]:not([contenteditable=false]), [tabindex]"
 
@@ -39,14 +46,15 @@ const INTERACTIVE = "a[href], button, input, select, textarea, label, [contented
  *
  * State attributes (set by the element)
  *   data-open / data-closed, data-starting-style, data-ending-style  as RuterPopup
- *   data-swiping   while the bottom sheet is dragged down by its header
+ *   data-swiping   while the bottom sheet is dragged by its header, and while
+ *                  it springs open or closed from the drag
  *
  * Custom properties
  *   --ruter-panel-width   width beside the map (default 22rem); set it on a panel
  *                         to give that panel its own: a length, or a % of the map
  *   --ruter-panel-height  most of the map a bottom sheet covers (default 60%)
- *   --ruter-panel-swipe-y how far the sheet is dragged down (set by the element,
- *                         while data-swiping)
+ *   --ruter-panel-swipe-y how far below its resting place the sheet is held (set
+ *                         by the element, while data-swiping)
  *
  * Behaviour
  *   Open and close, Escape, focus, labelling and animation as RuterPopup
@@ -55,9 +63,12 @@ const INTERACTIVE = "a[href], button, input, select, textarea, label, [contented
  *   the map that shows. Setting the padding doesn't move the map. Open panels
  *   own the map's padding: an app that sets its own padding should set it on the
  *   call instead.
- *   As a bottom sheet (full width, as on phones) it follows a drag down that
- *   starts on its header (not on a button or link there). Let go past 30% of
- *   its height, or flicked, it closes (reason "swipe"); otherwise it springs back.
+ *   As a bottom sheet (full width, as on phones) it follows a drag that starts
+ *   on its header (not on a button or link there), resisting being pulled up.
+ *   Let go, it carries on at the finger's speed on a spring, to wherever the
+ *   throw would come to rest: past half its height it closes (reason "swipe"),
+ *   otherwise it springs back open. Caught while it moves, it stops under the
+ *   finger; caught on its way out, it opens again (reason "swipe").
  *
  * Methods: show(), hide(), toggle()
  * Events:  ruter:open-change { open, reason } (cancelable; reason also "swipe"),
@@ -69,7 +80,12 @@ export class RuterPanel extends RuterPopup {
   #mapEl = null
   #resizes = new ResizeObserver(() => this.#pad())
   #pendingPad = false
-  #swipe = null
+  // The drag under way: { id, startY, from, y, samples }
+  #drag = null
+  // The spring under way: { animation, at }
+  #spring = null
+  // Re-opening a sheet caught on its way out
+  #catching = false
 
   connectedCallback() {
     this.#mapEl = this.closest("ruter-map")
@@ -87,7 +103,8 @@ export class RuterPanel extends RuterPopup {
 
   disconnectedCallback() {
     this.removeEventListener("pointerdown", this.#onPointerDown)
-    this.#endSwipe(false)
+    this.#stopTracking()
+    this.#rest()
     super.disconnectedCallback()
     this.#resizes.disconnect()
     const mapEl = this.#mapEl
@@ -96,19 +113,38 @@ export class RuterPanel extends RuterPopup {
   }
 
   toggled(open, { initial }) {
-    if (!open) this.#endSwipe(false)
     if (!initial) this.#pad()
+    // Opened or closed while in hand or on a spring (by a close button,
+    // Escape, the app): it heads there from where it is, at the speed it's going.
+    if (initial || this.#catching || !(this.#drag || this.#spring)) return
+    const { y, v } = this.#drag ? { y: this.#drag.y, v: velocity(this.#drag.samples) } : this.#offset()
+    this.#stopTracking()
+    this.#springTo(open ? 0 : this.offsetHeight, y, v)
   }
 
-  // Swipe to close: a bottom sheet follows a drag down from its header.
+  // Swipe to close: a bottom sheet follows a drag on its header, 1:1. Caught
+  // mid-flight (opening, closing, springing back), it stops under the finger;
+  // caught on its way out, it opens again.
   #onPointerDown = (event) => {
-    if (this.#swipe || !this.open || !event.isPrimary || event.button !== 0) return
+    if (this.#drag || !event.isPrimary || event.button !== 0) return
+    if (!this.open && !this.hasAttribute("data-ending-style")) return
     const header = event.target.closest?.('[data-part="header"]')
     if (!header || !this.parts("header").includes(header) || !isSheet(this)) return
     const control = event.target.closest(INTERACTIVE)
     if (control && header.contains(control)) return
-    const sample = { y: event.clientY, t: event.timeStamp }
-    this.#swipe = { id: event.pointerId, y: event.clientY, dy: 0, height: this.offsetHeight, samples: [sample] }
+
+    const moving = !!this.#spring || this.getAnimations().length > 0
+    const { y: from, v } = moving ? this.#offset() : { y: 0, v: 0 }
+    if (moving) this.#hold(from)
+    if (!this.open) {
+      this.#catching = true
+      const reopened = this.requestOpen(true, "swipe")
+      this.#catching = false
+      if (!reopened) return this.#springTo(this.offsetHeight, from, v)
+    }
+
+    this.#drag = { id: event.pointerId, startY: event.clientY, from, y: from, samples: [] }
+    this.#track(event)
     try {
       this.setPointerCapture(event.pointerId)
     } catch {
@@ -120,42 +156,109 @@ export class RuterPanel extends RuterPopup {
   }
 
   #onPointerMove = (event) => {
-    const swipe = this.#swipe
-    if (event.pointerId !== swipe?.id) return
-    swipe.samples.push({ y: event.clientY, t: event.timeStamp })
-    swipe.samples = swipe.samples.filter((s) => event.timeStamp - s.t <= SWIPE_FLICK_WINDOW)
-    swipe.dy = Math.max(0, event.clientY - swipe.y)
-    if (swipe.dy > 0) this.setAttribute("data-swiping", "")
-    this.style.setProperty("--ruter-panel-swipe-y", `${swipe.dy}px`)
+    const drag = this.#drag
+    if (event.pointerId !== drag?.id) return
+    this.#track(event)
+    const y = drag.from + event.clientY - drag.startY
+    drag.y = y < 0 ? -rubberband(-y, PULL_LIMIT) : y
+    this.#hold(drag.y)
   }
 
+  // Let go, it springs to where the throw would come to rest: closed (unless
+  // an open-change listener cancels it) or back open.
   #onPointerUp = (event) => {
-    if (event.pointerId !== this.#swipe?.id) return
-    const { dy, height, samples } = this.#swipe
-    // A flick: moving down fast over the moment before it's let go
-    const first = samples.find((s) => event.timeStamp - s.t <= SWIPE_FLICK_WINDOW)
-    const dt = first ? event.timeStamp - first.t : 0
-    const flick = dt > 0 && (event.clientY - first.y) / dt > SWIPE_FLICK_SPEED && dy > 16
-    this.#endSwipe(dy > height * SWIPE_CLOSE_FRACTION || flick)
+    const drag = this.#drag
+    if (event.pointerId !== drag?.id) return
+    this.#track(event)
+    // Pressed and let go without moving it (a tap): nothing to do
+    if (!this.hasAttribute("data-swiping")) return this.#stopTracking()
+    const v = velocity(drag.samples)
+    // Closing hands the drag to toggled(), which springs it out from here
+    if (drag.y + project(v) > this.offsetHeight / 2 && this.requestOpen(false, "swipe")) return
+    this.#stopTracking()
+    this.#springTo(0, drag.y, v)
   }
 
   #onPointerCancel = (event) => {
-    if (event.pointerId === this.#swipe?.id) this.#endSwipe(false)
+    const drag = this.#drag
+    if (event.pointerId !== drag?.id) return
+    this.#stopTracking()
+    if (this.hasAttribute("data-swiping")) this.#springTo(0, drag.y, 0)
   }
 
-  // Closes (unless an open-change listener cancels it), or springs back from
-  // where the drag left it: the theme's transition runs from there either way.
-  #endSwipe(close) {
-    const swipe = this.#swipe
-    if (!swipe) return
-    this.#swipe = null
+  // Keeps the recent pointer positions, for the speed it's let go at.
+  #track(event) {
+    const samples = this.#drag.samples.filter((s) => event.timeStamp - s.t <= VELOCITY_WINDOW)
+    samples.push({ y: event.clientY, t: event.timeStamp })
+    this.#drag.samples = samples
+  }
+
+  #stopTracking() {
+    const drag = this.#drag
+    if (!drag) return
+    this.#drag = null
     this.removeEventListener("pointermove", this.#onPointerMove)
     this.removeEventListener("pointerup", this.#onPointerUp)
     this.removeEventListener("pointercancel", this.#onPointerCancel)
-    if (this.hasPointerCapture?.(swipe.id)) this.releasePointerCapture(swipe.id)
+    if (this.hasPointerCapture?.(drag.id)) this.releasePointerCapture(drag.id)
+  }
+
+  // Where the sheet is now, in px below its resting place, and how fast it's
+  // going: on a spring, or mid-way through the theme's transition.
+  #offset() {
+    if (this.#spring) {
+      const { animation, at } = this.#spring
+      return at((animation.currentTime ?? 0) / 1000)
+    }
+    const parent = this.offsetParent
+    if (!parent) return { y: 0, v: 0 }
+    const rest = parent.getBoundingClientRect().top + parent.clientTop + this.offsetTop
+    return { y: this.getBoundingClientRect().top - rest, v: 0 }
+  }
+
+  // Holds the sheet y px below its resting place, out of the theme's
+  // transitions (data-swiping), stopping any spring.
+  #hold(y) {
+    this.#spring?.animation.cancel()
+    this.#spring = null
+    this.style.setProperty("--ruter-panel-swipe-y", `${y}px`)
+    this.setAttribute("data-swiping", "")
+  }
+
+  // Springs from `from` to `to` (px below the resting place), setting off at
+  // `velocity` px/s. A Web Animation, so RuterPopup waits for it to close.
+  #springTo(to, from, velocity) {
+    this.#hold(to) // where it ends up, under the animation
+    if (reducedMotion()) return this.#rest()
+    const at = spring(from, to, velocity)
+    const frames = []
+    for (let t = 0; t < 2; t += FRAME) {
+      const { y, v } = at(t)
+      if (Math.abs(y - to) < 0.5 && Math.abs(v) < 10) break
+      frames.push({ translate: `0 ${y}px` })
+    }
+    if (!frames.length) return this.#rest()
+    frames.push({ translate: `0 ${to}px` })
+    const animation = this.animate(frames, { duration: (frames.length - 1) * FRAME * 1000, easing: "linear" })
+    this.#spring = { animation, at }
+    animation.finished.then(
+      () => this.#spring?.animation === animation && this.#rest(),
+      () => {}
+    )
+  }
+
+  // Hands the sheet back to the theme where it is (open or closed), with no
+  // transition from the held position to the theme's.
+  #rest() {
+    this.#spring?.animation.cancel()
+    this.#spring = null
+    if (!this.hasAttribute("data-swiping")) return
+    const transition = this.style.transition
+    this.style.transition = "none"
     this.removeAttribute("data-swiping")
-    if (close) this.requestOpen(false, "swipe")
     this.style.removeProperty("--ruter-panel-swipe-y")
+    getComputedStyle(this).translate // apply it now, untransitioned
+    this.style.transition = transition
   }
 
   #pad() {
@@ -198,6 +301,37 @@ export class RuterPanel extends RuterPopup {
 function isSheet(panel) {
   const parent = panel.offsetParent
   return !!parent && panel.offsetWidth >= parent.clientWidth - 1
+}
+
+// A critically damped spring from `from` to `to`, setting off at `velocity`
+// (px/s): where it is, and how fast it's going, t seconds in.
+function spring(from, to, velocity) {
+  const w = (2 * Math.PI) / SPRING_RESPONSE
+  const x0 = from - to
+  const b = velocity + w * x0
+  return (t) => {
+    const e = Math.exp(-w * t)
+    const x = x0 + b * t
+    return { y: to + e * x, v: e * (b - w * x) }
+  }
+}
+
+// How far a throw at `velocity` (px/s) would carry on, decelerating like a scroll view.
+function project(velocity) {
+  return ((velocity / 1000) * DECELERATION) / (1 - DECELERATION)
+}
+
+// The finger's speed (px/s) over the samples kept.
+function velocity(samples) {
+  const first = samples[0]
+  const last = samples.at(-1)
+  return last && last.t > first.t ? ((last.y - first.y) / (last.t - first.t)) * 1000 : 0
+}
+
+// Pulled `distance` px past its resting place, it moves less and less: never more than `limit`.
+function rubberband(distance, limit) {
+  const c = 0.55
+  return (distance * limit * c) / (limit + c * distance)
 }
 
 // The map edges covered by its open panels. offset* leave out the slide-in

@@ -23,7 +23,7 @@ function onKeydown(event) {
   top.requestOpen(false, "escape-key")
 }
 
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // The animations and transitions running in el and inside it that will end
 // (an endless spinner in the content doesn't hold up a close).

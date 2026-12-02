@@ -147,3 +147,36 @@ test("inset pulls a ghost button out by its padding", async ({ page }) => {
     "margin-left": "0px"
   })
 })
+
+test("pressed, a button gives at once, except when disabled or joined in a group", async ({ page }) => {
+  await mount(
+    page,
+    `<ruter-button id="a"><button>A</button></ruter-button>
+     <ruter-button id="b"><button disabled>B</button></ruter-button>
+     <ruter-button-group><ruter-button id="c"><button>C</button></ruter-button><ruter-button><button>D</button></ruter-button></ruter-button-group>`
+  )
+  await page.emulateMedia({ reducedMotion: "reduce" }) // no transition: read the pressed value straight away
+  const pressed = async (sel) => {
+    const box = await page.locator(sel).boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    const scale = await page.locator(sel).evaluate((el) => getComputedStyle(el).scale)
+    await page.mouse.up()
+    return scale
+  }
+  expect(await pressed("#a > button")).toBe("0.97")
+  expect(await pressed("#b > button")).toBe("none")
+  expect(await pressed("#c > button")).toBe("none")
+})
+
+test("on a touch screen, hover looks don't stick after a tap; the press look shows instead", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 } })
+  const page = await context.newPage()
+  await mount(page, `<ruter-button variant="outline"><button>A</button></ruter-button>`)
+  const button = page.locator("ruter-button > button")
+  const rest = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+  await button.tap()
+  expect(await button.evaluate((el) => el.matches(":hover"))).toBe(true)
+  expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rest)
+  await context.close()
+})

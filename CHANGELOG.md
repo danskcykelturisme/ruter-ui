@@ -4,6 +4,26 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-panel>`: the bottom sheet moves like a physical sheet. Let go, it carries on at the finger's
+  speed on a spring (critically damped, Apple's sheet response) instead of a fixed 0.3s transition, so
+  there's no lurch when a slow drag is released. Whether it closes is decided by where the throw would
+  come to rest, not by a 30% line or a flick speed: past half its height it closes, so a long drag
+  thrown back up stays open. Caught while it moves (opening, closing, springing) it stops under the
+  finger rather than jumping, and caught on its way out it opens again (reason `swipe`). Pulled up, it
+  resists, lifting at most 40px. On phones it no longer fades as it slides. `data-swiping` now also
+  covers the spring after the drag, and `--ruter-panel-swipe-y` can be negative.
+- Theme: controls show a press. Buttons, pills, toggle group items, single map controls, the map's lock
+  button and the panel's close button shrink a little (`--ruter-press-scale`, 0.97, over
+  `--ruter-press-duration`, 0.1s) and take their hover look while pressed; linked cards give half as
+  much; dropdown menu items, legend toggles and accordion triggers take their hover look. Joined buttons
+  in a `<ruter-button-group>` don't shrink.
+- Theme: hover looks apply only where there's a pointer that hovers (`@media (hover: hover)`), so a tap
+  on a touch screen no longer leaves a control tinted, or a card lifted with its image zoomed.
+- `ruter-ui.js` listens for `touchstart` (passively, doing nothing), which iOS Safari needs before it
+  shows `:active`.
+
 ## 0.12.0
 
 - Icons: `settings-2` (two sliders, for a filter or settings button).
