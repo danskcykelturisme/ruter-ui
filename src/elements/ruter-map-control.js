@@ -14,6 +14,12 @@ import { langFor, t } from "../taxonomy.js"
  *   styleLoaded(map)      a basemap style finished loading (first load and every reload)
  *
  * Every control takes `label`, which overrides its default label (by `lang`).
+ *
+ * State on every control's host (set by renderButton, beside each control's
+ * own data-state):
+ *   data-disabled  while its button is disabled
+ *   data-pressed   while a toggle is on (mirrors aria-pressed where the button
+ *                  has it; fullscreen has no aria-pressed, as its label changes)
  */
 export class RuterMapControl extends LitElement {
   static properties = {
@@ -102,9 +108,12 @@ export class RuterMapControl extends LitElement {
   }
 
   // The button every control draws. pressed / expanded: true, false, or
-  // undefined for no aria-pressed / aria-expanded. shape and size go on the
+  // undefined for no aria-pressed / aria-expanded. dataPressed: data-pressed on
+  // the host, by default as aria-pressed. shape and size go on the
   // <ruter-button>; without size it takes the map's.
-  renderButton({ icon, label, onClick, disabled = !this.#map, pressed, expanded, controls, iconStyle, shape, size }) {
+  renderButton({ icon, label, onClick, disabled = !this.#map, pressed, dataPressed = pressed === true, expanded, controls, iconStyle, shape, size }) {
+    this.toggleAttribute("data-disabled", !!disabled)
+    this.toggleAttribute("data-pressed", !!dataPressed)
     return html`<ruter-button variant="outline" square shape=${shape || nothing} size=${size || nothing}><button
       type="button"
       data-part="button"
@@ -121,5 +130,15 @@ export class RuterMapControl extends LitElement {
   // data-state on the host, for styling
   setState(state) {
     if (this.dataset.state !== state) this.dataset.state = state
+  }
+
+  // Asks before a click or a method turns a toggle on or off: fires the
+  // cancelable ruter:pressed-change { pressed, reason }, and returns false when
+  // a listener called preventDefault(). reason: "trigger-press" (a click) or
+  // "imperative-action" (a method call).
+  requestPressed(pressed, reason) {
+    return this.dispatchEvent(
+      new CustomEvent("ruter:pressed-change", { bubbles: true, cancelable: true, detail: { pressed, reason } })
+    )
   }
 }

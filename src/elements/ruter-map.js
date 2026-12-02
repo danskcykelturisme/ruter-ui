@@ -172,7 +172,10 @@ function parseBounds(value) {
  *
  * Events
  *   ruter:map-ready        { map }
- *   ruter:map-lock-change  { locked }   gestures="locked": on every lock / unlock, by the user or a method
+ *   ruter:map-lock-change  { locked, reason }   gestures="locked": on every lock / unlock, by the user
+ *                          or a method, after the change. reason: "trigger-press" (the lock button),
+ *                          "outside-press" (a click or tap on the locked map, outside the button),
+ *                          "imperative-action" (.lock() / .unlock())
  *
  * Gestures
  *   Both modes are for maps in the flow of a page, so the page scrolls past
@@ -195,13 +198,13 @@ function parseBounds(value) {
  *     <ruter-map gestures="locked" data-state="locked|unlocked">
  *       <div data-part="canvas">…</div>
  *       <div data-part="lock-scrim"></div>
- *       <button type="button" data-part="lock" aria-pressed="false|true" [data-pulse]>
+ *       <button type="button" data-part="lock" aria-pressed="false|true" [data-pressed] [data-pulse]>
  *         <ruter-icon data-part="lock-icon" name="lock|lock-open"></ruter-icon>
  *         <span data-part="lock-label">Klik for at aktivere kortet</span>
  *       </button>
  *     </ruter-map>
  *
- *   aria-pressed="true" means the map is active. data-pulse is set on the
+ *   aria-pressed="true" means the map is active; data-pressed mirrors it. data-pulse is set on the
  *   button for as long as its CSS animations run (at most one frame without
  *   any), when the user wheels or pinches over the locked map: a hint to
  *   click. Token: --ruter-map-scrim.
@@ -293,6 +296,7 @@ export class RuterMap extends LitElement {
         type="button"
         data-part="lock"
         aria-pressed=${unlocked ? "true" : "false"}
+        ?data-pressed=${unlocked}
         title=${label}
         @click=${this.#onLockClick}
       >
@@ -311,13 +315,16 @@ export class RuterMap extends LitElement {
   }
 
   lock() {
-    if (!this.#mode.lock || !this.#unlocked) return
-    this.#setUnlocked(false)
+    this.#lock(true, "imperative-action")
   }
 
   unlock() {
-    if (!this.#mode.lock || this.#unlocked) return
-    this.#setUnlocked(true)
+    this.#lock(false, "imperative-action")
+  }
+
+  #lock(locked, reason) {
+    if (!this.#mode.lock || this.#unlocked !== locked) return
+    this.#setUnlocked(!locked, reason)
   }
 
   connectedCallback() {
@@ -422,11 +429,11 @@ export class RuterMap extends LitElement {
     this.#localiseCooperativeHint()
   }
 
-  #setUnlocked(unlocked) {
+  #setUnlocked(unlocked, reason) {
     this.#unlocked = unlocked
     this.#syncGestures()
     this.requestUpdate()
-    this.dispatchEvent(new CustomEvent("ruter:map-lock-change", { bubbles: true, detail: { locked: !unlocked } }))
+    this.dispatchEvent(new CustomEvent("ruter:map-lock-change", { bubbles: true, detail: { locked: !unlocked, reason } }))
   }
 
   // data-state and MapLibre's handlers follow the mode and the lock; called
@@ -479,9 +486,9 @@ export class RuterMap extends LitElement {
     if (mobile) mobile.textContent = locale["CooperativeGesturesHandler.MobileHelpText"]
   }
 
-  #onLockClick = () => (this.#unlocked ? this.lock() : this.unlock())
+  #onLockClick = () => this.#lock(this.#unlocked, "trigger-press")
 
-  #onScrimClick = () => this.unlock()
+  #onScrimClick = () => this.#lock(false, "outside-press")
 
   #onWheel = (event) => {
     if (this.isLocked && event.target.closest?.('[data-part="lock-scrim"], [data-part="canvas"]')) this.#pulse()

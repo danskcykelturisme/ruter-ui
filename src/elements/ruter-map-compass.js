@@ -8,7 +8,7 @@ const LABEL = { da: "Drej mod nord", en: "Reset bearing to north", de: "Nach Nor
  *
  * Attributes: label (default by lang: "Drej mod nord" / "Reset bearing to north")
  * Parts: button, icon (navigation-2, rotated with the map)
- * State: data-state="north|rotated"
+ * State: data-state="north|rotated"; data-disabled while disabled (no map yet)
  */
 export class RuterMapCompass extends RuterMapControl {
   mapConnected() {

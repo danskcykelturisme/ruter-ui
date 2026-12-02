@@ -519,5 +519,346 @@ test.describe("geolocate, denied", () => {
     await expect(control.locator('[data-part="button"]')).toBeDisabled()
     await expect(control.locator('[data-part="icon"]')).toHaveAttribute("name", "locate-off")
     expect((await errors()).every((e) => e.code === 1)).toBe(true)
+    await expect(control).toHaveAttribute("data-disabled", "")
+  })
+})
+
+// Base UI's Toggle and detached triggers, as web components: state attributes on
+// the host, a `pressed` toggle API with a cancelable ruter:pressed-change, and
+// ruter:open-change on the attribution.
+
+// Calls preventDefault() on the next `type` event
+const preventNext = (page, type) =>
+  page.evaluate((type) => document.addEventListener(type, (e) => e.preventDefault(), { once: true }), type)
+
+test.describe("state attributes", () => {
+  test("data-disabled while a control's button is disabled", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" zoom="5" min-zoom="5" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    await expect(page.locator("ruter-map-zoom-out")).toHaveAttribute("data-disabled", "")
+    await expect(page.locator("ruter-map-zoom-in")).not.toHaveAttribute("data-disabled")
+    await page.locator('ruter-map-zoom-in [data-part="button"]').click()
+    await expect(page.locator("ruter-map-zoom-out")).not.toHaveAttribute("data-disabled")
+  })
+
+  test("a control outside a map is data-disabled", async ({ page }) => {
+    await mount(page, `<ruter-map-globe></ruter-map-globe>`, { maplibre: true })
+    await expect(page.locator("ruter-map-globe")).toHaveAttribute("data-disabled", "")
+  })
+
+  test("data-pressed and data-popup-open on an app's own button follow pressed and expanded", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-map basemap="none" ${MAP_STYLE}>
+        <ruter-map-controls>
+          <ruter-map-button id="a" icon="map-pin" label="A" pressed="true"></ruter-map-button>
+          <ruter-map-button id="b" icon="funnel" label="B" expanded="false" disabled></ruter-map-button>
+        </ruter-map-controls>
+      </ruter-map>`,
+      { maplibre: true }
+    )
+    await ready(page)
+    const a = page.locator("#a")
+    const b = page.locator("#b")
+    await expect(a).toHaveAttribute("data-pressed", "")
+    await expect(a).not.toHaveAttribute("data-disabled")
+    await expect(b).not.toHaveAttribute("data-pressed")
+    await expect(b).not.toHaveAttribute("data-popup-open")
+    await expect(b).toHaveAttribute("data-disabled", "")
+
+    await a.evaluate((el) => el.setAttribute("pressed", "false"))
+    await b.evaluate((el) => el.setAttribute("expanded", "true"))
+    await expect(a).not.toHaveAttribute("data-pressed")
+    await expect(b).toHaveAttribute("data-popup-open", "")
+  })
+})
+
+test.describe("toggles", () => {
+  test("globe: pressed in the markup starts as a globe; the click asks first", async ({ page, baseURL }) => {
+    await blockNetwork(page, baseURL)
+    await mount(
+      page,
+      `<ruter-map basemap="none" ${MAP_STYLE}><ruter-map-controls><ruter-map-globe pressed></ruter-map-globe></ruter-map-controls></ruter-map>`,
+      { maplibre: true }
+    )
+    await ready(page)
+    const projection = () => page.evaluate(() => document.querySelector("ruter-map").map.getProjection()?.type ?? "mercator")
+    const globe = page.locator("ruter-map-globe")
+    const button = globe.locator('[data-part="button"]')
+    const events = await recordEvents(page, "ruter:pressed-change")
+
+    await expect.poll(projection).toBe("globe")
+    await expect(globe).toHaveAttribute("data-pressed", "")
+    await expect(globe).toHaveAttribute("data-state", "on")
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+
+    // Cancelled: nothing changes
+    await preventNext(page, "ruter:pressed-change")
+    await button.click()
+    expect(await projection()).toBe("globe")
+    await expect(globe).toHaveAttribute("pressed", "")
+
+    await button.click()
+    expect(await projection()).toBe("mercator")
+    await expect(globe).not.toHaveAttribute("pressed")
+    await expect(globe).not.toHaveAttribute("data-pressed")
+
+    await globe.evaluate((el) => el.toggle())
+    expect(await projection()).toBe("globe")
+    expect(await events()).toEqual([
+      { pressed: false, reason: "trigger-press" },
+      { pressed: false, reason: "trigger-press" },
+      { pressed: true, reason: "imperative-action" }
+    ])
+
+    // Set by the app: applies, without an event
+    await globe.evaluate((el) => (el.pressed = false))
+    await expect.poll(projection).toBe("mercator")
+    await expect(button).toHaveAttribute("aria-pressed", "false")
+    expect(await events()).toHaveLength(3)
+  })
+
+  test("terrain: pressed in the markup starts with terrain; toggle(); follows the app's setTerrain", async ({ page, baseURL }) => {
+    await blockNetwork(page, baseURL)
+    await mount(
+      page,
+      `<ruter-map basemap="none" ${MAP_STYLE}>
+        <ruter-map-controls>
+          <ruter-map-terrain pressed tiles="https://dem.example/{z}/{x}/{y}.png" encoding="terrarium"></ruter-map-terrain>
+        </ruter-map-controls>
+      </ruter-map>`,
+      { maplibre: true }
+    )
+    await ready(page)
+    const terrain = () => page.evaluate(() => document.querySelector("ruter-map").map.getTerrain())
+    const control = page.locator("ruter-map-terrain")
+    const events = await recordEvents(page, "ruter:pressed-change")
+
+    await expect.poll(terrain).toEqual({ source: "ruter-terrain", exaggeration: 1 })
+    await expect(control).toHaveAttribute("data-pressed", "")
+
+    await preventNext(page, "ruter:pressed-change")
+    await control.evaluate((el) => el.toggle())
+    expect(await terrain()).toEqual({ source: "ruter-terrain", exaggeration: 1 })
+
+    await control.evaluate((el) => el.toggle())
+    expect(await terrain()).toBeNull()
+    await expect(control).not.toHaveAttribute("pressed")
+    await expect(control).not.toHaveAttribute("data-pressed")
+
+    await control.locator('[data-part="button"]').click()
+    await expect.poll(terrain).toEqual({ source: "ruter-terrain", exaggeration: 1 })
+    expect(await events()).toEqual([
+      { pressed: false, reason: "imperative-action" },
+      { pressed: false, reason: "imperative-action" },
+      { pressed: true, reason: "trigger-press" }
+    ])
+
+    // The app turns it off on the map: pressed follows, without an event
+    await page.evaluate(() => document.querySelector("ruter-map").map.setTerrain(null))
+    await expect(control).not.toHaveAttribute("pressed")
+    await expect(control).toHaveAttribute("data-state", "off")
+    // and sets pressed itself
+    await control.evaluate((el) => (el.pressed = true))
+    await expect.poll(terrain).toEqual({ source: "ruter-terrain", exaggeration: 1 })
+    expect(await events()).toHaveLength(3)
+  })
+
+  test("fullscreen: pressed follows full screen; the click asks first", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" controls="fullscreen" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    const control = page.locator("ruter-map-fullscreen")
+    const button = control.locator('[data-part="button"]')
+    const map = page.locator("ruter-map")
+    const events = await recordEvents(page, "ruter:pressed-change")
+    const changes = await recordEvents(page, "ruter:map-fullscreen-change")
+
+    await preventNext(page, "ruter:pressed-change")
+    await button.click()
+    await expect(map).not.toHaveAttribute("data-fullscreen")
+    await expect(control).not.toHaveAttribute("pressed")
+
+    await button.click()
+    await expect(map).toHaveAttribute("data-fullscreen", "native")
+    await expect(control).toHaveAttribute("pressed", "")
+    await expect(control).toHaveAttribute("data-pressed", "")
+    // The label says which way it goes; no aria-pressed
+    await expect(button).not.toHaveAttribute("aria-pressed")
+
+    // Leaving by the browser's own means: pressed follows, without an event
+    await page.evaluate(() => document.exitFullscreen())
+    await expect(map).not.toHaveAttribute("data-fullscreen")
+    await expect(control).not.toHaveAttribute("pressed")
+    await expect(control).not.toHaveAttribute("data-pressed")
+
+    expect(await events()).toEqual([
+      { pressed: true, reason: "trigger-press" },
+      { pressed: true, reason: "trigger-press" }
+    ])
+    expect(await changes()).toEqual([{ fullscreen: true }, { fullscreen: false }])
+  })
+
+  test("fullscreen: pressed in the markup starts covering the window; setting it off leaves", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-map basemap="none" ${MAP_STYLE}><ruter-map-controls><ruter-map-fullscreen pressed></ruter-map-fullscreen></ruter-map-controls></ruter-map>`,
+      { maplibre: true }
+    )
+    await ready(page)
+    const map = page.locator("ruter-map")
+    const control = page.locator("ruter-map-fullscreen")
+    const events = await recordEvents(page, "ruter:pressed-change")
+    await expect(map).toHaveAttribute("data-fullscreen", "pseudo")
+    await expect(control).toHaveAttribute("data-state", "on")
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
+
+    await control.evaluate((el) => (el.pressed = false))
+    await expect(map).not.toHaveAttribute("data-fullscreen")
+    await expect(control).toHaveAttribute("data-state", "off")
+
+    // toggle() asks too; refused real full screen falls back to covering the window
+    await control.evaluate((el) => {
+      Element.prototype.requestFullscreen = () => Promise.reject(new TypeError("no gesture"))
+      el.toggle()
+    })
+    await expect(map).toHaveAttribute("data-fullscreen", "pseudo")
+    await expect(control).toHaveAttribute("pressed", "")
+    expect(await events()).toEqual([{ pressed: true, reason: "imperative-action" }])
+  })
+})
+
+test.describe("geolocate, pressed-change", () => {
+  test.use({ geolocation: { longitude: 12.57, latitude: 55.68, accuracy: 50 }, permissions: ["geolocation"] })
+
+  test("asks before a click or trigger() turns it on or off", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" controls="geolocate" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    const control = page.locator("ruter-map-geolocate")
+    const button = control.locator('[data-part="button"]')
+    const events = await recordEvents(page, "ruter:pressed-change")
+
+    await preventNext(page, "ruter:pressed-change")
+    await button.click()
+    await expect(control).toHaveAttribute("data-state", "off")
+    await expect(control).not.toHaveAttribute("data-pressed")
+
+    await button.click()
+    await expect(control).toHaveAttribute("data-state", "active")
+    await expect(control).toHaveAttribute("data-pressed", "")
+
+    // Following again from background stays pressed: no event
+    await page.evaluate(() => document.querySelector("ruter-map").map.panBy([200, 0], { duration: 0 }))
+    await expect(control).toHaveAttribute("data-state", "background")
+    await expect(control).toHaveAttribute("data-pressed", "")
+    await button.click()
+    await expect(control).toHaveAttribute("data-state", "active")
+
+    await control.evaluate((el) => el.trigger())
+    await expect(control).toHaveAttribute("data-state", "off")
+    await expect(control).not.toHaveAttribute("data-pressed")
+    expect(await events()).toEqual([
+      { pressed: true, reason: "trigger-press" },
+      { pressed: true, reason: "trigger-press" },
+      { pressed: false, reason: "imperative-action" }
+    ])
+  })
+})
+
+test.describe("attribution, open-change", () => {
+  test("ruter:open-change asks before the button opens or shuts it; data-open / data-closed", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    const attribution = page.locator("ruter-map-attribution")
+    const button = attribution.locator('[data-part="button"]')
+    const events = await recordEvents(page, "ruter:open-change")
+    const completes = await recordEvents(page, "ruter:open-change-complete")
+
+    await expect(attribution).toHaveAttribute("data-closed", "")
+    await expect(attribution).not.toHaveAttribute("data-open")
+
+    await preventNext(page, "ruter:open-change")
+    await button.click()
+    await expect(attribution).toHaveAttribute("data-closed", "")
+    await expect(attribution).not.toHaveAttribute("open")
+
+    await button.click()
+    await expect(attribution).toHaveAttribute("data-open", "")
+    await expect(attribution).not.toHaveAttribute("data-closed")
+    await expect(attribution).toHaveAttribute("data-state", "open")
+    await expect.poll(completes).toEqual([{ open: true }])
+
+    // Set by the app: no ruter:open-change, but it completes
+    await attribution.evaluate((el) => (el.open = false))
+    await expect(attribution).toHaveAttribute("data-closed", "")
+    await expect.poll(completes).toEqual([{ open: true }, { open: false }])
+    expect(await events()).toEqual([
+      { open: true, reason: "trigger-press" },
+      { open: true, reason: "trigger-press" }
+    ])
+  })
+})
+
+test.describe("a map button as a panel's trigger", () => {
+  const panelMap = `<ruter-map basemap="none" ${MAP_STYLE}>
+    <ruter-map-controls position="top-right">
+      <ruter-map-button id="one" icon="funnel" label="Filtre" panel="filters"></ruter-map-button>
+      <ruter-map-button id="two" icon="funnel" label="Filtre igen" panel="filters"></ruter-map-button>
+    </ruter-map-controls>
+    <ruter-panel id="filters">
+      <div data-part="header"><h2 data-part="title">Filtre</h2><button type="button" data-part="close"></button></div>
+      <div data-part="content">…</div>
+    </ruter-panel>
+  </ruter-map>`
+
+  test("a click toggles the panel, and every button naming it follows it", async ({ page }) => {
+    await mount(page, panelMap, { maplibre: true })
+    await ready(page)
+    const panel = page.locator("#filters")
+    const one = page.locator('#one [data-part="button"]')
+    const two = page.locator('#two [data-part="button"]')
+
+    await expect(one).toHaveAttribute("aria-expanded", "false")
+    await expect(one).toHaveAttribute("aria-controls", "filters")
+
+    await one.click()
+    await expect(panel).toHaveAttribute("open", "")
+    await expect(one).toHaveAttribute("aria-expanded", "true")
+    await expect(two).toHaveAttribute("aria-expanded", "true")
+    await expect(page.locator("#one")).toHaveAttribute("data-popup-open", "")
+
+    // The panel's own close button: the buttons follow
+    await panel.locator('[data-part="close"]').click()
+    await expect(panel).not.toHaveAttribute("open")
+    await expect(one).toHaveAttribute("aria-expanded", "false")
+    await expect(two).toHaveAttribute("aria-expanded", "false")
+    await expect(page.locator("#one")).not.toHaveAttribute("data-popup-open")
+
+    // The app's show(), then the other button
+    await panel.evaluate((el) => el.show())
+    await expect(two).toHaveAttribute("aria-expanded", "true")
+    await two.click()
+    await expect(panel).not.toHaveAttribute("open")
+    await expect(one).toHaveAttribute("aria-expanded", "false")
+  })
+
+  test("the app's click listener can keep the panel as it is", async ({ page }) => {
+    await mount(page, panelMap, { maplibre: true })
+    await ready(page)
+    await page.locator("#one").evaluate((el) => el.addEventListener("click", (e) => e.preventDefault()))
+    await page.locator('#one [data-part="button"]').click()
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    await expect(page.locator("#filters")).not.toHaveAttribute("open")
+    await expect(page.locator('#one [data-part="button"]')).toHaveAttribute("aria-expanded", "false")
+
+    // A listener that stops the click on its way doesn't keep it from toggling
+    await page.locator("#two").evaluate((el) => el.addEventListener("click", (e) => e.stopPropagation()))
+    await page.locator('#two [data-part="button"]').click()
+    await expect(page.locator("#filters")).toHaveAttribute("open", "")
+  })
+
+  test("a panel open in the markup starts the button expanded", async ({ page }) => {
+    await mount(page, panelMap.replace('<ruter-panel id="filters">', '<ruter-panel id="filters" open>'), { maplibre: true })
+    await ready(page)
+    await expect(page.locator('#one [data-part="button"]')).toHaveAttribute("aria-expanded", "true")
   })
 })
