@@ -403,7 +403,7 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 
 ### Releases and vendoring
 
-Pushing a tag that matches `package.json`'s version (e.g. `v0.10.0`) runs `.github/workflows/release.yml`,
+Pushing a tag that matches `package.json`'s version (e.g. `v0.11.0`) runs `.github/workflows/release.yml`,
 which builds `dist/` and attaches it to a GitHub release as `ruter-ui-<version>.tgz`.
 
 There's no registry package: an app vendors a pinned release into its own repo, so upgrades are
