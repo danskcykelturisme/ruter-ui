@@ -15,6 +15,10 @@ API: changing or removing any of them is a major version.
   `placement` still works as the old name for `align`, used when `align` is absent. The element also
   has `side` and `align` properties.
 
+- `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
+  `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
+  means none is on, and only a missing `keys` means all are.
+
 ## 0.10.0
 
 - `<ruter-panel>`: each panel can have its own width. Set `--ruter-panel-width` on the panel
