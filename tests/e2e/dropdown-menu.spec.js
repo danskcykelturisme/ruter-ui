@@ -450,6 +450,28 @@ test.describe("positioning", () => {
     const textAlign = await page.locator("[data-part=content]").evaluate((el) => getComputedStyle(el).textAlign)
     expect(textAlign).toBe("center")
   })
+
+  // A <ruter-button>'s button gives a little while pressed; the content is
+  // placed against the <ruter-button> around it, so it doesn't shrink and
+  // slide with it.
+  test("stays put while a <ruter-button> trigger is pressed", async ({ page }) => {
+    await mount(page, MENU)
+    const trigger = page.locator("[data-part=trigger]")
+    const content = page.locator("[data-part=content]")
+    await trigger.click()
+    await expect(page.locator("ruter-dropdown-menu")).toHaveAttribute("data-state", "open")
+    await page.waitForTimeout(400)
+    const open = await content.boundingBox()
+    const released = await trigger.boundingBox()
+
+    await trigger.hover()
+    await page.mouse.down()
+    await page.waitForTimeout(300)
+    const pressed = await trigger.boundingBox()
+    expect(pressed.width).toBeLessThan(released.width)
+    expect(await content.boundingBox()).toEqual(open)
+    await page.mouse.up()
+  })
 })
 
 // Base UI's conventions: state attributes, the animation lifecycle, cancelable
