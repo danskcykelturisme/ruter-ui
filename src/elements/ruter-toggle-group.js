@@ -1,3 +1,7 @@
+// An item that's on, whatever kind it is: what the theme fills.
+const SELECTED =
+  '[aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"], [data-state="on"], :has(> input:checked)'
+
 /**
  * <ruter-toggle-group> — a set of options in one track. The theme styles it
  * without JavaScript, whatever the items are (links, toggle buttons, labelled
@@ -12,7 +16,13 @@
  *   </ruter-toggle-group>
  *
  * With links, radios, forms or tabs (role="tab", selected with aria-selected)
- * as items it does nothing: their own state is the state, as before.
+ * as items it leaves them alone: their own state is the state, as before.
+ *
+ * Whatever the items, when exactly one is on (and the group isn't `multiple`)
+ * the theme's highlight slides to it when another comes on, rather than
+ * jumping: the element places one highlight on the track under that item
+ * (data-indicator, and internal --_ruter-toggle-group-indicator-* properties).
+ * Without JavaScript, or with several on, each one is filled on its own.
  *
  * Attributes
  *   value        space-separated values of the pressed items (reflects .value).
@@ -30,7 +40,8 @@
  *                loop-focus="false" stops at the ends
  *
  * State attributes
- *   on the root: data-orientation, data-multiple, data-disabled
+ *   on the root: data-orientation, data-multiple, data-disabled (with button
+ *                items); data-indicator while the highlight is drawn on the track
  *   on items:    aria-pressed (the primary hook) and data-pressed mirroring it,
  *                data-disabled on disabled items (disabled, aria-disabled="true",
  *                or in a disabled group)
@@ -57,10 +68,15 @@ export class RuterToggleGroup extends HTMLElement {
   #ownRole = false
   #ownDisabled = new WeakSet() // items this element set aria-disabled on
   #observer = new MutationObserver((records) => this.#onMutation(records))
+  #resizes = new ResizeObserver(() => this.#indicate(false))
+  #indicated = null // the item the highlight is under
+  #placed = {} // and where, in px
 
   constructor() {
     super()
     this.addEventListener("click", (event) => this.#onClick(event))
+    // A radio or checkbox item changes without an attribute changing
+    this.addEventListener("change", () => this.#indicate(true))
     this.addEventListener("keydown", (event) => this.#onKeyDown(event))
     this.addEventListener("focusin", (event) => this.#onFocusIn(event))
   }
@@ -119,13 +135,17 @@ export class RuterToggleGroup extends HTMLElement {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["aria-pressed", "aria-disabled", "disabled", "value", "data-value"]
+      attributeFilter: ["aria-pressed", "aria-disabled", "disabled", "value", "data-value", "aria-selected", "aria-current", "data-state"]
     })
     this.#sync()
+    this.#observeSizes()
+    this.#indicate(false)
   }
 
   disconnectedCallback() {
     this.#observer.disconnect()
+    this.#resizes.disconnect()
+    this.#indicated = null
   }
 
   attributeChangedCallback(name) {
@@ -138,7 +158,9 @@ export class RuterToggleGroup extends HTMLElement {
     } else if (name === "multiple") {
       this.#value = this.#single(this.#value)
     }
-    if (this.isConnected) this.#sync()
+    if (!this.isConnected) return
+    this.#sync()
+    this.#indicate(true)
   }
 
   // The items this element drives: all of them, when every one is a toggle
@@ -167,9 +189,15 @@ export class RuterToggleGroup extends HTMLElement {
     return buttons.filter((item) => item.getAttribute("aria-pressed") === "true").map((item) => this.#valueOf(item, buttons.indexOf(item)))
   }
 
+  #onMutation(records) {
+    this.#takeItemState(records)
+    if (records.some((r) => r.type === "childList")) this.#observeSizes()
+    this.#indicate(true)
+  }
+
   // The app wrote aria-pressed on an item, or (with no `value` attribute)
   // rendered new items: take the items' state as the value.
-  #onMutation(records) {
+  #takeItemState(records) {
     const buttons = this.#buttons()
     const wrotePressed = records.some((r) => r.type === "attributes" && r.attributeName === "aria-pressed")
     const newItems = !this.hasAttribute("value") && records.some((r) => r.type === "childList")
@@ -184,6 +212,38 @@ export class RuterToggleGroup extends HTMLElement {
       }
     }
     this.#sync()
+  }
+
+  #observeSizes() {
+    this.#resizes.disconnect()
+    this.#resizes.observe(this)
+    for (const item of this.items) this.#resizes.observe(item)
+  }
+
+  // Places the highlight under the one item that's on, sliding it there from
+  // the item it was under if `slide`; otherwise (first placed, resized) at once.
+  // offset* leave out a pressed item's scale.
+  #indicate(slide) {
+    const on = this.multiple ? [] : this.items.filter((item) => item.matches(SELECTED))
+    const item = on.length === 1 && on[0].offsetParent === this ? on[0] : null
+    if (!item) {
+      this.#indicated = null
+      setData(this, "indicator", null)
+      return
+    }
+    const place = { x: item.offsetLeft, y: item.offsetTop, width: item.offsetWidth, height: item.offsetHeight }
+    // Already there (or on its way): leave a slide under way alone
+    if (item === this.#indicated && Object.keys(place).every((key) => place[key] === this.#placed[key])) return
+    slide &&= !!this.#indicated && this.#indicated !== item
+    this.#indicated = item
+    this.#placed = place
+    if (!slide) this.style.setProperty("--_ruter-toggle-group-indicator-transition", "none")
+    for (const [key, px] of Object.entries(place)) this.style.setProperty(`--_ruter-toggle-group-indicator-${key}`, `${px}px`)
+    setData(this, "indicator", "")
+    if (!slide) {
+      getComputedStyle(this, "::before").translate // placed now, untransitioned
+      this.style.removeProperty("--_ruter-toggle-group-indicator-transition")
+    }
   }
 
   #commit(value) {

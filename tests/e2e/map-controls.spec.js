@@ -178,6 +178,8 @@ test.describe("controls", () => {
     await page.evaluate(() => document.querySelector("ruter-map").map.setBearing(45))
     await expect(compass).toHaveAttribute("data-state", "rotated")
     await expect(compass.locator('[data-part="icon"]')).toHaveAttribute("style", "rotate: -45deg")
+    // Turned on every frame of the map: a transition would trail it, and spin the long way past south
+    await expect(compass.locator('[data-part="icon"]')).toHaveCSS("transition-duration", "0s")
 
     await compass.locator('[data-part="button"]').click()
     await expect.poll(() => page.evaluate(() => document.querySelector("ruter-map").map.getBearing())).toBe(0)

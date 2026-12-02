@@ -70,3 +70,7 @@ const elements = {
 for (const [name, ctor] of Object.entries(elements)) {
   if (!customElements.get(name)) customElements.define(name, ctor)
 }
+
+// iOS Safari shows :active on a tap only on a page that listens for touches,
+// and the theme's controls show their press with :active.
+document.addEventListener("touchstart", () => {}, { passive: true })

@@ -296,15 +296,19 @@ test.describe("state attributes and animation", () => {
     await expect(el).toHaveJSProperty("inert", false)
   })
 
-  test("with reduced motion it closes at once", async ({ page }) => {
+  test("with reduced motion it fades out where it is, without sliding", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     const el = page.locator("ruter-panel")
     await el.evaluate((el) => el.show())
+    await expect(el).toHaveJSProperty("inert", false)
     const state = await el.evaluate((el) => {
       el.hide()
-      return { inert: el.inert, ending: el.hasAttribute("data-ending-style") }
+      const cs = getComputedStyle(el)
+      return { ending: el.hasAttribute("data-ending-style"), translate: cs.translate, fading: el.getAnimations().some((a) => a.transitionProperty === "opacity") }
     })
-    expect(state).toEqual({ inert: true, ending: false })
+    expect(state).toEqual({ ending: true, translate: "none", fading: true })
+    await expect(el).toHaveJSProperty("inert", true)
+    await expect(el).not.toHaveAttribute("data-ending-style")
   })
 })
 
@@ -401,11 +405,11 @@ test.describe("swipe to close", () => {
     expect(await changes()).toEqual([])
   })
 
-  test("let go past 30% of its height, it closes with reason swipe", async ({ page }) => {
+  test("let go still, past half its height, it closes with reason swipe", async ({ page }) => {
     const changes = await recordEvents(page, "ruter:open-change")
     const el = page.locator("ruter-panel")
     const height = await el.evaluate((el) => el.offsetHeight)
-    const release = await drag(page, Math.ceil(height * 0.3) + 10, { pause: 200 })
+    const release = await drag(page, Math.ceil(height * 0.5) + 10, { pause: 200 })
     await release()
     await expect(el).not.toHaveAttribute("open")
     await expect(el).not.toHaveAttribute("data-swiping")
@@ -416,7 +420,7 @@ test.describe("swipe to close", () => {
   test("a flick closes it; the same drag held still before letting go doesn't", async ({ page }) => {
     const el = page.locator("ruter-panel")
     const height = await el.evaluate((el) => el.offsetHeight)
-    expect(height * 0.3).toBeGreaterThan(60)
+    expect(height * 0.5).toBeGreaterThan(60)
 
     // Dragged, then held still before letting go
     let release = await drag(page, 60, { pause: 200 })
@@ -442,6 +446,109 @@ test.describe("swipe to close", () => {
       at("pointerup", 60)
     })
     await expect(el).not.toHaveAttribute("open")
+  })
+
+  test("springs out at the speed it's let go, on a Web Animation the close waits for", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const closing = await page.locator('[data-part="title"]').evaluate(async (title) => {
+      const panel = title.closest("ruter-panel")
+      const { left, top } = title.getBoundingClientRect()
+      const at = (type, dy) =>
+        title.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true, clientX: left + 10, clientY: top + 10 + dy })
+        )
+      const frame = () => new Promise((resolve) => setTimeout(resolve, 10))
+      at("pointerdown", 0)
+      await frame()
+      at("pointermove", 30)
+      await frame()
+      at("pointermove", 60)
+      await frame()
+      at("pointerup", 60)
+      const [spring] = panel.getAnimations().filter((a) => !(a instanceof CSSTransition))
+      return {
+        spring: !!spring,
+        ending: panel.hasAttribute("data-ending-style"),
+        swiping: panel.hasAttribute("data-swiping"),
+        target: panel.style.getPropertyValue("--ruter-panel-swipe-y") === `${panel.offsetHeight}px`
+      }
+    })
+    expect(closing).toEqual({ spring: true, ending: true, swiping: true, target: true })
+    await expect(el).not.toHaveAttribute("data-ending-style")
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toBeHidden()
+  })
+
+  test("dragged past half and thrown back up, it stays open", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    await page.locator('[data-part="title"]').evaluate(async (title) => {
+      const panel = title.closest("ruter-panel")
+      const { left, top } = title.getBoundingClientRect()
+      const down = panel.offsetHeight * 0.7
+      const at = (type, dy) =>
+        title.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true, clientX: left + 10, clientY: top + 10 + dy })
+        )
+      const frame = () => new Promise((resolve) => setTimeout(resolve, 10))
+      at("pointerdown", 0)
+      await frame()
+      at("pointermove", down)
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      at("pointermove", down - 30)
+      await frame()
+      at("pointermove", down - 60)
+      await frame()
+      at("pointerup", down - 60)
+    })
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toHaveAttribute("open", "")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+  })
+
+  test("pulled up, it resists, and settles back", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    const release = await drag(page, -200, { pause: 100 })
+    const lift = await el.evaluate((el) => parseFloat(el.style.getPropertyValue("--ruter-panel-swipe-y")))
+    expect(lift).toBeLessThan(-10)
+    expect(lift).toBeGreaterThan(-40)
+    await release()
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+  })
+
+  test("caught on its way out, it opens again under the finger", async ({ page }) => {
+    const changes = await recordEvents(page, "ruter:open-change")
+    const el = page.locator("ruter-panel")
+    const caught = await page.locator('[data-part="title"]').evaluate(async (title) => {
+      const panel = title.closest("ruter-panel")
+      panel.querySelector('[data-part="close"]').click()
+      await new Promise((resolve) => setTimeout(resolve, 60))
+      const { left, top } = title.getBoundingClientRect()
+      const below = top - panel.offsetParent.getBoundingClientRect().top - panel.offsetParent.clientTop - title.offsetTop - panel.offsetTop
+      title.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 7, isPrimary: true, clientX: left + 10, clientY: top + 5 }))
+      const held = parseFloat(panel.style.getPropertyValue("--ruter-panel-swipe-y"))
+      const state = { open: panel.open, swiping: panel.hasAttribute("data-swiping"), moved: below > 1, kept: Math.abs(held - below) < 2 }
+      // Pushed back up, and let go
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      const up = { bubbles: true, pointerId: 7, isPrimary: true, clientX: left + 10, clientY: top + 5 - below }
+      title.dispatchEvent(new PointerEvent("pointermove", up))
+      title.dispatchEvent(new PointerEvent("pointerup", up))
+      return state
+    })
+    expect(caught).toEqual({ open: true, swiping: true, moved: true, kept: true })
+    await expect(el).not.toHaveAttribute("data-swiping")
+    await expect(el).toHaveAttribute("open", "")
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).translate)).toBe("none")
+    expect(await changes()).toEqual([
+      { open: false, reason: "close-press" },
+      { open: true, reason: "swipe" }
+    ])
+  })
+
+  test("on a phone it slides without fading", async ({ page }) => {
+    const el = page.locator("ruter-panel")
+    await el.evaluate((el) => el.hide())
+    await expect(el).toHaveCSS("opacity", "1")
   })
 
   test("a cancelled swipe springs back", async ({ page }) => {

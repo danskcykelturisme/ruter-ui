@@ -23,12 +23,12 @@ function onKeydown(event) {
   top.requestOpen(false, "escape-key")
 }
 
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // The animations and transitions running in el and inside it that will end
-// (an endless spinner in the content doesn't hold up a close).
+// (an endless spinner in the content doesn't hold up a close). With reduced
+// motion the theme still fades, so this waits for that too.
 function runningAnimations(el) {
-  if (reducedMotion()) return []
   return el.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
 }
 
@@ -63,8 +63,7 @@ function runningAnimations(el) {
  *   rendered open), it focuses its own [autofocus] element if it has one, and
  *   otherwise leaves focus where it is. Closing while focus is inside returns
  *   focus to where it was when the popup opened. Closing waits for the
- *   animations in it to end (at once if there are none, or with
- *   prefers-reduced-motion: reduce); then it's inert.
+ *   animations in it to end (at once if there are none); then it's inert.
  *
  * Methods: show(), hide(), toggle()
  * Events

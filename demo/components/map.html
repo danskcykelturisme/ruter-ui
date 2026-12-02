@@ -90,7 +90,7 @@
     <p>A map in the flow of a page shouldn't catch the wheel or a swipe meant for the page. <code>gestures</code> picks how the map takes input; without it, every MapLibre gesture is on.</p>
 
     <h3>Locked</h3>
-    <p><code>gestures="locked"</code>: the map starts locked, so the page scrolls past it. Click the map or the lock button to activate it; the button locks it again. Wheeling or pinching over the locked map makes the button pulse. Each change fires <code>ruter:map-lock-change { locked, reason }</code>: <code>reason</code> is <code>"trigger-press"</code> for the lock button, <code>"outside-press"</code> for a click on the locked map around it, and <code>"imperative-action"</code> for <code>.lock()</code> / <code>.unlock()</code>.</p>
+    <p><code>gestures="locked"</code>: the map starts locked, so the page scrolls past it. Click the map or the lock button to activate it; the button locks it again. Wheeling or pinching over the locked map makes the button pulse once. Each change fires <code>ruter:map-lock-change { locked, reason }</code>: <code>reason</code> is <code>"trigger-press"</code> for the lock button, <code>"outside-press"</code> for a click on the locked map around it, and <code>"imperative-action"</code> for <code>.lock()</code> / <code>.unlock()</code>.</p>
     <div class="preview" data-layout="map" lang="da">
       <ruter-map gestures="locked" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
     </div>

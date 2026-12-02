@@ -337,11 +337,13 @@ test.describe("positioning", () => {
         })
       }
 
-      // Opens the menu and, for the fallback, waits for the script to place it.
+      // Opens the menu and, for the fallback, waits for the script to place it;
+      // then for it to finish growing in, so it's measured where it ends up.
       const open = async (page) => {
         await page.locator("[data-part=trigger]").click()
         const placed = () => page.locator("[data-part=content]").evaluate((el) => el.style.left !== "")
         if (fallback) await expect.poll(placed).toBe(true)
+        await expect.poll(() => page.locator("[data-part=content]").evaluate((el) => el.getAnimations().length)).toBe(0)
       }
 
       for (const side of Object.keys(sides)) {
@@ -566,10 +568,11 @@ test.describe("animation", () => {
     await expect(content).toHaveCSS("opacity", "1")
   })
 
-  test("with reduced motion it completes at once", async ({ page }) => {
+  test("with reduced motion it fades without growing, and completes", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     const events = await recordEvents(page, "ruter:open-change-complete")
     await page.locator('[data-part="trigger"]').click()
+    expect(await page.locator('[data-part="content"]').evaluate((el) => getComputedStyle(el).scale)).toBe("none")
     await expect.poll(events).toEqual([{ open: true }])
     await page.keyboard.press("Escape")
     await expect.poll(events).toEqual([{ open: true }, { open: false }])
@@ -813,5 +816,29 @@ test.describe("menu or navigation", () => {
     await expect(page.locator('[data-part="item"]').first()).not.toHaveAttribute("role")
     await expect(page.locator('[data-part="item"]').nth(1)).toHaveAttribute("role", "menuitemcheckbox")
     await expect(trigger).not.toHaveAttribute("aria-haspopup")
+  })
+})
+
+test.describe("opening animation", () => {
+  test("grows out of the corner by its trigger, and back into it", async ({ page }) => {
+    await mount(
+      page,
+      `<ruter-dropdown-menu align="end" style="margin: 200px">
+        <ruter-button><button data-part="trigger">Menu</button></ruter-button>
+        <div data-part="content"><button data-part="item">One</button></div>
+      </ruter-dropdown-menu>`
+    )
+    const content = page.locator('[data-part="content"]')
+    const opening = await page.locator('[data-part="trigger"]').evaluate((trigger) => {
+      trigger.click()
+      const content = trigger.closest("ruter-dropdown-menu").querySelector('[data-part="content"]')
+      const cs = getComputedStyle(content)
+      return { starting: content.hasAttribute("data-starting-style"), scale: cs.scale, origin: cs.transformOrigin.split(" ")[1] }
+    })
+    expect(opening).toEqual({ starting: true, scale: "0.96", origin: "0px" })
+    // Opened below the trigger at its end: scaled from the top right corner
+    const { origin, width } = await content.evaluate((el) => ({ origin: getComputedStyle(el).transformOrigin, width: el.offsetWidth }))
+    expect(origin).toBe(`${width}px 0px`)
+    await expect(content).toHaveCSS("scale", "none")
   })
 })
