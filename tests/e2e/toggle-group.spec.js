@@ -218,6 +218,29 @@ test("a radio-based group is left alone", async ({ page }) => {
   expect(await events()).toEqual([])
 })
 
+test("a tab list is left alone: the app selects tabs with aria-selected", async ({ page }) => {
+  await mount(
+    page,
+    `<ruter-toggle-group role="tablist" aria-label="Rute">
+      <button type="button" role="tab" data-part="item" aria-selected="false" tabindex="-1">Vejtype</button>
+      <button type="button" role="tab" data-part="item" aria-selected="true" tabindex="0">Belægning</button>
+    </ruter-toggle-group>`
+  )
+  const events = await recordEvents(page, "ruter:value-change")
+  const tab = (name) => page.getByRole("tab", { name })
+  await expect(group(page)).toHaveAttribute("role", "tablist")
+  await expect(group(page)).not.toHaveAttribute("data-orientation")
+  await expect(page.locator("[role=tab][aria-pressed], [role=tab][data-pressed]")).toHaveCount(0)
+  await expect(tab("Belægning")).toHaveAttribute("tabindex", "0")
+  await expect(tab("Vejtype")).toHaveAttribute("tabindex", "-1")
+
+  await tab("Vejtype").click()
+  await page.keyboard.press("ArrowRight")
+  await expect(page.locator("[role=tab][aria-pressed], [role=tab][data-pressed]")).toHaveCount(0)
+  await expect(tab("Vejtype")).toBeFocused()
+  expect(await events()).toEqual([])
+})
+
 test("a link-based group and a group of forms are left alone", async ({ page }) => {
   await mount(
     page,
