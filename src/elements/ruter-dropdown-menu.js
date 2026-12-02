@@ -105,8 +105,8 @@ const TYPEAHEAD_MS = 500
 export class RuterDropdownMenu extends HTMLElement {
   #trigger = null
   // The box the content is placed against: the trigger's, but taken from a
-  // <ruter-button> around it when there is one, since the button inside
-  // shrinks while pressed and the content would shrink and slide with it.
+  // <ruter-button> around it when there is one, so a press style on the
+  // button inside (an app's scale, say) doesn't move the content with it.
   #anchor = null
   #content = null
   #uid = `ruter-dropdown-menu-${++counter}`

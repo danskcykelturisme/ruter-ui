@@ -338,7 +338,7 @@ test.describe("positioning", () => {
       }
 
       // Opens the menu and, for the fallback, waits for the script to place it;
-      // then for it to finish growing in, so it's measured where it ends up.
+      // then for it to finish fading in.
       const open = async (page) => {
         await page.locator("[data-part=trigger]").click()
         const placed = () => page.locator("[data-part=content]").evaluate((el) => el.style.left !== "")
@@ -451,11 +451,12 @@ test.describe("positioning", () => {
     expect(textAlign).toBe("center")
   })
 
-  // A <ruter-button>'s button gives a little while pressed; the content is
-  // placed against the <ruter-button> around it, so it doesn't shrink and
-  // slide with it.
+  // The content is placed against the <ruter-button> around the trigger, so
+  // it stays put whatever the button does while pressed.
   test("stays put while a <ruter-button> trigger is pressed", async ({ page }) => {
     await mount(page, MENU)
+    // An app's own press style; the theme's doesn't move the button
+    await page.addStyleTag({ content: "ruter-button > :is(button, a):active { scale: 0.9 }" })
     const trigger = page.locator("[data-part=trigger]")
     const content = page.locator("[data-part=content]")
     await trigger.click()
@@ -842,25 +843,15 @@ test.describe("menu or navigation", () => {
 })
 
 test.describe("opening animation", () => {
-  test("grows out of the corner by its trigger, and back into it", async ({ page }) => {
-    await mount(
-      page,
-      `<ruter-dropdown-menu align="end" style="margin: 200px">
-        <ruter-button><button data-part="trigger">Menu</button></ruter-button>
-        <div data-part="content"><button data-part="item">One</button></div>
-      </ruter-dropdown-menu>`
-    )
-    const content = page.locator('[data-part="content"]')
+  test("fades in without growing or moving", async ({ page }) => {
+    await mount(page, MENU)
     const opening = await page.locator('[data-part="trigger"]').evaluate((trigger) => {
       trigger.click()
       const content = trigger.closest("ruter-dropdown-menu").querySelector('[data-part="content"]')
       const cs = getComputedStyle(content)
-      return { starting: content.hasAttribute("data-starting-style"), scale: cs.scale, origin: cs.transformOrigin.split(" ")[1] }
+      return { starting: content.hasAttribute("data-starting-style"), opacity: cs.opacity, scale: cs.scale }
     })
-    expect(opening).toEqual({ starting: true, scale: "0.96", origin: "0px" })
-    // Opened below the trigger at its end: scaled from the top right corner
-    const { origin, width } = await content.evaluate((el) => ({ origin: getComputedStyle(el).transformOrigin, width: el.offsetWidth }))
-    expect(origin).toBe(`${width}px 0px`)
-    await expect(content).toHaveCSS("scale", "none")
+    expect(opening).toEqual({ starting: true, opacity: "0", scale: "none" })
+    await expect(page.locator('[data-part="content"]')).toHaveCSS("opacity", "1")
   })
 })

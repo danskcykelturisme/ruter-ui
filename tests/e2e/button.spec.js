@@ -148,26 +148,26 @@ test("inset pulls a ghost button out by its padding", async ({ page }) => {
   })
 })
 
-test("pressed, a button gives at once, except when disabled or joined in a group", async ({ page }) => {
+test("pressed, a button takes its hover look and doesn't move, alone or joined in a group", async ({ page }) => {
   await mount(
     page,
     `<ruter-button id="a"><button>A</button></ruter-button>
-     <ruter-button id="b"><button disabled>B</button></ruter-button>
      <ruter-button-group><ruter-button id="c"><button>C</button></ruter-button><ruter-button><button>D</button></ruter-button></ruter-button-group>`
   )
-  // The value it's heading for while held, past its 0.1s transition
   const pressed = async (sel) => {
-    const box = await page.locator(sel).boundingBox()
+    const button = page.locator(sel)
+    const rest = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const box = await button.boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
-    await page.waitForTimeout(150)
-    const scale = await page.locator(sel).evaluate((el) => getComputedStyle(el).scale)
+    // Past the colour's 0.15s fade
+    await page.waitForTimeout(200)
+    const held = await button.evaluate((el) => ({ scale: getComputedStyle(el).scale, background: getComputedStyle(el).backgroundColor }))
     await page.mouse.up()
-    return scale
+    return { scale: held.scale, changed: held.background !== rest }
   }
-  expect(await pressed("#a > button")).toBe("0.97")
-  expect(await pressed("#b > button")).toBe("none")
-  expect(await pressed("#c > button")).toBe("none")
+  expect(await pressed("#a > button")).toEqual({ scale: "none", changed: true })
+  expect(await pressed("#c > button")).toEqual({ scale: "none", changed: true })
 })
 
 test("on a touch screen, hover looks don't stick after a tap; the press look shows instead", async ({ browser }) => {

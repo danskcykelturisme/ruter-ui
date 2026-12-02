@@ -6,6 +6,17 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
+- **Breaking:** less motion. Motion now runs only where something appears, disappears or moves (panels and the
+  bottom sheet, the accordion, the dropdown's fade, map camera moves, the geolocate and lock pulses). Presses and
+  selections change colour and nothing else, the same on every control, on the map or off it. Removed from 0.13.0:
+  - The press scale: buttons, single map controls, pills, toggle-group items, the map's lock button, the
+    panel's close button and linked cards no longer shrink while pressed; they keep their pressed colour. The
+    `--ruter-press-scale` and `--ruter-press-duration` custom properties are gone.
+  - `<ruter-toggle-group>`'s sliding highlight: the item that comes on fills at once, as it does without
+    JavaScript. `data-indicator` is no longer set.
+  - `<ruter-dropdown-menu>` content no longer grows out of its trigger; it only fades (0.15s). Its chevron flips
+    at once.
+  - A linked card no longer lifts or zooms its image on hover; its colour, border and shadow change over 0.15s.
 - `<ruter-dropdown-menu>`: the open menu no longer shrinks and slides a few pixels with a `<ruter-button>`
   trigger while it's pressed and springs back (the press scale from 0.13.0). The content is now placed
   against the `<ruter-button>` around the trigger, whose box doesn't scale. Menus whose trigger isn't

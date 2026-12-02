@@ -268,57 +268,14 @@ test("a link-based group and a group of forms are left alone", async ({ page }) 
   expect(await events()).toEqual([])
 })
 
-test.describe("sliding highlight", () => {
-  // Where the track's highlight is (its ::before), and the item it should be under
-  const highlight = (page) =>
-    group(page).evaluate((el) => {
-      const cs = getComputedStyle(el, "::before")
-      return { on: el.hasAttribute("data-indicator"), translate: cs.translate, width: cs.width }
-    })
-  const under = (page, name) =>
-    item(page, name).evaluate((el) => ({ on: true, translate: `${el.offsetLeft}px ${el.offsetTop}px`, width: `${el.offsetWidth}px` }))
-
-  test("sits under the pressed item, and slides to the next one pressed", async ({ page }) => {
-    await mount(page, GROUP("", ["da", "en", "de"], ["da"]))
-    await expect.poll(() => highlight(page)).toEqual(await under(page, "DA"))
-    // The item's own fill gives way to the track's
-    await expect(item(page, "DA")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
-
-    await item(page, "DE").click()
-    const during = await highlight(page)
-    expect(during.translate).not.toBe((await under(page, "DE")).translate) // on its way
-    await expect.poll(() => highlight(page)).toEqual(await under(page, "DE"))
-  })
-
-  test("follows a radio group's checked item", async ({ page }) => {
-    await mount(
-      page,
-      `<ruter-toggle-group role="radiogroup" aria-label="Kortlag">
-        <label data-part="item"><input type="radio" name="layer" value="a" checked>Kort</label>
-        <label data-part="item"><input type="radio" name="layer" value="b">Satellit</label>
-      </ruter-toggle-group>`
-    )
-    const radioItem = (name) => page.locator("label", { hasText: name })
-    const at = (name) => radioItem(name).evaluate((el) => `${el.offsetLeft}px ${el.offsetTop}px`)
-    await expect.poll(() => highlight(page).then((h) => h.translate)).toBe(await at("Kort"))
-    await radioItem("Satellit").click()
-    await expect.poll(() => highlight(page).then((h) => h.translate)).toBe(await at("Satellit"))
-  })
-
-  test("with none or several on, each item fills on its own", async ({ page }) => {
-    await mount(page, GROUP("multiple", ["da", "en", "de"], ["da", "en"]))
-    await expect(group(page)).not.toHaveAttribute("data-indicator")
-    await expect(item(page, "DA")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
-    await item(page, "DA").click()
-    await item(page, "EN").click()
-    await expect(group(page)).not.toHaveAttribute("data-indicator")
-  })
-
-  test("with reduced motion it jumps", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" })
-    await mount(page, GROUP("", ["da", "en", "de"], ["da"]))
-    await expect.poll(() => highlight(page)).toEqual(await under(page, "DA"))
-    await item(page, "DE").click()
-    expect(await highlight(page)).toEqual(await under(page, "DE"))
-  })
+test("the item that comes on fills at once, where it is: nothing slides or moves", async ({ page }) => {
+  await mount(page, GROUP("", ["da", "en", "de"], ["da"]))
+  const fill = (name) => item(page, name).evaluate((el) => getComputedStyle(el).backgroundColor)
+  const accent = await fill("DA")
+  expect(accent).not.toBe("rgba(0, 0, 0, 0)")
+  await item(page, "DE").click()
+  await expect.poll(() => fill("DE")).toBe(accent)
+  await expect(group(page)).not.toHaveAttribute("data-indicator")
+  expect(await group(page).evaluate((el) => getComputedStyle(el, "::before").content)).toBe("none")
+  expect(await item(page, "DE").evaluate((el) => getComputedStyle(el).scale)).toBe("none")
 })
