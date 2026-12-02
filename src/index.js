@@ -16,6 +16,7 @@ import { RuterAccordion } from "./elements/ruter-accordion.js"
 import { RuterDropdownMenu } from "./elements/ruter-dropdown-menu.js"
 import { RuterIcon } from "./elements/ruter-icon.js"
 import { RuterPanel } from "./elements/ruter-panel.js"
+import { RuterToggleGroup } from "./elements/ruter-toggle-group.js"
 
 export { configure } from "./maplibre.js"
 export { refreshTheme } from "./theme.js"
@@ -38,11 +39,12 @@ export {
   RuterAccordion,
   RuterDropdownMenu,
   RuterIcon,
-  RuterPanel
+  RuterPanel,
+  RuterToggleGroup
 }
 
 // <ruter-map> first, so overlays and controls find an upgraded parent.
-// <ruter-map-controls>, <ruter-badge>, <ruter-button>, <ruter-button-group>, <ruter-card>, <ruter-pills>, <ruter-select> and <ruter-toggle-group> are CSS-only and need no registration.
+// <ruter-map-controls>, <ruter-badge>, <ruter-button>, <ruter-button-group>, <ruter-card>, <ruter-pills> and <ruter-select> are CSS-only and need no registration.
 const elements = {
   "ruter-map": RuterMap,
   "ruter-map-zoom-in": RuterMapZoomIn,
@@ -61,7 +63,8 @@ const elements = {
   "ruter-accordion": RuterAccordion,
   "ruter-dropdown-menu": RuterDropdownMenu,
   "ruter-icon": RuterIcon,
-  "ruter-panel": RuterPanel
+  "ruter-panel": RuterPanel,
+  "ruter-toggle-group": RuterToggleGroup
 }
 
 for (const [name, ctor] of Object.entries(elements)) {

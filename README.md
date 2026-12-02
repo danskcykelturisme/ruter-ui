@@ -51,7 +51,7 @@ Prototype.
 | `<ruter-icon>` | `name`, `label`, `size` | none |
 | `<ruter-dropdown-menu>` | `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
-| `<ruter-toggle-group>` | `size` (CSS only) | none |
+| `<ruter-toggle-group>` | `size`; with toggle-button items `value`, `multiple`, `orientation` (`horizontal` \| `vertical`), `disabled`, `loop-focus`; `.value` | `ruter:value-change` |
 | `<ruter-select>` | `size`, `variant`, `shape` (CSS only) | native `change` |
 | `<ruter-card>` | `variant`, `size`, `orientation` (CSS only) | none |
 
@@ -218,6 +218,17 @@ and most of it works before (or without) JavaScript.
 Pills and toggle-group items are "on" when they carry `aria-current` (links), `aria-pressed="true"`
 (toggle buttons), `aria-selected="true"` (tabs), `data-state="on"`, or wrap a checked input. The theme
 reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
+
+`<ruter-toggle-group>` styles any of those without JavaScript. When every item is a `<button>` outside a form,
+the element also presses them, as Base UI's ToggleGroup does: one at a time (pressing the pressed one unpresses
+it, leaving none) or, with `multiple`, independently. `value` holds the pressed items' values (an item's `value`
+attribute, else `data-value`) space-separated and reflects; without it the items' `aria-pressed="true"` is the
+initial value, so server-rendered state wins. A press fires a cancelable `ruter:value-change { value, reason }`
+before it applies; writing `value` (attribute or `.value` array), or an item's `aria-pressed`, applies without one.
+Items get `data-pressed` beside `aria-pressed` and `data-disabled` when disabled, the root `role="group"` (unless it
+has a role), `data-orientation`, `data-multiple` and `data-disabled`. One item is in the tab order; the arrow
+keys of the `orientation`, Home and End move focus without pressing, wrapping unless `loop-focus="false"`.
+With links, radios or one form per option it does nothing, so flipping their state stays native or the server's.
 
 `<ruter-card>` takes `variant="surface|outline|muted"` (default `surface`: filled, bordered, a shadow),
 `size="sm|md|lg"` (padding and title size, not a control height) and `orientation="horizontal"` (media at
