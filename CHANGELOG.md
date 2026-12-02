@@ -4,6 +4,14 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- Theme: pressing a control shows, without moving it. Buttons (map controls and joined buttons in a
+  `<ruter-button-group>` too), pills, toggle-group items, legend entries, dropdown menu items, the panel's close
+  button and the map's lock button darken while held, by the new `--ruter-press-shade` (`rgb(0 0 0 / 0.1)`)
+  over what they show: their hover look, or their on look for an item that's on. Before, a pressed control
+  took its hover look, which under a mouse it already had, so a click didn't show.
+
 ## 0.14.0
 
 - **Breaking:** less motion. Motion now runs only where something appears, disappears or moves (panels and the
