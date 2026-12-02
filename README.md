@@ -42,9 +42,9 @@ Prototype.
 | `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel`, `disabled` | native `click` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
-| `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
+| `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation`, `loop-focus` | `ruter:value-change`, `ruter:legend-change` |
 | `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:panel-toggle` |
-| `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
+| `<ruter-accordion>` | `multiple`, `disabled` (also on an item) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant`, `color` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
 | `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
@@ -119,11 +119,17 @@ map clicks, say) and leaves the canvas cursor alone.
 zoom `interactive-min-zoom` (10) up, as a solid line over a soft glow (`--ruter-map-highlight`,
 `--ruter-map-highlight-glow`). `selected` holds the selected road's feature id and reflects, so a deep link can be
 rendered selected; `.select(id)` / `.clearSelection()` do it from code, and every change fires
-`ruter:feature-select { id, feature, properties, lngLat }` (`feature` and `lngLat` only from a click).
+`ruter:feature-select { id, feature, properties, lngLat, reason }` (`feature` and `lngLat` only from a click;
+`reason` is `feature-press` for a click, `imperative-action` for the methods, `none` when the app writes `selected`).
 `.filter` takes a MapLibre filter expression ANDed with `hide`, for filters `hide` can't express (an
 `infrastruktur` code list, say); it is kept across style reloads and covers the hit area and highlight too.
 `<ruter-route-line>` draws each feature in its own `color` property when it has one, so a route of one
 LineString per edge draws in many colours; every `.data` assignment redraws.
+
+`<ruter-legend toggle>` is a filter: its toggles are a `role="group"` named by the heading, with one of them in
+the tab order and the arrow keys, Home and End moving between them (looping unless `loop-focus="false"`), as Base UI's
+ToggleGroup. A press fires a cancelable `ruter:value-change { value, reason }` (the keys that would be on) before
+it applies, then `ruter:legend-change { keys, hidden }`. Toggles that are on, and their items, carry `data-pressed`.
 
 `<ruter-panel>` is the panel over the map for what was clicked (a route, a road segment, a host):
 a card at one side of the map, full height, on wider screens, and a bottom sheet on phones (under 640px),
@@ -162,7 +168,7 @@ and most of it works before (or without) JavaScript.
 <!-- Native <details>, one open at a time (add multiple for independent items). Links to #tip-faerger open that entry. -->
 <ruter-accordion>
   <details data-part="item" id="tip-faerger">
-    <summary data-part="trigger">Kan jeg tage cyklen med på færgen?<span data-part="marker" aria-hidden="true"></span></summary>
+    <summary data-part="trigger"><h3 data-part="header">Kan jeg tage cyklen med på færgen?</h3><span data-part="marker" aria-hidden="true"></span></summary>
     <div data-part="content">…</div>
   </details>
 </ruter-accordion>
@@ -215,6 +221,15 @@ and most of it works before (or without) JavaScript.
 </ruter-toggle-group>
 ```
 
+`<ruter-accordion>` marks each item `data-open` or `data-closed` (and its trigger `data-panel-open`), with
+`data-starting-style` / `data-ending-style` around the slide. Before a user opens or closes an item it fires a
+cancelable `ruter:open-change { open, reason, item }` (`reason` is `trigger-press` or `hash`; without `multiple`,
+the item that closes gets its own event, and cancelling either cancels both); after the slide,
+`ruter:open-change-complete { open, item }`. `disabled` on the accordion or on one `<details>` stops the user
+toggling it. A heading in the trigger (`<h3 data-part="header">`) stays a heading for screen readers: HTML allows
+it in `<summary>`, and Chromium exposes it inside the disclosure button. Don't put `role="heading"` on the
+`<summary>` itself.
+
 Pills and toggle-group items are "on" when they carry `aria-current` (links), `aria-pressed="true"`
 (toggle buttons), `aria-selected="true"` (tabs), `data-state="on"`, or wrap a checked input. The theme
 reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
@@ -237,7 +252,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
   `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
+  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `chevron`, `content`, `item`, `swatch`,
   `separator` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
@@ -252,14 +267,16 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
-  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
-  (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
+  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-pressed`, `data-kind="step|width|category"`, `data-orientation`, `data-dashed`, `data-key`
+  (legend); `data-open|data-closed`, `data-starting-style`, `data-ending-style`, `data-disabled` and `data-state="targeted"` (just linked to)
+  on accordion items, `data-panel-open`, `data-disabled`, `aria-disabled` on their triggers, `data-disabled` on the accordion; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
   `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
+  `ruter:open-change`, `ruter:open-change-complete` (accordion), `ruter:value-change` (legend),
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
 
 ## Theming

@@ -75,11 +75,69 @@
     <h3>Open on link</h3>
     <p>Links to an item's id open it, scroll to it and mark it with <code>data-state="targeted"</code> for a moment. Try <a href="#tip-faerger">#tip-faerger</a> or <a href="#tip-vand">#tip-vand</a>. Set <code>--ruter-scroll-offset</code> to the height of a sticky header.</p>
 
+    <h3>Headings</h3>
+    <p>Put a heading in the trigger (the <code>header</code> part, Base UI's <code>Accordion.Header</code>) so screen reader users can jump between entries by heading. HTML allows a heading in <code>&lt;summary&gt;</code>, and Chromium keeps it in the accessibility tree as a heading inside the disclosure button. The theme makes it look like the trigger's own text, at any level. Don't put <code>role="heading"</code> on the <code>&lt;summary&gt;</code>: that replaces its button role and expanded state.</p>
+    <div class="preview" data-layout="stack" lang="da">
+      <ruter-accordion>
+        <details data-part="item" id="tip-cykel">
+          <summary data-part="trigger">
+            <h3 data-part="header">Hvilken cykel skal jeg vælge?</h3>
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>En cykel med gear, skærme og bagagebærer er et godt udgangspunkt for de fleste ruter.</p>
+          </div>
+        </details>
+        <details data-part="item" id="tip-reparation">
+          <summary data-part="trigger">
+            <h3 data-part="header">Hvad gør jeg ved en punktering?</h3>
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>Medbring en ekstra slange, dækjern og en pumpe. Mange cykelværter har også værktøj.</p>
+          </div>
+        </details>
+      </ruter-accordion>
+    </div>
+
+    <h3>Disabled</h3>
+    <p><code>disabled</code> on the accordion, or on one <code>&lt;details&gt;</code>, stops the user from opening or closing it. Its trigger gets <code>aria-disabled="true"</code> and <code>data-disabled</code> and stays focusable; setting <code>open</code> from code still works.</p>
+    <div class="preview" data-layout="stack" lang="da">
+      <ruter-accordion multiple>
+        <details data-part="item" open>
+          <summary data-part="trigger">
+            Kan jeg leje en cykel?
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>Ja, i de fleste byer langs ruterne.</p>
+          </div>
+        </details>
+        <details data-part="item" disabled>
+          <summary data-part="trigger">
+            Kommer snart: el-cykler på færgerne
+            <span data-part="marker" aria-hidden="true"></span>
+          </summary>
+          <div data-part="content">
+            <p>…</p>
+          </div>
+        </details>
+      </ruter-accordion>
+    </div>
+
+    <h3>Asking first</h3>
+    <p><code>ruter:open-change</code> fires before an item opens or closes, so a listener can stop it with <code>preventDefault()</code>. Without <code>multiple</code>, opening an item that closes the open one fires an event for each; cancelling either cancels both.</p>
+    <pre class="docs-snippet"><code>accordion.addEventListener("ruter:open-change", (e) => {
+  if (!e.detail.open &amp;&amp; e.detail.item.matches(".has-unsaved-changes")) e.preventDefault()
+})</code></pre>
+
     <h2 id="api">API</h2>
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>multiple</code></td><td>boolean</td><td></td><td>Items open and close independently. Without it only one item is open at a time (native <code>&lt;details name&gt;</code>, set by the element, so without JavaScript items are independent).</td></tr>
+      <tr><td><code>disabled</code></td><td>boolean</td><td></td><td>No item can be opened or closed by the user (trigger presses, links). Also a <code>.disabled</code> property.</td></tr>
+      <tr><td><code>disabled</code> on an item</td><td>boolean</td><td></td><td>That item alone is disabled. Not a native <code>&lt;details&gt;</code> attribute; the element gives it meaning.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -87,14 +145,28 @@
       <tbody>
       <tr><td><code>item</code></td><td>A <code>&lt;details&gt;</code>; <code>data-state="targeted"</code> just after a link opened it.</td></tr>
       <tr><td><code>trigger</code></td><td>Its <code>&lt;summary&gt;</code>.</td></tr>
+      <tr><td><code>header</code></td><td>Optional: a heading (<code>&lt;h2&gt;</code>–<code>&lt;h6&gt;</code>) inside the trigger, holding its text.</td></tr>
       <tr><td><code>marker</code></td><td>The plus/minus inside the trigger: our <code>plus</code> icon, drawn in CSS so it shows without JavaScript. Open, its upright folds away.</td></tr>
       <tr><td><code>content</code></td><td>The body. Slides open and shut where <code>::details-content</code> is supported.</td></tr>
       </tbody>
     </table>
     <table class="api">
+      <thead><tr><th>State attribute</th><th>On</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>data-open</code> / <code>data-closed</code></td><td>item</td><td>Exactly one, following <code>open</code> however it changes.</td></tr>
+      <tr><td><code>data-starting-style</code></td><td>item</td><td>The first frame of opening.</td></tr>
+      <tr><td><code>data-ending-style</code></td><td>item</td><td>While closing, until the item's transitions (the slide among them) have finished.</td></tr>
+      <tr><td><code>data-panel-open</code></td><td>trigger</td><td>While its item is open.</td></tr>
+      <tr><td><code>data-disabled</code></td><td>accordion, item, trigger</td><td>While disabled; the trigger also gets <code>aria-disabled="true"</code>.</td></tr>
+      <tr><td><code>data-state="targeted"</code></td><td>item</td><td>Just after a link opened it.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
-      <tr><td><code>ruter:accordion-toggle</code></td><td><code>{{ item, open }}</code></td></tr>
+      <tr><td><code>ruter:open-change</code></td><td><code>{ open, reason, item }</code>; cancelable, before a user's change. <code>reason</code> is <code>trigger-press</code> (a click, Enter or Space on the trigger) or <code>hash</code> (a link). Not fired when the app sets <code>open</code>.</td></tr>
+      <tr><td><code>ruter:open-change-complete</code></td><td><code>{ open, item }</code>; after the item's open or close transitions finish, however it changed.</td></tr>
+      <tr><td><code>ruter:accordion-toggle</code></td><td><code>{ item, open }</code>; after every change.</td></tr>
       </tbody>
     </table>
   </main>

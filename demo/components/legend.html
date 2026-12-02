@@ -20,7 +20,8 @@
 
     <h2 id="examples">Examples</h2>
     <h3>As a filter</h3>
-    <p>With <code>toggle</code>, items are toggle buttons and the legend fires <code>ruter:legend-change</code>. Hand <code>hidden</code> to a taxonomy layer's <code>hide</code>, as on <a href="taxonomy-layer.html">Taxonomy Layer</a>.</p>
+    <p>With <code>toggle</code>, items are toggle buttons and the legend fires <code>ruter:legend-change</code>. Hand <code>hidden</code> to a taxonomy layer's <code>hide</code>, as on <a href="taxonomy-layer.html">Taxonomy Layer</a>. <code>ruter:value-change</code> fires first and can stop the change with <code>preventDefault()</code>.</p>
+    <p>The toggles are a group named by the heading, with one of them in the tab order, like Base UI's ToggleGroup: Tab moves into and out of the group, the arrow keys move between toggles (looping at the ends unless <code>loop-focus="false"</code>), Home and End jump, Space and Enter press.</p>
     <div class="preview" lang="da">
       <ruter-legend scale="suitability" reverse toggle keys="nice lovely neutral"></ruter-legend>
     </div>
@@ -49,20 +50,22 @@
       <tr><td><code>reverse</code></td><td>boolean</td><td></td><td>List from the highest step down.</td></tr>
       <tr><td><code>toggle</code></td><td>boolean</td><td></td><td>Items become toggle buttons.</td></tr>
       <tr><td><code>keys</code></td><td>space-separated keys</td><td>all</td><td>Which items are on. Without it, all are; <code>keys=""</code> turns them all off.</td></tr>
-      <tr><td><code>orientation</code></td><td><code>vertical</code> | <code>horizontal</code></td><td><code>vertical</code></td><td>Layout.</td></tr>
+      <tr><td><code>orientation</code></td><td><code>vertical</code> | <code>horizontal</code></td><td><code>vertical</code></td><td>Layout. Mirrored as <code>data-orientation</code>.</td></tr>
+      <tr><td><code>loop-focus</code></td><td><code>true</code> | <code>false</code></td><td><code>true</code></td><td>With <code>toggle</code>, the arrow keys wrap from the last toggle to the first and back; <code>loop-focus="false"</code> stops at the ends.</td></tr>
       <tr><td><code>lang</code></td><td><code>da</code> | <code>en</code> | <code>de</code></td><td>inherited</td><td>Label language.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Parts</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>heading</code>, <code>list</code>, <code>item</code>, <code>toggle</code>, <code>swatch</code>, <code>label</code></td><td>The rendered markup. Items carry <code>data-key</code>, <code>data-state="on|off"</code> and <code>data-dashed</code>; the legend carries <code>data-kind="step|width|category"</code>. Swatches read <code>--ruter-swatch</code> and <code>--ruter-swatch-width</code>.</td></tr>
+      <tr><td><code>heading</code>, <code>list</code>, <code>item</code>, <code>toggle</code>, <code>swatch</code>, <code>label</code></td><td>The rendered markup. Items carry <code>data-key</code>, <code>data-state="on|off"</code> and <code>data-dashed</code>; with <code>toggle</code>, an item that is on and its toggle carry <code>data-pressed</code> (mirroring <code>aria-pressed</code>). The list is named by the heading, and with <code>toggle</code> it is a <code>role="group"</code>. The legend carries <code>data-kind="step|width|category"</code> and <code>data-orientation="vertical|horizontal"</code>. Swatches read <code>--ruter-swatch</code> and <code>--ruter-swatch-width</code>.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
-      <tr><td><code>ruter:legend-change</code></td><td><code>{ keys, hidden }</code></td></tr>
+      <tr><td><code>ruter:value-change</code></td><td><code>{ value, reason }</code>; cancelable, before a toggle press applies. <code>value</code> is the keys that would be on, in the legend's order; <code>reason</code> is <code>trigger-press</code>. Not fired when the app sets <code>keys</code>.</td></tr>
+      <tr><td><code>ruter:legend-change</code></td><td><code>{ keys, hidden }</code>; after a toggle press applied.</td></tr>
       </tbody>
     </table>
   </main>

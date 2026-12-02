@@ -17,6 +17,28 @@ API: changing or removing any of them is a major version.
 - `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
   `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
   means none is on, and only a missing `keys` means all are.
+- `<ruter-accordion>`, in line with Base UI's Accordion: items carry `data-open` or `data-closed`,
+  `data-starting-style` on the first frame of opening and `data-ending-style` while closing; triggers carry
+  `data-panel-open`. `ruter:open-change { open, reason, item }` fires before a user opens or closes an item
+  and is cancelable: `reason` is `trigger-press` (a click, Enter or Space on the trigger) or `hash` (a link to
+  the item). Without `multiple`, opening an item that closes the open one fires an event for each, and
+  cancelling either cancels both. It isn't fired when the app sets `open` itself.
+  `ruter:open-change-complete { open, item }` follows once the slide has finished. `ruter:accordion-toggle`
+  is unchanged.
+- `<ruter-accordion disabled>` stops the user opening or closing any item; `disabled` on one `<details>`
+  does it for that item. Disabled triggers get `data-disabled` and `aria-disabled="true"` and stay focusable;
+  items and the accordion get `data-disabled`. The theme greys a disabled trigger.
+- `<ruter-accordion>`: a heading inside the trigger is the new `header` part (Base UI's `Accordion.Header`),
+  styled as the trigger's own text. It stays a heading in Chromium's accessibility tree, inside the disclosure.
+- `<ruter-legend toggle>`, in line with Base UI's ToggleGroup: the list is a `role="group"` named by the heading
+  (an unheaded list gets `aria-label`), and only one toggle is in the tab order; the arrow keys move between
+  toggles, Home and End jump to the ends, and focus loops unless `loop-focus="false"`.
+  `ruter:value-change { value, reason: "trigger-press" }` fires before a press applies, with the keys that would
+  be on, and is cancelable; `ruter:legend-change` is unchanged. Toggles that are on and their items carry
+  `data-pressed`; the legend carries `data-orientation`. Toggle items get `role="none"`.
+- `<ruter-taxonomy-layer>`: `ruter:feature-select` has a `reason`: `feature-press` for a click,
+  `imperative-action` for `.select()` / `.clearSelection()`, `none` when the app writes `selected`. Clicking the
+  road that is already selected no longer leaves its click details behind for the next selection made in code.
 
 ## 0.10.0
 
