@@ -41,7 +41,7 @@
           <ruter-map-geolocate></ruter-map-geolocate>
           <ruter-map-fullscreen></ruter-map-fullscreen>
           <ruter-button-group orientation="vertical">
-            <ruter-map-terrain tiles="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png" encoding="terrarium" exaggeration="1.5"></ruter-map-terrain>
+            <ruter-map-terrain pressed tiles="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png" encoding="terrarium" exaggeration="1.5"></ruter-map-terrain>
             <ruter-map-globe></ruter-map-globe>
           </ruter-button-group>
         </ruter-map-controls>
@@ -60,14 +60,37 @@
       <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="zoom geolocate fullscreen scale"></ruter-map>
     </div>
 
-    <h3>Your own buttons</h3>
-    <p><code>&lt;ruter-map-button&gt;</code> draws an app's button like the built-in ones: a filter or layer panel, a points-of-interest toggle. It does nothing by itself. Listen for <code>click</code> and set <code>expanded</code> (a panel) or <code>pressed</code> (a toggle) to <code>"true"</code> or <code>"false"</code>; the filter button above does.</p>
+    <h3 id="toggles">Toggles</h3>
+    <p>The globe, terrain and fullscreen controls are toggles, as Base UI's: <code>pressed</code> is their state. Written in the markup it sets how they start (the terrain above starts on); set from code it applies at once; and it follows every change, so <code>pressed</code>, <code>data-pressed</code> and <code>data-state="on"</code> always agree. <code>.toggle()</code> flips one. Before a click or <code>.toggle()</code> changes it, the control fires <code>ruter:pressed-change { pressed, reason }</code>, with <code>reason</code> <code>"trigger-press"</code> or <code>"imperative-action"</code>; <code>preventDefault()</code> keeps it as it is. Setting <code>pressed</code> yourself fires nothing.</p>
+    <p>Browsers grant real full screen only in answer to a click, so <code>&lt;ruter-map-fullscreen pressed&gt;</code> in the markup starts with the map covering the window (<code>data-fullscreen="pseudo"</code>) rather than asking and being refused; set later, it asks, and covers the window if refused. The geolocate control fires <code>ruter:pressed-change</code> too, when a click or <code>.trigger()</code> turns it on or off, but has no <code>pressed</code> attribute: asking for the position without a click is what browsers discourage.</p>
+    <pre class="docs-snippet"><code>map.addEventListener("ruter:pressed-change", (e) =&gt; {
+  if (e.target.localName === "ruter-map-globe" &amp;&amp; e.detail.pressed &amp;&amp; !confirm("Show the globe?")) e.preventDefault()
+})</code></pre>
+
+    <h3 id="your-own-buttons">Your own buttons</h3>
+    <p><code>&lt;ruter-map-button&gt;</code> draws an app's button like the built-in ones: a filter or layer panel, a points-of-interest toggle. Give it <code>panel</code>, the id of a <a href="panel.html"><code>&lt;ruter-panel&gt;</code></a>, and it opens and shuts that panel: a click toggles it, and <code>expanded</code> (<code>aria-expanded</code>, <code>data-popup-open</code>) follows the panel however it opens or shuts, its close button and Escape included. Several buttons may name one panel. To keep a click from toggling it, call <code>preventDefault()</code> on the <code>click</code>. Without a panel the button does nothing by itself: listen for <code>click</code> and set <code>expanded</code> or <code>pressed</code> to <code>"true"</code> or <code>"false"</code>.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf" controls="">
+        <ruter-map-controls position="top-left">
+          <ruter-map-button icon="funnel" label="Filtre" panel="filters-panel"></ruter-map-button>
+        </ruter-map-controls>
+        <ruter-panel id="filters-panel" side="end">
+          <div data-part="header">
+            <h2 data-part="title">Filtre</h2>
+            <button type="button" data-part="close"><ruter-icon name="x"></ruter-icon></button>
+          </div>
+          <div data-part="content"><p>Vis kun ruter med fast underlag.</p></div>
+        </ruter-panel>
+      </ruter-map>
+    </div>
+    <pre class="docs-snippet"><code>&lt;ruter-map-button icon="funnel" label="Filtre" panel="filters-panel"&gt;&lt;/ruter-map-button&gt;
+&lt;ruter-panel id="filters-panel" side="end"&gt;…&lt;/ruter-panel&gt;</code></pre>
 
     <h2 id="gestures">Gestures</h2>
     <p>A map in the flow of a page shouldn't catch the wheel or a swipe meant for the page. <code>gestures</code> picks how the map takes input; without it, every MapLibre gesture is on.</p>
 
     <h3>Locked</h3>
-    <p><code>gestures="locked"</code>: the map starts locked, so the page scrolls past it. Click the map or the lock button to activate it; the button locks it again. Wheeling or pinching over the locked map makes the button pulse. Each change fires <code>ruter:map-lock-change</code>.</p>
+    <p><code>gestures="locked"</code>: the map starts locked, so the page scrolls past it. Click the map or the lock button to activate it; the button locks it again. Wheeling or pinching over the locked map makes the button pulse. Each change fires <code>ruter:map-lock-change { locked, reason }</code>: <code>reason</code> is <code>"trigger-press"</code> for the lock button, <code>"outside-press"</code> for a click on the locked map around it, and <code>"imperative-action"</code> for <code>.lock()</code> / <code>.unlock()</code>.</p>
     <div class="preview" data-layout="map" lang="da">
       <ruter-map gestures="locked" center="12.578,55.686" zoom="13.2" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf"></ruter-map>
     </div>
@@ -125,7 +148,7 @@ container.append(map)</code></pre>
       <tbody>
       <tr><td><code>data-fullscreen="native|pseudo"</code></td><td>On <code>&lt;ruter-map&gt;</code> while <code>&lt;ruter-map-fullscreen&gt;</code> has it full screen. <code>pseudo</code>: the browser can't, so the map covers the window.</td></tr>
       <tr><td><code>data-state="locked|unlocked"</code></td><td>On <code>&lt;ruter-map&gt;</code>, with <code>gestures="locked"</code>.</td></tr>
-      <tr><td><code>[data-part="lock"]</code></td><td>The lock button; <code>aria-pressed="true"</code> once active, <code>data-pulse</code> while it hints.</td></tr>
+      <tr><td><code>[data-part="lock"]</code></td><td>The lock button; <code>aria-pressed="true"</code> and <code>data-pressed</code> once active, <code>data-pulse</code> while it hints.</td></tr>
       <tr><td><code>lock-icon</code>, <code>lock-label</code></td><td>Its icon and label.</td></tr>
       <tr><td><code>[data-part="lock-scrim"]</code></td><td>Covers the locked map and activates it on click. <code>--ruter-map-scrim</code>.</td></tr>
       <tr><td><code>.maplibregl-cooperative-gesture-screen</code></td><td>MapLibre's cooperative hint. <code>--ruter-map-hint-scrim</code>.</td></tr>
@@ -135,15 +158,18 @@ container.append(map)</code></pre>
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
       <tr><td><code>ruter:map-ready</code></td><td><code>{ map }</code></td></tr>
-      <tr><td><code>ruter:map-lock-change</code></td><td><code>{ locked }</code>, with <code>gestures="locked"</code></td></tr>
+      <tr><td><code>ruter:map-lock-change</code></td><td><code>{ locked, reason }</code>, with <code>gestures="locked"</code>. <code>reason</code>: <code>"trigger-press"</code> (lock button), <code>"outside-press"</code> (the locked map), <code>"imperative-action"</code> (<code>.lock()</code> / <code>.unlock()</code>)</td></tr>
       <tr><td><code>ruter:map-fullscreen-change</code></td><td><code>{ fullscreen }</code>, from <code>&lt;ruter-map-fullscreen&gt;</code></td></tr>
       <tr><td><code>ruter:geolocate</code></td><td><code>{ longitude, latitude, accuracy, timestamp }</code>, on each position from <code>&lt;ruter-map-geolocate&gt;</code></td></tr>
       <tr><td><code>ruter:geolocate-error</code></td><td><code>{ code, message }</code></td></tr>
+      <tr><td><code>ruter:pressed-change</code></td><td><code>{ pressed, reason }</code>, cancelable, from the globe, terrain, fullscreen and geolocate controls before a click (<code>"trigger-press"</code>) or a method (<code>"imperative-action"</code>) turns one on or off. See <a href="#toggles">Toggles</a>.</td></tr>
+      <tr><td><code>ruter:open-change</code></td><td><code>{ open, reason: "trigger-press" }</code>, cancelable, from <code>&lt;ruter-map-attribution&gt;</code> before its button opens or shuts it</td></tr>
+      <tr><td><code>ruter:open-change-complete</code></td><td><code>{ open }</code>, from <code>&lt;ruter-map-attribution&gt;</code> after every change</td></tr>
       </tbody>
     </table>
 
     <h3 id="controls-api">Controls API</h3>
-    <p>Every control takes <code>label</code>, which overrides its label (by <code>lang</code>: da, en, de), and draws <code>[data-part="button"]</code> with <code>[data-part="icon"]</code> inside. Controls work before the map has loaded where they can, and are disabled where they can't.</p>
+    <p>Every control takes <code>label</code>, which overrides its label (by <code>lang</code>: da, en, de), and draws <code>[data-part="button"]</code> with <code>[data-part="icon"]</code> inside. Controls work before the map has loaded where they can, and are disabled where they can't. Every control with a button has <code>data-disabled</code> while it is disabled, and a toggle <code>data-pressed</code> while it is on.</p>
     <table class="api">
       <thead><tr><th>Element</th><th>Attributes</th><th>Icon</th><th>State</th></tr></thead>
       <tbody>
@@ -151,13 +177,13 @@ container.append(map)</code></pre>
       <tr><td><code>&lt;ruter-map-zoom-in&gt;</code></td><td></td><td><code>plus</code></td><td>Disabled at the maximum zoom.</td></tr>
       <tr><td><code>&lt;ruter-map-zoom-out&gt;</code></td><td></td><td><code>minus</code></td><td>Disabled at the minimum zoom.</td></tr>
       <tr><td><code>&lt;ruter-map-compass&gt;</code></td><td></td><td><code>navigation-2</code>, turned with the map</td><td><code>data-state="north|rotated"</code>. A click turns the map back to north.</td></tr>
-      <tr><td><code>&lt;ruter-map-geolocate&gt;</code></td><td><code>zoom</code>: where the first position flies to, default <code>15</code> (never zooms out)</td><td><code>locate</code>, <code>locate-fixed</code>, <code>locate-off</code></td><td><code>data-state="off|locating|active|background|error|unavailable"</code>, <code>aria-pressed</code>. Follows the position until you move the map (<code>background</code>); a click follows again, another turns it off. Parts <code>user-location</code> and <code>accuracy</code> on the map. <code>.trigger()</code>.</td></tr>
-      <tr><td><code>&lt;ruter-map-fullscreen&gt;</code></td><td></td><td><code>maximize</code> / <code>minimize</code></td><td><code>data-state="on|off"</code>. <code>.toggle()</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-geolocate&gt;</code></td><td><code>zoom</code>: where the first position flies to, default <code>15</code> (never zooms out)</td><td><code>locate</code>, <code>locate-fixed</code>, <code>locate-off</code></td><td><code>data-state="off|locating|active|background|error|unavailable"</code>, <code>aria-pressed</code> and <code>data-pressed</code> (locating, active, background). Follows the position until you move the map (<code>background</code>); a click follows again, another turns it off. Parts <code>user-location</code> and <code>accuracy</code> on the map. <code>.trigger()</code>; <code>ruter:pressed-change</code> before it turns on or off.</td></tr>
+      <tr><td><code>&lt;ruter-map-fullscreen&gt;</code></td><td><code>pressed</code> (reflected): in full screen. In the markup, it starts covering the window (pseudo)</td><td><code>maximize</code> / <code>minimize</code></td><td><code>data-state="on|off"</code>, <code>data-pressed</code> (no <code>aria-pressed</code>: the label changes). <code>.toggle()</code>, <code>ruter:pressed-change</code>.</td></tr>
       <tr><td><code>&lt;ruter-map-scale&gt;</code></td><td><code>unit</code>: <code>metric</code> | <code>imperial</code> | <code>nautical</code>; <code>max-width</code>, default <code>100</code> (px)</td><td></td><td>Parts <code>bar</code> (width inline) and <code>label</code>.</td></tr>
-      <tr><td><code>&lt;ruter-map-attribution&gt;</code></td><td><code>open</code></td><td><code>info</code></td><td><code>data-state="open|closed"</code>, <code>aria-expanded</code>, part <code>text</code>. The basemap's credits, then the map's <code>attribution</code>.</td></tr>
-      <tr><td><code>&lt;ruter-map-terrain&gt;</code></td><td><code>source</code> (a raster-dem source in the style), or <code>src</code> (TileJSON) / <code>tiles</code> (URL template); <code>encoding</code>: <code>mapbox</code> | <code>terrarium</code>; <code>exaggeration</code>, default <code>1</code></td><td><code>mountain</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>. Disabled without elevation data.</td></tr>
-      <tr><td><code>&lt;ruter-map-globe&gt;</code></td><td></td><td><code>globe</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>. Needs MapLibre 5 or later.</td></tr>
-      <tr><td><code>&lt;ruter-map-button&gt;</code></td><td><code>icon</code>, <code>label</code> (required), <code>pressed</code> / <code>expanded</code>: <code>"true"</code> | <code>"false"</code>, <code>panel</code> (id, for <code>aria-controls</code>), <code>disabled</code></td><td>any</td><td>Your own; listen for <code>click</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-attribution&gt;</code></td><td><code>open</code></td><td><code>info</code></td><td><code>data-open</code> / <code>data-closed</code>, <code>data-state="open|closed"</code>, <code>aria-expanded</code>, part <code>text</code>. The basemap's credits, then the map's <code>attribution</code>. <code>ruter:open-change</code>, <code>ruter:open-change-complete</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-terrain&gt;</code></td><td><code>pressed</code> (reflected): terrain on; <code>source</code> (a raster-dem source in the style), or <code>src</code> (TileJSON) / <code>tiles</code> (URL template); <code>encoding</code>: <code>mapbox</code> | <code>terrarium</code>; <code>exaggeration</code>, default <code>1</code></td><td><code>mountain</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>, <code>data-pressed</code>. Disabled without elevation data. <code>.toggle()</code>, <code>ruter:pressed-change</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-globe&gt;</code></td><td><code>pressed</code> (reflected): the globe projection</td><td><code>globe</code></td><td><code>data-state="on|off|unavailable"</code>, <code>aria-pressed</code>, <code>data-pressed</code>. Needs MapLibre 5 or later. <code>.toggle()</code>, <code>ruter:pressed-change</code>.</td></tr>
+      <tr><td><code>&lt;ruter-map-button&gt;</code></td><td><code>icon</code>, <code>label</code> (required), <code>pressed</code> / <code>expanded</code>: <code>"true"</code> | <code>"false"</code>, <code>panel</code> (a panel's id: <code>aria-controls</code>, and a click toggles a <code>&lt;ruter-panel&gt;</code>), <code>disabled</code></td><td>any</td><td><code>data-pressed</code>, <code>data-popup-open</code> (while <code>expanded="true"</code>). With a <code>&lt;ruter-panel&gt;</code>, <code>expanded</code> follows it; otherwise listen for <code>click</code>. See <a href="#your-own-buttons">Your own buttons</a>.</td></tr>
       </tbody>
     </table>
   </main>

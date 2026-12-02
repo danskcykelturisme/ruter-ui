@@ -59,6 +59,33 @@ API: changing or removing any of them is a major version.
   - On phones, drag the bottom sheet down by its header to close it: past 30% of its height, or a
     flick. `data-swiping` and `--ruter-panel-swipe-y` are set while it's dragged; the header gets
     `touch-action: none`, and the content scrolls as before.
+- Map controls: state attributes on every control with a button, as Base UI's: `data-disabled` while its button is
+  disabled, and `data-pressed` on a toggle while it is on (globe, terrain, fullscreen, geolocate while locating, active
+  or background, `<ruter-map-button pressed="true">`). `data-state` stays as it was.
+- `<ruter-map-globe>`, `<ruter-map-terrain>`, `<ruter-map-fullscreen>`: a Toggle API, as Base UI's. A reflected
+  `pressed` is the state: written in the markup it sets how the control starts (`<ruter-map-globe pressed>` starts as a
+  globe once the style has loaded, `<ruter-map-terrain pressed>` with terrain on), set from code it applies at once,
+  and it follows every change (the button, `.toggle()`, the app's own `map.setTerrain()`, Escape). Before a click or
+  `.toggle()` changes it, the control fires `ruter:pressed-change { pressed, reason }`, cancelable, with `reason`
+  `"trigger-press"` or `"imperative-action"`; setting `pressed` fires nothing. `<ruter-map-terrain>` gains `.toggle()`.
+  Since browsers grant real full screen only in answer to a user gesture, `<ruter-map-fullscreen pressed>` in the
+  markup starts with the map covering the window (`data-fullscreen="pseudo"`) instead of asking and being refused;
+  set later, it asks and falls back to pseudo. `ruter:map-fullscreen-change` fires as before.
+- `<ruter-map-geolocate>`: `ruter:pressed-change { pressed, reason }`, cancelable, before a click or `.trigger()` turns
+  it on or off. Following the position again (background to active) stays pressed and fires none. There is no
+  `pressed` attribute: its state is more than on and off, and asking for the position without a click is what
+  browsers discourage.
+- `<ruter-map-attribution>`: `data-open` / `data-closed`, a cancelable `ruter:open-change { open, reason: "trigger-press" }`
+  before its button opens or shuts it, and `ruter:open-change-complete { open }` after every change. Setting `open`
+  fires no `ruter:open-change`. `data-state="open|closed"` stays, but is superseded by `data-open` / `data-closed`.
+- `<ruter-map>`: `ruter:map-lock-change` carries a `reason`: `"trigger-press"` for the lock button, `"outside-press"` for
+  a click or tap on the locked map around it, `"imperative-action"` for `.lock()` / `.unlock()`. The lock button also
+  has `data-pressed` while the map is active, mirroring `aria-pressed`.
+- `<ruter-map-button panel="id">` is a detached trigger, as Base UI's: when `panel` names a `<ruter-panel>` (any
+  element with `show()`, `hide()`, `toggle()` and `open`), a click toggles it, unless a `click` listener calls
+  `preventDefault()`, and `expanded` follows the panel however it opens or shuts (`ruter:panel-toggle`, and
+  `ruter:open-change-complete` where a panel fires it). Several buttons may name one panel. The button has
+  `data-popup-open` while `expanded="true"`. Setting `expanded` yourself still works.
 
 ## 0.10.0
 

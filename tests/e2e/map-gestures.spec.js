@@ -75,6 +75,7 @@ test("the button unlocks and locks again, and fires ruter:map-lock-change", asyn
   await button.click()
   await expect(map).toHaveAttribute("data-state", "unlocked")
   await expect(button).toHaveAttribute("aria-pressed", "true")
+  await expect(button).toHaveAttribute("data-pressed", "")
   await expect(button).toHaveAccessibleName("Kortet er aktivt")
   await expect(button.locator('[data-part="lock-icon"]')).toHaveAttribute("name", "lock-open")
   await expect(map.locator('[data-part="lock-scrim"]')).toBeHidden()
@@ -85,18 +86,25 @@ test("the button unlocks and locks again, and fires ruter:map-lock-change", asyn
   await page.keyboard.press("Enter")
   await expect(map).toHaveAttribute("data-state", "locked")
   expect(await handlers(page)).toEqual(all(false))
+  await expect(button).not.toHaveAttribute("data-pressed")
 
-  expect(await events()).toEqual([{ locked: false }, { locked: true }])
+  expect(await events()).toEqual([
+    { locked: false, reason: "trigger-press" },
+    { locked: true, reason: "trigger-press" }
+  ])
 })
 
 test("clicking the locked map unlocks it", async ({ page }) => {
   await mount(page, lockedMap(), { maplibre: true })
+  const events = await recordEvents(page, "ruter:map-lock-change")
   const map = page.locator("ruter-map")
   await handlers(page)
 
   await map.click({ position: { x: 200, y: 200 } })
   await expect(map).toHaveAttribute("data-state", "unlocked")
   expect(await handlers(page)).toEqual(all(true))
+  // A click on the map, outside the lock button
+  expect(await events()).toEqual([{ locked: false, reason: "outside-press" }])
 })
 
 test("hovering the locked map hovers the lock button; not once unlocked", async ({ page }) => {
@@ -139,7 +147,10 @@ test("lock() and unlock()", async ({ page }) => {
   await map.evaluate((el) => el.unlock()) // already unlocked: no second event
   await map.evaluate((el) => el.lock())
   await expect(map).toHaveAttribute("data-state", "locked")
-  expect(await events()).toEqual([{ locked: false }, { locked: true }])
+  expect(await events()).toEqual([
+    { locked: false, reason: "imperative-action" },
+    { locked: true, reason: "imperative-action" }
+  ])
 })
 
 test("two maps on one page lock independently", async ({ page }) => {

@@ -7,42 +7,86 @@ const LABEL = { da: "Globus", en: "Globe", de: "Globus" }
  * (Mercator) projection. Needs MapLibre 5 or later; with an older MapLibre
  * it is disabled. The globe stays on across basemap changes.
  *
- * Attributes: label (default by lang: "Globus" / "Globe")
+ * A toggle, as Base UI's: `pressed` is the state. Written in the markup
+ * (<ruter-map-globe pressed>) the map starts as a globe once its style has
+ * loaded; set by the app it applies without an event; it follows the
+ * control's own changes.
+ *
+ * Attributes
+ *   pressed  (reflected) on: the globe projection
+ *   label    overrides the label (default by lang: "Globus" / "Globe")
+ *
  * Parts: button (aria-pressed), icon (globe)
- * State: data-state="on|off|unavailable"
+ * State: data-state="on|off|unavailable"; data-pressed while on, data-disabled
+ * Events: ruter:pressed-change { pressed, reason } before a click
+ *         ("trigger-press") or .toggle() ("imperative-action") changes it;
+ *         cancelable: preventDefault() keeps the projection as it is
+ * Methods: .toggle()
  */
 export class RuterMapGlobe extends RuterMapControl {
-  #on = false
+  static properties = {
+    pressed: { type: Boolean, reflect: true }
+  }
+
+  constructor() {
+    super()
+    this.pressed = false
+  }
 
   get available() {
     return typeof this.map?.setProjection === "function"
   }
 
+  // A map that is already a globe turns the control on
   mapConnected(map) {
-    if (typeof map.getProjection === "function") this.#on = map.getProjection()?.type === "globe"
+    if (isGlobe(map)) this.pressed = true
   }
 
-  // A new style brings its own projection; put the globe back
+  // A new style brings its own projection: put the globe back, or follow a
+  // style that is a globe itself
   styleLoaded(map) {
-    if (this.#on && map.getProjection?.()?.type !== "globe") map.setProjection({ type: "globe" })
+    if (this.pressed) this.#sync()
+    else if (isGlobe(map)) this.pressed = true
+  }
+
+  updated(changed) {
+    if (changed.has("pressed")) this.#sync()
   }
 
   toggle() {
-    if (!this.available || !this.styleIsLoaded) return
-    this.#on = !this.#on
-    this.map.setProjection({ type: this.#on ? "globe" : "mercator" })
-    this.requestUpdate()
+    this.#toggle("imperative-action")
   }
 
   render() {
     const available = !this.map || this.available
-    this.setState(!available ? "unavailable" : this.#on ? "on" : "off")
+    this.setState(!available ? "unavailable" : this.pressed ? "on" : "off")
     return this.renderButton({
       icon: "globe",
       label: this.text(LABEL),
-      pressed: this.#on,
+      pressed: available && this.pressed,
       disabled: !this.map || !available || !this.styleIsLoaded,
-      onClick: () => this.toggle()
+      onClick: () => this.#toggle("trigger-press")
     })
   }
+
+  #toggle(reason) {
+    if (!this.available || !this.styleIsLoaded) return
+    const pressed = !this.pressed
+    if (!this.requestPressed(pressed, reason)) return
+    this.pressed = pressed
+    this.#sync()
+  }
+
+  // The map's projection follows `pressed`, once the style is there
+  #sync() {
+    const map = this.map
+    if (!this.available || !this.styleIsLoaded) return
+    const globe = isGlobe(map)
+    if (this.pressed && !globe) map.setProjection({ type: "globe" })
+    else if (!this.pressed && globe) map.setProjection({ type: "mercator" })
+  }
+}
+
+function isGlobe(map) {
+  return map.getProjection?.()?.type === "globe"
 }

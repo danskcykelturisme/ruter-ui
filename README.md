@@ -34,12 +34,13 @@ Prototype.
 |---|---|---|
 | `<ruter-map>` | `size`, `center`, `zoom`, `min-zoom`, `max-zoom`, `max-bounds`, `preserve-drawing-buffer`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change` |
 | `<ruter-map-controls>` | `position` (`top-left` \| `top-right` \| `bottom-left` \| `bottom-right`) (CSS only) | none |
-| `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>`, `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `label` | native `click` |
-| `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error` |
+| `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>` | `label` | native `click` |
+| `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `pressed`, `label` | `ruter:pressed-change`, native `click` |
+| `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error`, `ruter:pressed-change` |
 | `<ruter-map-scale>` | `unit` (`metric` \| `imperial` \| `nautical`), `max-width` | none |
-| `<ruter-map-attribution>` | `open`, `label` | none |
-| `<ruter-map-terrain>` | `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | none |
-| `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel`, `disabled` | native `click` |
+| `<ruter-map-attribution>` | `open`, `label` | `ruter:open-change`, `ruter:open-change-complete` |
+| `<ruter-map-terrain>` | `pressed`, `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | `ruter:pressed-change` |
+| `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel` (a `<ruter-panel>`'s id: the button toggles it), `disabled` | native `click` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
@@ -82,8 +83,30 @@ The map controls are ruter-ui elements, not MapLibre's, so every site gets the s
 in `<ruter-map-controls>` areas in the map's corners; a `<ruter-button-group>` joins several (zoom in and out), and an area
 takes any other content too, a logo say. An app's own outline `<ruter-button>` in an area (on its own, in a group, or as a
 `<ruter-dropdown-menu>`'s trigger) looks like the controls: the shadow, the accent when `aria-pressed` or `aria-expanded`
-is `true`, and a grey icon when disabled. `<ruter-map-button>` draws an app's own button (a filter panel, a
-points-of-interest toggle) the same way: listen for `click` and set its `expanded` or `pressed`. Until a map
+is `true`, and a grey icon when disabled. Every control with a button has `data-disabled` while it is disabled, and a
+toggle `data-pressed` while it is on. The globe, terrain and fullscreen controls are toggles, as Base UI's: a reflected
+`pressed` is their state, sets how they start when written in the markup (`<ruter-map-globe pressed>`), applies at once
+when set from code, and follows every change; `.toggle()` flips one. Before a click or `.toggle()` changes it, the
+control fires a cancelable `ruter:pressed-change { pressed, reason }` (`reason` `"trigger-press"` or
+`"imperative-action"`); `preventDefault()` keeps it as it is, and setting `pressed` yourself fires nothing. Browsers
+grant real full screen only in answer to a click, so `<ruter-map-fullscreen pressed>` in the markup starts with the map
+covering the window (`data-fullscreen="pseudo"`). The geolocate control fires `ruter:pressed-change` when a click or
+`.trigger()` turns it on or off, but has no `pressed`: asking for the position without a click is what browsers
+discourage. `<ruter-map-attribution>` has `data-open` / `data-closed`, and fires a cancelable
+`ruter:open-change { open, reason: "trigger-press" }` before its button opens or shuts it.
+
+`<ruter-map-button>` draws an app's own button (a filter panel, a points-of-interest toggle) the same way. Its
+`panel` names a `<ruter-panel>` by id and makes it a detached trigger: a click toggles the panel (unless a `click`
+listener calls `preventDefault()`), and `expanded` follows the panel however it opens or shuts, for every button that
+names it:
+
+```html
+<ruter-map-button icon="funnel" label="Filtre" panel="filters"></ruter-map-button>
+…
+<ruter-panel id="filters" side="end">…</ruter-panel>
+```
+
+Without a panel, listen for `click` and set its `expanded` or `pressed`. Until a map
 has a `<ruter-map-controls>` of its own, `controls="zoom compass geolocate fullscreen globe scale"` is a
 shorthand for the common ones (default `zoom`). The map always shows a `<ruter-map-attribution>` bottom-right,
 unless the app places one: the basemap's credits, then the map's `attribution` (default Dansk Cykelturisme).
@@ -94,7 +117,8 @@ Without it, every MapLibre gesture is on. `gestures="locked"` is click-to-activa
 locked, with its gestures off and a scrim over it, so the page scrolls past; a click or tap on the map, or on
 the lock button in its top-left corner, activates it, and the button locks it again. Wheeling or pinching over
 the locked map makes the button pulse. `.lock()` / `.unlock()` do the same from code, `.isLocked` reads it, and
-every change fires `ruter:map-lock-change { locked }`. The button's label defaults by `lang`
+every change fires `ruter:map-lock-change { locked, reason }`, `reason` being `"trigger-press"` (the lock button),
+`"outside-press"` (a click on the locked map around it) or `"imperative-action"` (`.lock()` / `.unlock()`). The button's label defaults by `lang`
 (*Klik for at aktivere kortet* / *Kortet er aktivt*); `locked-text` and `unlocked-text` override it.
 `gestures="cooperative"` is MapLibre's cooperative gestures: the page scrolls, Ctrl/⌘ + wheel zooms the map,
 two fingers pan it, and MapLibre's hint says so in the page's language. Changing `gestures` at runtime tears
@@ -261,17 +285,21 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`
 - **State:** `open` on `<ruter-panel>`; `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state
   `hover` / `selected` on its source; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
+  `data-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
-  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
+  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons, and
+  `data-disabled`, `data-pressed` (toggles while on), `data-open` / `data-closed` (attribution), `data-popup-open`
+  (`<ruter-map-button expanded="true">`) on the controls; `pressed` on `<ruter-map-globe>`, `<ruter-map-terrain>`,
+  `<ruter-map-fullscreen>`; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"` on
   `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
-  `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
+  `ruter:geolocate-error`, `ruter:pressed-change` and `ruter:open-change` / `ruter:open-change-complete` (map controls), `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
   `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
 
 ## Theming

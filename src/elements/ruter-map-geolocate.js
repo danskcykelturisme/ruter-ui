@@ -28,15 +28,25 @@ const TILE_SIZE = 512
  *   label  overrides the label (default by lang: "Vis min position" / "Show my location")
  *
  * Parts: button (aria-pressed while on), icon (locate, locate-fixed, locate-off)
- * State: data-state="off|locating|active|background|error|unavailable"
+ * State: data-state="off|locating|active|background|error|unavailable";
+ *        data-pressed as aria-pressed (locating, active, background); data-disabled
  *   locating    waiting for the first position
  *   active      showing and following the position
  *   background  showing it, not following (the user moved the map)
  *   error       the position couldn't be found (a click tries again)
  *   unavailable no geolocation, or the user denied it: the button is disabled
  * Events: ruter:geolocate { longitude, latitude, accuracy, timestamp } on each position,
- *         ruter:geolocate-error { code, message }
+ *         ruter:geolocate-error { code, message },
+ *         ruter:pressed-change { pressed, reason } before a click ("trigger-press")
+ *         or .trigger() ("imperative-action") turns it on (pressed: true; off or
+ *         error to locating) or off (pressed: false); cancelable: preventDefault()
+ *         keeps it as it is. A click that follows the position again (background
+ *         to active) stays pressed, so it fires none; nor do the changes the
+ *         browser makes (an error, a denial).
  * Methods: .trigger() does what a click does
+ *
+ * No `pressed` attribute: its state is more than on and off, and asking for
+ * the position on page load, without a click, is what browsers discourage.
  */
 export class RuterMapGeolocate extends RuterMapControl {
   static properties = {
@@ -92,16 +102,21 @@ export class RuterMapGeolocate extends RuterMapControl {
   }
 
   trigger() {
+    this.#trigger("imperative-action")
+  }
+
+  #trigger(reason) {
     switch (this.#state) {
       case "off":
       case "error":
-        return this.#start()
+        if (this.map && this.requestPressed(true, reason)) this.#start()
+        return
       case "background":
         this.#setState("active")
         return this.#follow(false)
       case "locating":
       case "active":
-        return this.#stop("off")
+        if (this.requestPressed(false, reason)) this.#stop("off")
     }
   }
 
@@ -114,7 +129,7 @@ export class RuterMapGeolocate extends RuterMapControl {
       label: this.text(unavailable ? LABELS.unavailable : LABELS.find),
       pressed: state === "locating" || state === "active" || state === "background",
       disabled: unavailable || !this.map,
-      onClick: () => this.trigger()
+      onClick: () => this.#trigger("trigger-press")
     })
   }
 
