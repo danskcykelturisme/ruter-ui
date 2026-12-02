@@ -4,6 +4,21 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-dropdown-menu>`: `side` and `align` place the content, as Base UI's Menu does. `side` is
+  `bottom` (default), `top`, `left`, `right`, `inline-start` or `inline-end`; `align` is `start`
+  (default), `center` or `end` along it. The 6px gap is on the side facing the trigger, and the
+  content flips to the opposite side (then the other alignment) when it would overflow. The JS
+  fallback for browsers without anchor positioning does the same, flip included, and is now tested.
+  A menu along the bottom of a map is `side="top" align="center"`, with no app CSS.
+- `<ruter-dropdown-menu>`: `data-side` and `data-align` on the menu and its content say where the
+  content actually opened, after any flip, so app CSS can follow it.
+- Deprecated, still working: `placement` on `<ruter-dropdown-menu>` (`placement="end"` is
+  `align="end"`), and the `chevron` part. What's in the trigger, its icon included, is the app's:
+  put a `<ruter-icon name="chevron-down">` there and rotate it off the trigger's
+  `aria-expanded="true"` (and `data-side`, if it should follow a flip). Both go in the next major.
+
 ## 0.10.0
 
 - `<ruter-panel>`: each panel can have its own width. Set `--ruter-panel-width` on the panel

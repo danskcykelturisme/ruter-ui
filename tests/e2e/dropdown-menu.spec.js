@@ -265,3 +265,141 @@ test("masked icons stay visible in forced colours", async ({ page }) => {
     expect(before.equals(after), `${name} draws nothing in forced colours`).toBe(false)
   }
 })
+
+test.describe("placement", () => {
+  // A menu with its trigger at (x, y) in the viewport, and the rects of both once open.
+  const place = async (page, attrs, { x = 400, y = 300, dir = "ltr" } = {}) => {
+    await mount(
+      page,
+      `<div dir="${dir}" style="position: fixed; left: ${x}px; top: ${y}px">
+        <ruter-dropdown-menu ${attrs}>
+          <button type="button" data-part="trigger" style="width: 100px; height: 40px">Ruter</button>
+          <div data-part="content" style="min-width: 0; width: 200px">
+            <a data-part="item" href="#a">A</a>
+            <a data-part="item" href="#b">B</a>
+          </div>
+        </ruter-dropdown-menu>
+      </div>`
+    )
+    await page.locator('[data-part="trigger"]').click()
+    await settled(page)
+    return rects(page)
+  }
+  // data-side and data-align are set from where the content ended up, a frame after it opens.
+  const settled = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  const rects = (page) =>
+    page.evaluate(() => {
+      const menu = document.querySelector("ruter-dropdown-menu")
+      const rect = (el) => el.getBoundingClientRect().toJSON()
+      return {
+        trigger: rect(menu.trigger),
+        content: rect(menu.content),
+        side: menu.dataset.side,
+        align: menu.dataset.align,
+        contentSide: menu.content.dataset.side,
+        contentAlign: menu.content.dataset.align
+      }
+    })
+  const centre = (r) => r.left + r.width / 2
+
+  test("opens below, aligned to the start edge, by default", async ({ page }) => {
+    const { trigger, content, side, align, contentSide, contentAlign } = await place(page, "")
+    expect(content.top).toBeCloseTo(trigger.bottom + 6, 0)
+    expect(content.left).toBeCloseTo(trigger.left, 0)
+    expect([side, align, contentSide, contentAlign]).toEqual(["bottom", "start", "bottom", "start"])
+  })
+
+  test('side="top" align="center" opens above, centred on the trigger', async ({ page }) => {
+    const { trigger, content, side, align } = await place(page, 'side="top" align="center"')
+    expect(content.bottom).toBeCloseTo(trigger.top - 6, 0)
+    expect(centre(content)).toBeCloseTo(centre(trigger), 0)
+    expect([side, align]).toEqual(["top", "center"])
+  })
+
+  test('align="end", and the deprecated placement="end", align to the end edge', async ({ page }) => {
+    for (const attrs of ['align="end"', 'placement="end"']) {
+      const { trigger, content, align } = await place(page, attrs)
+      expect(content.right, attrs).toBeCloseTo(trigger.right, 0)
+      expect(align, attrs).toBe("end")
+    }
+  })
+
+  test('side="right" and side="left" open beside the trigger', async ({ page }) => {
+    let r = await place(page, 'side="right"')
+    expect(r.content.left).toBeCloseTo(r.trigger.right + 6, 0)
+    expect(r.content.top).toBeCloseTo(r.trigger.top, 0)
+    expect([r.side, r.align]).toEqual(["right", "start"])
+
+    r = await place(page, 'side="left" align="end"')
+    expect(r.content.right).toBeCloseTo(r.trigger.left - 6, 0)
+    expect(r.content.bottom).toBeCloseTo(r.trigger.bottom, 0)
+    expect([r.side, r.align]).toEqual(["left", "end"])
+  })
+
+  test('side="inline-start" follows the direction', async ({ page }) => {
+    let r = await place(page, 'side="inline-start"')
+    expect(r.content.right).toBeCloseTo(r.trigger.left - 6, 0)
+    expect(r.side).toBe("inline-start")
+
+    r = await place(page, 'side="inline-start"', { dir: "rtl" })
+    expect(r.content.left).toBeCloseTo(r.trigger.right + 6, 0)
+    expect(r.side).toBe("inline-start")
+
+    // And start / end along the bottom, in a right-to-left part of a left-to-right page
+    r = await place(page, "", { dir: "rtl" })
+    expect(r.content.right).toBeCloseTo(r.trigger.right, 0)
+    expect([r.side, r.align]).toEqual(["bottom", "start"])
+  })
+
+  test("flips to the other side when it would overflow, and says so", async ({ page }) => {
+    const height = await page.evaluate(() => innerHeight)
+    const { trigger, content, side, contentSide } = await place(page, "", { y: height - 60 })
+    expect(content.bottom).toBeCloseTo(trigger.top - 6, 0)
+    expect([side, contentSide]).toEqual(["top", "top"])
+  })
+
+  test("follows side and align changes while open", async ({ page }) => {
+    await place(page, "")
+    await page.locator("ruter-dropdown-menu").evaluate((el) => {
+      el.side = "top"
+      el.align = "center"
+    })
+    const { trigger, content, side, align } = await rects(page)
+    expect(content.bottom).toBeCloseTo(trigger.top - 6, 0)
+    expect(centre(content)).toBeCloseTo(centre(trigger), 0)
+    expect([side, align]).toEqual(["top", "center"])
+  })
+
+  test.describe("without CSS anchor positioning", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const supports = CSS.supports
+        CSS.supports = (...args) => (String(args[0]).startsWith("anchor-name") ? false : supports.apply(CSS, args))
+      })
+    })
+    // Chromium would still anchor a popover to its invoker, so turn that off too.
+    const noAnchor = (page) =>
+      page.addStyleTag({ content: '[data-part="content"] { position-area: none !important; position-try-fallbacks: none !important }' })
+
+    test("places the content from the trigger with JS", async ({ page }) => {
+      await place(page, 'side="top" align="center"')
+      await noAnchor(page)
+      await page.evaluate(() => dispatchEvent(new Event("resize")))
+      const { trigger, content, side, align } = await rects(page)
+      expect(content.bottom).toBeCloseTo(trigger.top - 6, 0)
+      expect(centre(content)).toBeCloseTo(centre(trigger), 0)
+      expect([side, align]).toEqual(["top", "center"])
+    })
+
+    test("flips when it doesn't fit", async ({ page }) => {
+      const height = await page.evaluate(() => innerHeight)
+      await place(page, 'align="end"', { y: height - 60 })
+      await noAnchor(page)
+      await page.evaluate(() => dispatchEvent(new Event("resize")))
+      const { trigger, content, side, align } = await rects(page)
+      expect(content.bottom).toBeCloseTo(trigger.top - 6, 0)
+      expect(content.right).toBeCloseTo(trigger.right, 0)
+      expect([side, align]).toEqual(["top", "end"])
+    })
+  })
+})

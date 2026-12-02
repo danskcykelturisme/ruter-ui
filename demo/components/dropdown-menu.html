@@ -18,7 +18,7 @@
       <ruter-dropdown-menu>
         <ruter-button variant="ghost">
           <button type="button" data-part="trigger">
-            Ruter <span data-part="chevron" aria-hidden="true"></span>
+            Ruter <ruter-icon data-part="icon" name="chevron-down"></ruter-icon>
           </button>
         </ruter-button>
         <div data-part="content">
@@ -40,16 +40,16 @@
 
     <h2 id="examples">Examples</h2>
     <h3>The trigger</h3>
-    <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. The <code>chevron</code> part is an optional caret, our <code>chevron-down</code> icon in the trigger's text colour, that turns over while open.</p>
+    <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. What's in it, an icon included, is yours: here a <code>chevron-down</code> <a href="icon.html"><code>&lt;ruter-icon&gt;</code></a>. (The <code>chevron</code> part, a caret the theme drew and turned over while open, still works but is deprecated.)</p>
 
     <h3>Actions, aligned to the end</h3>
-    <p><code>placement="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
+    <p><code>align="end"</code> lines the content up with the trigger's end edge; <code>center</code> centres it. Items can be buttons, with separators between groups.</p>
     <div class="preview" lang="da" style="justify-content: flex-end">
-      <ruter-dropdown-menu placement="end">
+      <ruter-dropdown-menu align="end">
         <ruter-button variant="outline">
           <button type="button" data-part="trigger">
             <ruter-icon data-part="icon" name="download"></ruter-icon>
-            Download rute <span data-part="chevron" aria-hidden="true"></span>
+            Download rute <ruter-icon data-part="icon" name="chevron-down"></ruter-icon>
           </button>
         </ruter-button>
         <div data-part="content">
@@ -57,6 +57,27 @@
           <button type="button" data-part="item">KML</button>
           <div data-part="separator" role="separator"></div>
           <button type="button" data-part="item" aria-disabled="true">Print (kommer snart)</button>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Opening upward, with a caret that turns</h3>
+    <p><code>side</code> picks the side of the trigger the content opens on: <code>bottom</code> (the default), <code>top</code>, <code>left</code>, <code>right</code>, <code>inline-start</code> or <code>inline-end</code>. Here it opens above, centred, as a menu along the bottom of a map would. When it doesn't fit it flips to the other side, and <code>data-side</code> and <code>data-align</code> on the menu (and its content) say where it actually opened. To turn the caret while open, rotate it off the trigger's <code>aria-expanded="true"</code> in your own CSS.</p>
+    <div class="preview" lang="da" style="align-items: flex-end; min-height: 14rem">
+      <style>
+        .filter-menu ruter-icon[name="chevron-up"] { transition: rotate 0.2s; }
+        .filter-menu [aria-expanded="true"] ruter-icon[name="chevron-up"] { rotate: 180deg; }
+      </style>
+      <ruter-dropdown-menu class="filter-menu" side="top" align="center">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">
+            Rutetype <ruter-icon data-part="icon" name="chevron-up"></ruter-icon>
+          </button>
+        </ruter-button>
+        <div data-part="content">
+          <a data-part="item" href="#national">National Cykelrute</a>
+          <a data-part="item" href="#regional">Regional Cykelrute</a>
+          <a data-part="item" href="#lokal">Lokal Cykelrute</a>
         </div>
       </ruter-dropdown-menu>
     </div>
@@ -82,7 +103,7 @@
     <div class="preview" lang="da">
       <ruter-dropdown-menu>
         <ruter-badge data-part="trigger" variant="outline">
-          Sjælland <span data-part="chevron" aria-hidden="true"></span>
+          Sjælland <ruter-icon data-part="icon" name="chevron-down"></ruter-icon>
         </ruter-badge>
         <div data-part="content">
           <a data-part="item" href="#hele-danmark">Hele Danmark</a>
@@ -98,7 +119,7 @@
     <div class="preview" lang="da">
       <ruter-dropdown-menu size="sm">
         <ruter-button size="sm" variant="muted">
-          <button type="button" data-part="trigger">Small <span data-part="chevron" aria-hidden="true"></span></button>
+          <button type="button" data-part="trigger">Small <ruter-icon data-part="icon" name="chevron-down"></ruter-icon></button>
         </ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national">National Cykelrute</a>
@@ -107,7 +128,7 @@
       </ruter-dropdown-menu>
       <ruter-dropdown-menu size="lg">
         <ruter-button size="lg" variant="muted">
-          <button type="button" data-part="trigger">Large <span data-part="chevron" aria-hidden="true"></span></button>
+          <button type="button" data-part="trigger">Large <ruter-icon data-part="icon" name="chevron-down"></ruter-icon></button>
         </ruter-button>
         <div data-part="content">
           <a data-part="item" href="#national">National Cykelrute</a>
@@ -124,15 +145,17 @@
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The items' height: 28, 36 or 44px. Size the trigger on its own element.</td></tr>
-      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>Which edge of the trigger the content aligns to.</td></tr>
+      <tr><td><code>side</code></td><td><code>bottom</code> | <code>top</code> | <code>left</code> | <code>right</code> | <code>inline-start</code> | <code>inline-end</code></td><td><code>bottom</code></td><td>The side of the trigger the content opens on. It flips to the opposite side when it would overflow.</td></tr>
+      <tr><td><code>align</code></td><td><code>start</code> | <code>center</code> | <code>end</code></td><td><code>start</code></td><td>Where along that side: lined up with the trigger's start edge, centred on it, or lined up with its end edge.</td></tr>
+      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>Deprecated: <code>placement="end"</code> is <code>align="end"</code>.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>trigger</code></td><td>Any element that opens the content, unstyled by the menu: usually a <code>&lt;button&gt;</code> inside a <code>&lt;ruter-button&gt;</code>. Gets <code>aria-expanded</code> and <code>aria-controls</code>; anything but a button also gets <code>role="button"</code> and <code>tabindex="0"</code>. <code>aria-disabled="true"</code> disables it.</td></tr>
-      <tr><td><code>chevron</code></td><td>An optional caret, anywhere in the trigger: the <code>chevron-down</code> icon, 1.25 × the text and in its colour, drawn in CSS. Turns over while open.</td></tr>
-      <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
+      <tr><td><code>chevron</code></td><td>Deprecated: put your own icon in the trigger instead. A caret, anywhere in the trigger: the <code>chevron-down</code> icon, 1.25 × the text and in its colour, drawn in CSS. Turns over while open.</td></tr>
+      <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>. Both have <code>data-side</code> and <code>data-align</code>: where the content opened, after any flip (<code>side</code> and <code>align</code> until it first opens).</td></tr>
       <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables.</td></tr>
       <tr><td><code>swatch</code></td><td>A colour dot from <code>--ruter-swatch</code>.</td></tr>
       <tr><td><code>separator</code></td><td>A rule between groups.</td></tr>
@@ -143,6 +166,7 @@
       <tbody>
       <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
       <tr><td><code>.open</code>, <code>.trigger</code>, <code>.content</code></td><td>State and parts.</td></tr>
+      <tr><td><code>.side</code>, <code>.align</code></td><td>The side and alignment asked for; setting them sets the attributes.</td></tr>
       </tbody>
     </table>
     <table class="api">

@@ -1499,11 +1499,13 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
-  /* A caret for any trigger, in its text colour: icons/chevron-down.svg,
-     1.25 × the text like a button's icon (the same chevron as
-     <ruter-select>'s). The drawn chevron is the middle half of its box,
-     so the box overhangs the end by a quarter to line the chevron up with
-     the trigger's padding. It turns over while the menu is open. */
+  /* Deprecated: what's drawn in the trigger is the app's own (an icon
+     turned off aria-expanded="true", say). Kept for compatibility: a
+     caret in the trigger's text colour, icons/chevron-down.svg, 1.25 ×
+     the text like a button's icon (the same chevron as <ruter-select>'s).
+     The drawn chevron is the middle half of its box, so the box overhangs
+     the end by a quarter to line the chevron up with the trigger's
+     padding. It turns over while the menu is open. */
   ruter-dropdown-menu [data-part="chevron"] {
     display: inline-block;
     flex: none;
@@ -1521,14 +1523,35 @@
     transform: rotate(180deg);
   }
 
-  /* The content is a popover in the top layer, placed under the
-     trigger by anchor positioning; it flips when it would overflow. */
+  /* The content is a popover in the top layer, placed by anchor
+     positioning on the trigger's side="bottom" (default), "top",
+     "left", "right", "inline-start" or "inline-end", at align="start"
+     (default), "center" or "end" along it. The 6px gap is the margin
+     facing the trigger. It flips to the opposite side, then the other
+     alignment, when it would overflow. Start and end follow the menu's
+     own direction (the self- keywords), not the page's. */
+  ruter-dropdown-menu {
+    --_ruter-menu-x: span-self-x-end;
+    --_ruter-menu-y: span-y-end;
+  }
+
+  ruter-dropdown-menu[align="center"] {
+    --_ruter-menu-x: center;
+    --_ruter-menu-y: center;
+  }
+
+  /* placement="end" is the deprecated align="end" */
+  ruter-dropdown-menu:is([align="end"], [placement="end"]:not([align])) {
+    --_ruter-menu-x: span-self-x-start;
+    --_ruter-menu-y: span-y-start;
+  }
+
   ruter-dropdown-menu [data-part="content"] {
     box-sizing: border-box;
     inset: auto;
     margin: 6px 0 0;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-inline, flip-block;
+    position-area: bottom var(--_ruter-menu-x);
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     min-width: 190px;
     max-height: 70vh;
     overflow: auto;
@@ -1541,8 +1564,35 @@
     box-shadow: var(--ruter-shadow-2);
   }
 
-  ruter-dropdown-menu[placement="end"] [data-part="content"] {
-    position-area: block-end span-inline-start;
+  ruter-dropdown-menu[side="top"] [data-part="content"] {
+    margin: 0 0 6px;
+    position-area: top var(--_ruter-menu-x);
+  }
+
+  ruter-dropdown-menu:is([side="left"], [side="right"], [side="inline-start"], [side="inline-end"]) [data-part="content"] {
+    position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
+  }
+
+  ruter-dropdown-menu[side="left"] [data-part="content"] {
+    margin: 0 6px 0 0;
+    position-area: left var(--_ruter-menu-y);
+  }
+
+  ruter-dropdown-menu[side="right"] [data-part="content"] {
+    margin: 0 0 0 6px;
+    position-area: right var(--_ruter-menu-y);
+  }
+
+  ruter-dropdown-menu[side="inline-start"] [data-part="content"] {
+    margin: 0;
+    margin-inline-end: 6px;
+    position-area: self-x-start var(--_ruter-menu-y);
+  }
+
+  ruter-dropdown-menu[side="inline-end"] [data-part="content"] {
+    margin: 0;
+    margin-inline-start: 6px;
+    position-area: self-x-end var(--_ruter-menu-y);
   }
 
   ruter-dropdown-menu [data-part="content"]:popover-open {
