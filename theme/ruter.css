@@ -154,13 +154,23 @@
     inset: 0;
   }
 
+  /* A map that fills the screen keeps what sits at its edges clear of a
+     phone's notch, rounded corners and home indicator. The insets are 0
+     unless the page's viewport meta has viewport-fit=cover. */
+  ruter-map:is(:fullscreen, [data-fullscreen]) {
+    --_ruter-safe-top: env(safe-area-inset-top, 0px);
+    --_ruter-safe-right: env(safe-area-inset-right, 0px);
+    --_ruter-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --_ruter-safe-left: env(safe-area-inset-left, 0px);
+  }
+
   /* Control areas sit in the map's corners, under the lock's scrim (z-index 3).
      Only their contents take clicks, so the map still pans between them. */
   ruter-map-controls {
     position: absolute;
     z-index: 2;
-    top: var(--ruter-map-inset);
-    right: var(--ruter-map-inset);
+    top: calc(var(--ruter-map-inset) + var(--_ruter-safe-top, 0px));
+    right: calc(var(--ruter-map-inset) + var(--_ruter-safe-right, 0px));
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -174,18 +184,18 @@
 
   ruter-map-controls[position^="bottom"] {
     top: auto;
-    bottom: var(--ruter-map-inset);
+    bottom: calc(var(--ruter-map-inset) + var(--_ruter-safe-bottom, 0px));
   }
 
   ruter-map-controls[position$="left"] {
     right: auto;
-    left: var(--ruter-map-inset);
+    left: calc(var(--ruter-map-inset) + var(--_ruter-safe-left, 0px));
     align-items: flex-start;
   }
 
   /* The lock button has the top-left corner; an area there goes below it */
   ruter-map[gestures="locked"] > ruter-map-controls[position="top-left"] {
-    top: calc(2 * var(--ruter-map-inset) + var(--_ruter-control-height, 36px));
+    top: calc(2 * var(--ruter-map-inset) + var(--_ruter-control-height, 36px) + var(--_ruter-safe-top, 0px));
   }
 
   :is(ruter-map-zoom-in, ruter-map-zoom-out, ruter-map-compass, ruter-map-geolocate, ruter-map-fullscreen,
@@ -275,6 +285,20 @@
   /* Fills the host, so widening <ruter-button> widens the button */
   ruter-button > :is(button, a) {
     flex: auto;
+  }
+
+  /* Controls act on a tap: no wait for a double-tap zoom (nor a page zoom
+     from tapping zoom in twice), and a long press doesn't select the label */
+  :is(ruter-button > :is(button, a), ruter-pills [data-part="item"], ruter-toggle-group [data-part="item"],
+    ruter-legend [data-part="toggle"], ruter-panel [data-part="close"], ruter-map > [data-part="lock"]) {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* No grey flash over the whole map when a tap on the scrim activates it */
+  ruter-map > [data-part="lock-scrim"] {
+    -webkit-tap-highlight-color: transparent;
   }
 
   ruter-button [data-part="icon"] {
@@ -399,13 +423,14 @@
   ruter-panel {
     position: absolute;
     z-index: 5;
-    inset-block: var(--ruter-map-inset);
-    inset-inline-start: var(--ruter-map-inset);
+    top: calc(var(--ruter-map-inset) + var(--_ruter-safe-top, 0px));
+    bottom: calc(var(--ruter-map-inset) + var(--_ruter-safe-bottom, 0px));
+    inset-inline-start: calc(var(--ruter-map-inset) + var(--_ruter-safe-left, 0px));
     width: min(var(--ruter-panel-width), 100% - 2 * var(--ruter-map-inset));
   }
 
   ruter-panel[side="end"] {
-    inset-inline: auto var(--ruter-map-inset);
+    inset-inline: auto calc(var(--ruter-map-inset) + var(--_ruter-safe-right, 0px));
   }
 
   @media (max-width: 639px) {
@@ -414,6 +439,8 @@
       inset: auto 0 0;
       width: auto;
       max-height: var(--ruter-panel-height);
+      /* clear of the home indicator when the map fills the screen */
+      padding-bottom: var(--_ruter-safe-bottom, 0px);
     }
 
     /* The header is the bottom sheet's drag handle: swipe it down to close. */
@@ -809,8 +836,8 @@
   }
 
   ruter-map > [data-part="lock"] {
-    top: var(--ruter-map-inset);
-    left: var(--ruter-map-inset);
+    top: calc(var(--ruter-map-inset) + var(--_ruter-safe-top, 0px));
+    left: calc(var(--ruter-map-inset) + var(--_ruter-safe-left, 0px));
     gap: calc(var(--ruter-space-2) + 4px); /* + the label's 4px ring */
     margin: 0;
     padding: 0;
@@ -918,8 +945,8 @@
   /* A legend placed inside a map floats over it */
   ruter-map > ruter-legend {
     position: absolute;
-    left: var(--ruter-map-inset);
-    bottom: var(--ruter-map-inset);
+    left: calc(var(--ruter-map-inset) + var(--_ruter-safe-left, 0px));
+    bottom: calc(var(--ruter-map-inset) + var(--_ruter-safe-bottom, 0px));
     z-index: 2;
     max-width: calc(100% - 2 * var(--ruter-map-inset));
     background: var(--ruter-surface);
@@ -1715,8 +1742,11 @@
     position-area: bottom var(--_ruter-menu-span-x);
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     min-width: 190px;
+    /* the small viewport, so it ends above a phone's browser toolbars */
     max-height: 70vh;
+    max-height: 70svh;
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 0.4rem;
     font-family: var(--ruter-font);
     color: var(--ruter-ink);
@@ -1929,6 +1959,14 @@
     border-radius: var(--ruter-radius);
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+
+  /* iOS zooms the page into a focused field set under 16px, and doesn't
+     zoom back out */
+  @media (pointer: coarse) {
+    ruter-select > select {
+      font-size: max(16px, var(--_ruter-control-text));
+    }
   }
 
   ruter-select[shape="pill"] > select {

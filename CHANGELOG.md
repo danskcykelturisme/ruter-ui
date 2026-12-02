@@ -10,6 +10,18 @@ API: changing or removing any of them is a major version.
   trigger while it's pressed and springs back (the press scale from 0.13.0). The content is now placed
   against the `<ruter-button>` around the trigger, whose box doesn't scale. Menus whose trigger isn't
   in a `<ruter-button>` are placed as before.
+- `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`: a click while an earlier click's zoom is still running steps on
+  from where that zoom is going, so quick clicks land on whole levels (10 → 12, not 10 → 11.6). MapLibre's
+  `zoomIn()` added 1 to the zoom the map had reached so far.
+- Theme, on touch screens:
+  - Buttons, pills, toggle-group items, legend entries, the panel's close button and the map's lock button set
+    `touch-action: manipulation` (no double-tap zoom on quick taps) and `user-select: none` (a long press doesn't
+    select the label). The lock's scrim no longer flashes grey over the map when tapped on iOS.
+  - A map in full screen keeps its controls, lock, legend and panels clear of the notch, rounded corners and
+    home indicator (`env(safe-area-inset-*)`; needs `viewport-fit=cover` in the page's viewport meta).
+  - A `<ruter-select>` is at least 16px on touch screens, so iOS no longer zooms into it on focus.
+  - `<ruter-dropdown-menu>` content is at most 70% of the small viewport (`70svh`), so it ends above a phone's
+    browser toolbars, and scrolling past its end no longer scrolls the page.
 
 ## 0.13.0
 

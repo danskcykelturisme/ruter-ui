@@ -90,7 +90,8 @@ when set from code, and follows every change; `.toggle()` flips one. Before a cl
 control fires a cancelable `ruter:pressed-change { pressed, reason }` (`reason` `"trigger-press"` or
 `"imperative-action"`); `preventDefault()` keeps it as it is, and setting `pressed` yourself fires nothing. Browsers
 grant real full screen only in answer to a click, so `<ruter-map-fullscreen pressed>` in the markup starts with the map
-covering the window (`data-fullscreen="pseudo"`). The geolocate control fires `ruter:pressed-change` when a click or
+covering the window (`data-fullscreen="pseudo"`). In full screen the theme keeps the map's controls, lock, legend and panels clear of a
+phone's notch and home indicator, provided the page's viewport meta has `viewport-fit=cover`. The geolocate control fires `ruter:pressed-change` when a click or
 `.trigger()` turns it on or off, but has no `pressed`: asking for the position without a click is what browsers
 discourage. `<ruter-map-attribution>` has `data-open` / `data-closed`, and fires a cancelable
 `ruter:open-change { open, reason: "trigger-press" }` before its button opens or shuts it.

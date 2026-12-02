@@ -182,3 +182,20 @@ test("on a touch screen, hover looks don't stick after a tap; the press look sho
   expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(rest)
   await context.close()
 })
+
+test("on a touch screen, controls act on a tap and a select is big enough that iOS doesn't zoom into it", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 } })
+  const page = await context.newPage()
+  await mount(
+    page,
+    `<ruter-button><button>A</button></ruter-button>
+     <ruter-select size="sm"><select><option>B</option></select></ruter-select>`
+  )
+  expect(await style(page, "ruter-button > button", ["touch-action", "user-select"])).toEqual({
+    "touch-action": "manipulation",
+    "user-select": "none"
+  })
+  const { "font-size": fontSize } = await style(page, "ruter-select > select", ["font-size"])
+  expect(parseFloat(fontSize)).toBeGreaterThanOrEqual(16)
+  await context.close()
+})

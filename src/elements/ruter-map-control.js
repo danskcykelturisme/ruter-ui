@@ -21,6 +21,24 @@ import { langFor, t } from "../taxonomy.js"
  *   data-pressed   while a toggle is on (mirrors aria-pressed where the button
  *                  has it; fullscreen has no aria-pressed, as its label changes)
  */
+// The zoom each map is easing to after a zoom button click, as { from, to }.
+const zoomTargets = new WeakMap()
+
+// Zooms the map by `delta` levels over 300ms. A click during the zoom an
+// earlier click started steps on from that zoom's target, not from the level
+// the map has reached so far, so quick clicks land on whole steps (10 → 12,
+// not 10 → 11.6). Shared by the zoom-in and zoom-out buttons.
+export function zoomBy(map, delta) {
+  const zoom = map.getZoom()
+  const last = zoomTargets.get(map)
+  const underway =
+    last && map.isZooming() && zoom >= Math.min(last.from, last.to) && zoom <= Math.max(last.from, last.to)
+  const from = underway ? last.to : zoom
+  const to = Math.min(Math.max(from + delta, map.getMinZoom()), map.getMaxZoom())
+  zoomTargets.set(map, { from: zoom, to })
+  map.zoomTo(to, { duration: 300 })
+}
+
 export class RuterMapControl extends LitElement {
   static properties = {
     label: { type: String }

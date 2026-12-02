@@ -169,6 +169,40 @@ test.describe("controls", () => {
     await expect(page.locator('ruter-map-zoom-in [data-part="button"]')).toBeDisabled()
   })
 
+  test("quick clicks on zoom land on whole levels", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" zoom="5" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    const zoom = () => page.evaluate(() => document.querySelector("ruter-map").map.getZoom())
+
+    // The second click lands while the first click's zoom is under way
+    await page.evaluate(async () => {
+      const button = document.querySelector('ruter-map-zoom-in [data-part="button"]')
+      button.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      button.click()
+    })
+    await expect.poll(zoom).toBe(7)
+
+    await page.evaluate(async () => {
+      const button = document.querySelector('ruter-map-zoom-out [data-part="button"]')
+      button.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      document.querySelector('ruter-map-zoom-in [data-part="button"]').click()
+    })
+    await expect.poll(zoom).toBe(7)
+  })
+
+  test("the compass needle follows the map without a transition across south", async ({ page }) => {
+    await mount(page, `<ruter-map basemap="none" controls="compass" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
+    await ready(page)
+    const icon = page.locator('ruter-map-compass [data-part="icon"]')
+    await page.evaluate(() => document.querySelector("ruter-map").map.setBearing(179))
+    await expect(icon).toHaveAttribute("style", "rotate: -179deg")
+    await page.evaluate(() => document.querySelector("ruter-map").map.setBearing(-179))
+    await expect(icon).toHaveAttribute("style", "rotate: 179deg")
+    expect(await icon.evaluate((el) => el.getAnimations().length)).toBe(0)
+  })
+
   test("the compass turns with the map and turns it back to north", async ({ page }) => {
     await mount(page, `<ruter-map basemap="none" controls="compass" ${MAP_STYLE}></ruter-map>`, { maplibre: true })
     await ready(page)
