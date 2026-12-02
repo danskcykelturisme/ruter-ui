@@ -1030,6 +1030,20 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
+  /* A heading inside the trigger (Base UI's Accordion.Header) looks like
+     the trigger's own text, whatever its level */
+  ruter-accordion [data-part="trigger"] > [data-part="header"] {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  ruter-accordion [data-part="trigger"][data-disabled] {
+    cursor: not-allowed;
+    color: var(--ruter-ink-faint);
+  }
+
   /* A plus that becomes a minus: icons/plus.svg, its two strokes masked
      separately so the upright can fold away. Drawn in CSS, so it shows
      without JavaScript too. */
