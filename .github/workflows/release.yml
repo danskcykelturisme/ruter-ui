@@ -1,46 +1,70 @@
 name: Release
 
-# Push a tag matching package.json's version (e.g. v0.2.0) to publish a release
-# with the built dist/ attached as ruter-ui-<version>.tgz. Apps vendor that file.
+# Publishes a release when main gets a package.json version that has no tag yet,
+# which is what merging a release PR (from `npm run release`) does: it builds
+# dist/, attaches it as ruter-ui-<version>.tgz, and tags the merge commit
+# v<version>. Apps vendor that file. Versions that are already tagged are
+# skipped, so other pushes to main do nothing. To retry a failed release, re-run
+# it or run it from the Actions tab.
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v5
+      - name: Find an untagged version
+        id: version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already tagged; nothing to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
-      - name: Check tag matches package.json
-        run: |
-          version="$(node -p 'require("./package.json").version')"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
-            exit 1
-          fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-
-      - run: npm ci
-      - run: npm run build
+      - if: steps.version.outputs.release == 'true'
+        run: npm ci
+      - if: steps.version.outputs.release == 'true'
+        run: npm run build
+      - if: steps.version.outputs.release == 'true'
+        run: npm run test:unit
 
       - name: Package dist
+        if: steps.version.outputs.release == 'true'
         run: tar -czf "ruter-ui-$VERSION.tgz" -C dist .
 
-      - name: Create release
+      # Creates the v<version> tag on this commit along with the release. A tag
+      # created with GITHUB_TOKEN starts no other workflows.
+      - name: Tag and create the release
+        if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="$(awk -v v="## $VERSION" '$0 ~ "^## " { p = index($0, v) == 1 } p' CHANGELOG.md)"
-          gh release create "$GITHUB_REF_NAME" "ruter-ui-$VERSION.tgz" \
+          gh release create "v$VERSION" "ruter-ui-$VERSION.tgz" \
+            --target "$GITHUB_SHA" \
             --title "ruter-ui $VERSION" \
             --notes "${notes:-Release $VERSION}"

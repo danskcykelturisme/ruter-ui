@@ -407,20 +407,19 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 
 ### Releases and vendoring
 
-Pushing a tag that matches `package.json`'s version (e.g. `v0.13.0`) runs `.github/workflows/release.yml`,
-which builds `dist/` and attaches it to a GitHub release as `ruter-ui-<version>.tgz`.
+When `main` gets a `package.json` version that has no tag yet (e.g. `v0.13.0`),
+`.github/workflows/release.yml` builds `dist/`, attaches it to a GitHub release as `ruter-ui-<version>.tgz`
+and tags that commit.
 
-`npm run release` does the whole thing. Changes land with a note under `## Unreleased` in
-`CHANGELOG.md`; to release them:
+Changes land with a note under `## Unreleased` in `CHANGELOG.md`; to release them:
 
 ```sh
 npm run release -- minor    # or patch, major, or an exact X.Y.Z; add --dry-run to preview
 ```
 
 That branches `release/<version>` from `origin/main`, bumps `package.json` and the lockfile, renames
-`## Unreleased` to the version, builds, runs the unit tests and opens the release PR. It then offers to
-finish; later, `npm run release -- finish` does the same: it waits for the PR's checks, squash-merges it,
-pushes the `v<version>` tag and waits for the release.
+`## Unreleased` to the version, builds, runs the unit tests and opens the release PR. Squash-merging the
+PR releases it. If the release fails, re-run the workflow, or run it from the Actions tab.
 
 There's no registry package: an app vendors a pinned release into its own repo, so upgrades are
 reviewable diffs and deploys never depend on a CDN. Keep `dist/` together: `ruter.css` loads
