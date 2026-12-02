@@ -155,11 +155,12 @@ test("pressed, a button gives at once, except when disabled or joined in a group
      <ruter-button id="b"><button disabled>B</button></ruter-button>
      <ruter-button-group><ruter-button id="c"><button>C</button></ruter-button><ruter-button><button>D</button></ruter-button></ruter-button-group>`
   )
-  await page.emulateMedia({ reducedMotion: "reduce" }) // no transition: read the pressed value straight away
+  // The value it's heading for while held, past its 0.1s transition
   const pressed = async (sel) => {
     const box = await page.locator(sel).boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
+    await page.waitForTimeout(150)
     const scale = await page.locator(sel).evaluate((el) => getComputedStyle(el).scale)
     await page.mouse.up()
     return scale

@@ -275,8 +275,11 @@ before it applies; writing `value` (attribute or `.value` array), or an item's `
 Items get `data-pressed` beside `aria-pressed` and `data-disabled` when disabled, the root `role="group"` (unless it
 has a role), `data-orientation`, `data-multiple` and `data-disabled`. One item is in the tab order; the arrow
 keys of the `orientation`, Home and End move focus without pressing, wrapping unless `loop-focus="false"`.
-With links, radios, one form per option or tabs (`role="tab"` items, selected with `aria-selected`) it does nothing,
-so their state stays native, the server's or the app's.
+With links, radios, one form per option or tabs (`role="tab"` items, selected with `aria-selected`) it leaves the
+items alone, so their state stays native, the server's or the app's. Whatever the items, while exactly one is on
+(and the group isn't `multiple`) the theme's highlight slides to the next one on rather than jumping: the element
+draws one highlight on the track, under that item, and sets `data-indicator` on the root. Without JavaScript, or
+with several on, each is filled on its own.
 
 `<ruter-card>` takes `variant="surface|outline|muted"` (default `surface`: filled, bordered, a shadow),
 `size="sm|md|lg"` (padding and title size, not a control height) and `orientation="horizontal"` (media at
@@ -323,8 +326,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   expanded); `data-panel-open` (accordion triggers); `data-pressed` (map toggles while on, the map's `lock` button,
   legend items and toggles, toggle-group items); `data-disabled` (map controls, dropdown trigger and items, accordion,
   its items and triggers, toggle group and its items); `data-highlighted` (the focused dropdown item); `data-side` /
-  `data-align` (dropdown menu and content: where it last opened, after any flip); `data-orientation` (legend, toggle group); `data-multiple` (toggle group);
-  `data-swiping` and `--ruter-panel-swipe-y` (a panel's bottom sheet while dragged)
+  `data-align` (dropdown menu and content: where it last opened, after any flip); `data-orientation` (legend, toggle group); `data-multiple` and `data-indicator` (toggle group);
+  `data-swiping` and `--ruter-panel-swipe-y` (a panel's bottom sheet while dragged, and springing from the drag)
 - **Older state hooks (kept):** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),

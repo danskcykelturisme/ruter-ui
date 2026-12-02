@@ -296,15 +296,19 @@ test.describe("state attributes and animation", () => {
     await expect(el).toHaveJSProperty("inert", false)
   })
 
-  test("with reduced motion it closes at once", async ({ page }) => {
+  test("with reduced motion it fades out where it is, without sliding", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     const el = page.locator("ruter-panel")
     await el.evaluate((el) => el.show())
+    await expect(el).toHaveJSProperty("inert", false)
     const state = await el.evaluate((el) => {
       el.hide()
-      return { inert: el.inert, ending: el.hasAttribute("data-ending-style") }
+      const cs = getComputedStyle(el)
+      return { ending: el.hasAttribute("data-ending-style"), translate: cs.translate, fading: el.getAnimations().some((a) => a.transitionProperty === "opacity") }
     })
-    expect(state).toEqual({ inert: true, ending: false })
+    expect(state).toEqual({ ending: true, translate: "none", fading: true })
+    await expect(el).toHaveJSProperty("inert", true)
+    await expect(el).not.toHaveAttribute("data-ending-style")
   })
 })
 

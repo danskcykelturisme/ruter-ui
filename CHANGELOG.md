@@ -23,6 +23,28 @@ API: changing or removing any of them is a major version.
   on a touch screen no longer leaves a control tinted, or a card lifted with its image zoomed.
 - `ruter-ui.js` listens for `touchstart` (passively, doing nothing), which iOS Safari needs before it
   shows `:active`.
+- `<ruter-toggle-group>`: the highlight slides to the item that comes on instead of jumping, whatever the items
+  (buttons, radios, tabs, links that change it in place). While exactly one item is on and the group isn't
+  `multiple`, the element draws one highlight on the track under that item and sets `data-indicator` on the root;
+  the item's text turns as the highlight arrives, and the highlight gives a little while its item is pressed.
+  Without JavaScript, or with several on, each item is filled on its own as before. With links, radios, forms or
+  tabs the element still leaves the items' state alone.
+- `<ruter-dropdown-menu>`: the theme grows the menu out of its trigger as it fades in, and back into it as it
+  fades out (scaled from 0.96, from the corner or edge by the trigger, by `data-side` and `data-align`), over 0.15s
+  rather than a 0.12s fade.
+- `<ruter-map-compass>`: the needle no longer has a 0.1s transition. It is turned on every frame of the map, so
+  the transition only made it trail the map, and spin the long way round as the bearing passed south.
+- `<ruter-map gestures="locked">`: the lock button pulses once (0.45s) when the locked map is wheeled or pinched,
+  not three times.
+- Theme: a linked card's hover changes (colour, shadow, lift, image zoom) all run 0.2s on one curve; the image's
+  zoom no longer trails the lift.
+- Theme: with `prefers-reduced-motion: reduce`, things fade and change colour as usual and only stop moving.
+  Panels, bottom sheets too, fade in and out in place instead of snapping; the dropdown menu fades without
+  growing; the toggle group's highlight jumps. Before, every transition in the components was turned off.
+  `<ruter-panel>` and `<ruter-dropdown-menu>` now wait for that fade before `ruter:open-change-complete` and,
+  for the panel, before going inert.
+- Theme: the map's attribution (open) and scale bar have a frosted backing (`backdrop-filter: blur`), so the map
+  doesn't run into their small text; with `prefers-reduced-transparency: reduce` the backing is solid.
 
 ## 0.12.0
 

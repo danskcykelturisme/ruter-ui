@@ -380,13 +380,11 @@ export class RuterDropdownMenu extends HTMLElement {
         void content.offsetWidth
         content.removeAttribute("data-starting-style")
       }
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
-      const running = reduce
-        ? []
-        : content
-            .getAnimations({ subtree: true })
-            .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-            .map((a) => a.finished.catch(() => {}))
+      // With reduced motion the theme still fades it, so wait for that too.
+      const running = content
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {}))
       Promise.all(running).then(() => {
         if (token !== this.#animation) return
         content.removeAttribute("data-ending-style")
