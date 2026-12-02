@@ -305,6 +305,10 @@
     display: inline-flex;
   }
 
+  ruter-toggle-group[orientation="vertical"] {
+    flex-direction: column;
+  }
+
   /* One <form> per option (e.g. a server-side language switch) */
   ruter-toggle-group form {
     display: contents;
@@ -357,7 +361,8 @@
 
   /* Popups (RuterPopup subclasses; add new popovers to these lists): a
      column of header, content and footer where only the content scrolls.
-     Closed, they're hidden. */
+     Closed, they're hidden, once their closing animation (data-ending-style)
+     has run. */
   :is(ruter-panel) {
     box-sizing: border-box;
     display: flex;
@@ -365,7 +370,7 @@
     overflow: hidden;
   }
 
-  :is(ruter-panel):not([open]) {
+  :is(ruter-panel):not([open], [data-ending-style]) {
     visibility: hidden;
   }
 
@@ -401,6 +406,11 @@
       inset: auto 0 0;
       width: auto;
       max-height: var(--ruter-panel-height);
+    }
+
+    /* The header is the bottom sheet's drag handle: swipe it down to close. */
+    ruter-panel > [data-part="header"] {
+      touch-action: none;
     }
   }
 
@@ -1024,6 +1034,20 @@
     box-shadow: 0 0 0 3px var(--ruter-focus);
   }
 
+  /* A heading inside the trigger (Base UI's Accordion.Header) looks like
+     the trigger's own text, whatever its level */
+  ruter-accordion [data-part="trigger"] > [data-part="header"] {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  ruter-accordion [data-part="trigger"][data-disabled] {
+    cursor: not-allowed;
+    color: var(--ruter-ink-faint);
+  }
+
   /* A plus that becomes a minus: icons/plus.svg, its two strokes masked
      separately so the upright can fold away. Drawn in CSS, so it shows
      without JavaScript too. */
@@ -1432,6 +1456,12 @@
     border-radius: var(--ruter-radius-pill);
   }
 
+  /* A vertical track grows with its items; its ends round like a horizontal one's */
+  ruter-toggle-group[orientation="vertical"] {
+    block-size: auto;
+    border-radius: calc(var(--_ruter-control-height) / 2);
+  }
+
   ruter-toggle-group [data-part="item"] {
     box-sizing: border-box;
     display: inline-flex;
@@ -1476,7 +1506,7 @@
     background: var(--ruter-accent);
   }
 
-  ruter-toggle-group [data-part="item"]:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
+  ruter-toggle-group [data-part="item"]:is(:disabled, [aria-disabled="true"], [data-disabled], :has(> input:disabled)) {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -1604,6 +1634,25 @@
     gap: 2px;
   }
 
+  /* A short fade in and out. The element sets data-starting-style for the
+     first frame of opening and data-ending-style while it closes; a closed
+     popover leaves the top layer at once, so display and overlay transition
+     discretely to keep it on screen while it fades. */
+  ruter-dropdown-menu [data-part="content"] {
+    transition:
+      opacity 0.12s var(--ruter-ease-out),
+      display 0.12s allow-discrete,
+      overlay 0.12s allow-discrete;
+  }
+
+  ruter-dropdown-menu [data-part="content"]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  ruter-dropdown-menu [data-part="content"][data-ending-style] {
+    pointer-events: none;
+  }
+
   ruter-dropdown-menu [data-part="item"] {
     box-sizing: border-box;
     display: flex;
@@ -1627,7 +1676,7 @@
     cursor: pointer;
   }
 
-  ruter-dropdown-menu [data-part="item"]:is(:hover, :focus-visible, [aria-current]:not([aria-current="false"])) {
+  ruter-dropdown-menu [data-part="item"]:is(:hover, :focus-visible, [data-highlighted], [aria-current]:not([aria-current="false"])) {
     outline: none;
     color: var(--ruter-accent-strong);
     background: var(--ruter-accent-soft);
@@ -2047,36 +2096,42 @@
     border-top: 1px solid var(--ruter-divider);
   }
 
-  /* Panel: slides in from its side (from below on phones) and fades */
+  /* Panel: slides in from its side (from below on phones) as it fades in,
+     and back out as it closes. data-starting-style is its first frame open,
+     data-ending-style the time it takes to close. */
 
   ruter-panel {
+    transition: translate 0.3s var(--ruter-ease-out), opacity 0.2s;
+  }
+
+  ruter-panel:is(:not([open]), [data-starting-style], [data-ending-style]) {
     translate: calc(-100% - var(--ruter-map-inset)) 0;
     opacity: 0;
-    transition: translate 0.3s var(--ruter-ease-out), opacity 0.2s, visibility 0s 0.3s;
   }
 
-  ruter-panel[side="end"] {
+  ruter-panel[side="end"]:is(:not([open]), [data-starting-style], [data-ending-style]) {
     translate: calc(100% + var(--ruter-map-inset)) 0;
-  }
-
-  ruter-panel[open] {
-    translate: none;
-    opacity: 1;
-    transition: translate 0.3s var(--ruter-ease-out), opacity 0.2s;
   }
 
   @media (max-width: 639px) {
     ruter-panel,
     ruter-panel[side="end"] {
-      translate: 0 100%;
       border-width: 1px 0 0;
       border-end-start-radius: 0;
       border-end-end-radius: 0;
     }
 
-    ruter-panel[open] {
-      translate: none;
+    ruter-panel:is(:not([open]), [data-starting-style], [data-ending-style]),
+    ruter-panel[side="end"]:is(:not([open]), [data-starting-style], [data-ending-style]) {
+      translate: 0 100%;
     }
+  }
+
+  /* A bottom sheet follows the finger while its header is dragged down */
+  ruter-panel[data-swiping] {
+    translate: 0 var(--ruter-panel-swipe-y, 0px);
+    transition: none;
+    user-select: none;
   }
 
   /* The masked icons (the dropdown and select chevrons, the accordion

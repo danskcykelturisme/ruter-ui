@@ -66,11 +66,14 @@ const HIT_WIDTH = 16
  *   --ruter-map-highlight-glow, --ruter-map-highlight-glow-width
  * Events
  *   ruter:feature-click   { feature, properties, lngLat, source }
- *   ruter:feature-select  { id, feature, properties, lngLat, source }
+ *   ruter:feature-select  { id, feature, properties, lngLat, source, reason }
  *                         on every change of the selection after the first
  *                         render, by a click or from code; feature,
  *                         properties and lngLat are null unless by a click,
- *                         id is null when cleared
+ *                         id is null when cleared. reason: "feature-press"
+ *                         (a click), "imperative-action" (.select(),
+ *                         .clearSelection()) or "none" (the `selected`
+ *                         attribute or property written). Not cancelable.
  */
 export class RuterTaxonomyLayer extends RuterOverlay {
   static properties = {
@@ -90,6 +93,7 @@ export class RuterTaxonomyLayer extends RuterOverlay {
 
   #hovered = null
   #clicked = null // the click behind the next selection change
+  #reason = null // and its reason; null for an attribute or property write
   #settled = false
 
   constructor() {
@@ -124,11 +128,20 @@ export class RuterTaxonomyLayer extends RuterOverlay {
   }
 
   select(id) {
-    this.selected = id ?? null
+    this.#select(id ?? null, "imperative-action")
   }
 
   clearSelection() {
-    this.selected = null
+    this.#select(null, "imperative-action")
+  }
+
+  // An unchanged selection fires nothing, so the reason (and click) would
+  // otherwise linger for the next change.
+  #select(id, reason, clicked = null) {
+    if (id === (this.selected ?? null)) return
+    this.#reason = reason
+    this.#clicked = clicked
+    this.selected = id
   }
 
   addLayers(map, beforeId) {
@@ -172,8 +185,7 @@ export class RuterTaxonomyLayer extends RuterOverlay {
       const feature = e.features?.[0]
       const id = featureId(feature)
       if (id == null) return
-      this.#clicked = { feature, properties: feature.properties ?? {}, lngLat: e.lngLat }
-      this.selected = id
+      this.#select(id, "feature-press", { feature, properties: feature.properties ?? {}, lngLat: e.lngLat })
     })
   }
 
@@ -216,7 +228,9 @@ export class RuterTaxonomyLayer extends RuterOverlay {
     if (previous != null) this.#setState(previous, { selected: false })
     if (this.selected != null) this.#setState(this.selected, { selected: true })
     const clicked = this.#clicked
+    const reason = this.#reason ?? "none"
     this.#clicked = null
+    this.#reason = null
     if (!this.#settled) return
     this.dispatchEvent(
       new CustomEvent("ruter:feature-select", {
@@ -227,7 +241,8 @@ export class RuterTaxonomyLayer extends RuterOverlay {
           feature: clicked?.feature ?? null,
           properties: clicked?.properties ?? null,
           lngLat: clicked?.lngLat ?? null,
-          source: this
+          source: this,
+          reason
         }
       })
     )

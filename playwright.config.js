@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
-const port = 5199
+// E2E_PORT lets several checkouts run their tests at once without reusing each other's server.
+const port = Number(process.env.E2E_PORT || 5199)
 
 // Browser tests: a smoke test over the docs site and behaviour tests for the
 // page components. The dev server builds dist/ and serves the repo root.

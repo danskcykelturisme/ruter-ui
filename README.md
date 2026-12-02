@@ -34,24 +34,25 @@ Prototype.
 |---|---|---|
 | `<ruter-map>` | `size`, `center`, `zoom`, `min-zoom`, `max-zoom`, `max-bounds`, `preserve-drawing-buffer`, `basemap` (`protomaps` \| `carto` \| `none` \| style URL), `protomaps-key`, `flavor`, `glyphs`, `controls`, `attribution`, `gestures` (`locked` \| `cooperative`), `locked-text`, `unlocked-text` | `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change` |
 | `<ruter-map-controls>` | `position` (`top-left` \| `top-right` \| `bottom-left` \| `bottom-right`) (CSS only) | none |
-| `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>`, `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `label` | native `click` |
-| `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error` |
+| `<ruter-map-zoom-in>`, `<ruter-map-zoom-out>`, `<ruter-map-compass>` | `label` | native `click` |
+| `<ruter-map-fullscreen>`, `<ruter-map-globe>` | `pressed`, `label` | `ruter:pressed-change`, native `click` |
+| `<ruter-map-geolocate>` | `zoom`, `label` | `ruter:geolocate`, `ruter:geolocate-error`, `ruter:pressed-change` |
 | `<ruter-map-scale>` | `unit` (`metric` \| `imperial` \| `nautical`), `max-width` | none |
-| `<ruter-map-attribution>` | `open`, `label` | none |
-| `<ruter-map-terrain>` | `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | none |
-| `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel`, `disabled` | native `click` |
+| `<ruter-map-attribution>` | `open`, `label` | `ruter:open-change`, `ruter:open-change-complete` |
+| `<ruter-map-terrain>` | `pressed`, `source` or `src` / `tiles`, `encoding`, `exaggeration`, `label` | `ruter:pressed-change` |
+| `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel` (a `<ruter-panel>`'s id: the button toggles it), `disabled` | native `click` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
-| `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation` | `ruter:legend-change` |
-| `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:panel-toggle` |
-| `<ruter-accordion>` | `multiple` | `ruter:accordion-toggle` |
+| `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation`, `loop-focus` | `ruter:value-change`, `ruter:legend-change` |
+| `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:panel-toggle` |
+| `<ruter-accordion>` | `multiple`, `disabled` (also on an item) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:accordion-toggle` |
 | `<ruter-badge>` | `size`, `variant`, `color` (CSS only) | none |
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
 | `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
-| `<ruter-dropdown-menu>` | `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
+| `<ruter-dropdown-menu>` | `open`, `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:open-change`, `ruter:open-change-complete`, `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
-| `<ruter-toggle-group>` | `size` (CSS only) | none |
+| `<ruter-toggle-group>` | `size`; with toggle-button items `value`, `multiple`, `orientation` (`horizontal` \| `vertical`), `disabled`, `loop-focus`; `.value` | `ruter:value-change` |
 | `<ruter-select>` | `size`, `variant`, `shape` (CSS only) | native `change` |
 | `<ruter-card>` | `variant`, `size`, `orientation` (CSS only) | none |
 
@@ -82,8 +83,30 @@ The map controls are ruter-ui elements, not MapLibre's, so every site gets the s
 in `<ruter-map-controls>` areas in the map's corners; a `<ruter-button-group>` joins several (zoom in and out), and an area
 takes any other content too, a logo say. An app's own outline `<ruter-button>` in an area (on its own, in a group, or as a
 `<ruter-dropdown-menu>`'s trigger) looks like the controls: the shadow, the accent when `aria-pressed` or `aria-expanded`
-is `true`, and a grey icon when disabled. `<ruter-map-button>` draws an app's own button (a filter panel, a
-points-of-interest toggle) the same way: listen for `click` and set its `expanded` or `pressed`. Until a map
+is `true`, and a grey icon when disabled. Every control with a button has `data-disabled` while it is disabled, and a
+toggle `data-pressed` while it is on. The globe, terrain and fullscreen controls are toggles, as Base UI's: a reflected
+`pressed` is their state, sets how they start when written in the markup (`<ruter-map-globe pressed>`), applies at once
+when set from code, and follows every change; `.toggle()` flips one. Before a click or `.toggle()` changes it, the
+control fires a cancelable `ruter:pressed-change { pressed, reason }` (`reason` `"trigger-press"` or
+`"imperative-action"`); `preventDefault()` keeps it as it is, and setting `pressed` yourself fires nothing. Browsers
+grant real full screen only in answer to a click, so `<ruter-map-fullscreen pressed>` in the markup starts with the map
+covering the window (`data-fullscreen="pseudo"`). The geolocate control fires `ruter:pressed-change` when a click or
+`.trigger()` turns it on or off, but has no `pressed`: asking for the position without a click is what browsers
+discourage. `<ruter-map-attribution>` has `data-open` / `data-closed`, and fires a cancelable
+`ruter:open-change { open, reason: "trigger-press" }` before its button opens or shuts it.
+
+`<ruter-map-button>` draws an app's own button (a filter panel, a points-of-interest toggle) the same way. Its
+`panel` names a `<ruter-panel>` by id and makes it a detached trigger: a click toggles the panel (unless a `click`
+listener calls `preventDefault()`), and `expanded` follows the panel however it opens or shuts, for every button that
+names it:
+
+```html
+<ruter-map-button icon="funnel" label="Filtre" panel="filters"></ruter-map-button>
+…
+<ruter-panel id="filters" side="end">…</ruter-panel>
+```
+
+Without a panel, listen for `click` and set its `expanded` or `pressed`. Until a map
 has a `<ruter-map-controls>` of its own, `controls="zoom compass geolocate fullscreen globe scale"` is a
 shorthand for the common ones (default `zoom`). The map always shows a `<ruter-map-attribution>` bottom-right,
 unless the app places one: the basemap's credits, then the map's `attribution` (default Dansk Cykelturisme).
@@ -94,7 +117,8 @@ Without it, every MapLibre gesture is on. `gestures="locked"` is click-to-activa
 locked, with its gestures off and a scrim over it, so the page scrolls past; a click or tap on the map, or on
 the lock button in its top-left corner, activates it, and the button locks it again. Wheeling or pinching over
 the locked map makes the button pulse. `.lock()` / `.unlock()` do the same from code, `.isLocked` reads it, and
-every change fires `ruter:map-lock-change { locked }`. The button's label defaults by `lang`
+every change fires `ruter:map-lock-change { locked, reason }`, `reason` being `"trigger-press"` (the lock button),
+`"outside-press"` (a click on the locked map around it) or `"imperative-action"` (`.lock()` / `.unlock()`). The button's label defaults by `lang`
 (*Klik for at aktivere kortet* / *Kortet er aktivt*); `locked-text` and `unlocked-text` override it.
 `gestures="cooperative"` is MapLibre's cooperative gestures: the page scrolls, Ctrl/⌘ + wheel zooms the map,
 two fingers pan it, and MapLibre's hint says so in the page's language. Changing `gestures` at runtime tears
@@ -119,11 +143,17 @@ map clicks, say) and leaves the canvas cursor alone.
 zoom `interactive-min-zoom` (10) up, as a solid line over a soft glow (`--ruter-map-highlight`,
 `--ruter-map-highlight-glow`). `selected` holds the selected road's feature id and reflects, so a deep link can be
 rendered selected; `.select(id)` / `.clearSelection()` do it from code, and every change fires
-`ruter:feature-select { id, feature, properties, lngLat }` (`feature` and `lngLat` only from a click).
+`ruter:feature-select { id, feature, properties, lngLat, reason }` (`feature` and `lngLat` only from a click;
+`reason` is `feature-press` for a click, `imperative-action` for the methods, `none` when the app writes `selected`).
 `.filter` takes a MapLibre filter expression ANDed with `hide`, for filters `hide` can't express (an
 `infrastruktur` code list, say); it is kept across style reloads and covers the hit area and highlight too.
 `<ruter-route-line>` draws each feature in its own `color` property when it has one, so a route of one
 LineString per edge draws in many colours; every `.data` assignment redraws.
+
+`<ruter-legend toggle>` is a filter: its toggles are a `role="group"` named by the heading, with one of them in
+the tab order and the arrow keys, Home and End moving between them (looping unless `loop-focus="false"`), as Base UI's
+ToggleGroup. A press fires a cancelable `ruter:value-change { value, reason }` (the keys that would be on) before
+it applies, then `ruter:legend-change { keys, hidden }`. Toggles that are on, and their items, carry `data-pressed`.
 
 `<ruter-panel>` is the panel over the map for what was clicked (a route, a road segment, a host):
 a card at one side of the map, full height, on wider screens, and a bottom sheet on phones (under 640px),
@@ -134,12 +164,20 @@ While it's open it sets the map's padding to the edge it covers, so `<ruter-rout
 `flyTo` and `easeTo` centre in the part of the map that shows; setting the padding doesn't move the map.
 The `open` attribute shows it, so a panel the server renders open works without JavaScript;
 `.show()` / `.hide()` / `.toggle()` do it from code and every change fires `ruter:panel-toggle { open }`.
-A `close` part button closes it, as does Escape (unless focus is in a text field outside it).
-It is a non-modal dialog named by its `title` part, inert while closed, and a close button with
-no text gets an `aria-label` by `lang` (*Luk* / *Close* / *Schließen*).
+A `close` part button closes it, as does Escape (unless focus is in a text field outside it), and on
+phones a swipe down on its header (past 30% of its height, or a flick; `data-swiping` and
+`--ruter-panel-swipe-y` while dragged). Before a change the user or a method asks for it fires a
+cancelable `ruter:open-change { open, reason }` (`reason`: `close-press`, `escape-key`, `swipe`,
+`imperative-action`); `preventDefault()` keeps it as it is. Setting `open` yourself fires none.
+It has `data-open` or `data-closed`, `data-starting-style` for its first frame open and
+`data-ending-style` while it closes, shown and usable until its transitions end; then
+`ruter:open-change-complete { open }` fires. The theme's slide uses these, so closing animates too.
+It is a non-modal dialog named by its `title` part and described by its `description` part, inert while
+closed, and a close button with no text gets an `aria-label` by `lang` (*Luk* / *Close* / *Schließen*).
+Opening focuses its `[autofocus]` element if it has one and otherwise leaves focus where it is.
 That behaviour lives in a shared base class, `RuterPopup` (`src/elements/ruter-popup.js`), for the
-popovers to come: it opens and closes, labels, handles Escape (newest popup first) and returns focus,
-and each element places itself. The theme's shared popup styles (surface, header, title, close,
+popovers to come: it opens and closes (with the events and state attributes above), labels, handles
+Escape (newest popup first), sets initial focus and returns focus, and each element places itself. The theme's shared popup styles (surface, header, title, close,
 content, footer) are `:is(ruter-panel)` lists a new popup joins.
 
 ```html
@@ -162,7 +200,7 @@ and most of it works before (or without) JavaScript.
 <!-- Native <details>, one open at a time (add multiple for independent items). Links to #tip-faerger open that entry. -->
 <ruter-accordion>
   <details data-part="item" id="tip-faerger">
-    <summary data-part="trigger">Kan jeg tage cyklen med på færgen?<span data-part="marker" aria-hidden="true"></span></summary>
+    <summary data-part="trigger"><h3 data-part="header">Kan jeg tage cyklen med på færgen?</h3><span data-part="marker" aria-hidden="true"></span></summary>
     <div data-part="content">…</div>
   </details>
 </ruter-accordion>
@@ -215,9 +253,29 @@ and most of it works before (or without) JavaScript.
 </ruter-toggle-group>
 ```
 
+`<ruter-accordion>` marks each item `data-open` or `data-closed` (and its trigger `data-panel-open`), with
+`data-starting-style` / `data-ending-style` around the slide. Before a user opens or closes an item it fires a
+cancelable `ruter:open-change { open, reason, item }` (`reason` is `trigger-press` or `hash`; without `multiple`,
+the item that closes gets its own event, and cancelling either cancels both); after the slide,
+`ruter:open-change-complete { open, item }`. `disabled` on the accordion or on one `<details>` stops the user
+toggling it. A heading in the trigger (`<h3 data-part="header">`) stays a heading for screen readers: HTML allows
+it in `<summary>`, and Chromium exposes it inside the disclosure button. Don't put `role="heading"` on the
+`<summary>` itself.
+
 Pills and toggle-group items are "on" when they carry `aria-current` (links), `aria-pressed="true"`
 (toggle buttons), `aria-selected="true"` (tabs), `data-state="on"`, or wrap a checked input. The theme
 reads the state your markup already has to declare for accessibility, so there's nothing extra to keep in sync.
+
+`<ruter-toggle-group>` styles any of those without JavaScript. When every item is a `<button>` outside a form,
+the element also presses them, as Base UI's ToggleGroup does: one at a time (pressing the pressed one unpresses
+it, leaving none) or, with `multiple`, independently. `value` holds the pressed items' values (an item's `value`
+attribute, else `data-value`) space-separated and reflects; without it the items' `aria-pressed="true"` is the
+initial value, so server-rendered state wins. A press fires a cancelable `ruter:value-change { value, reason }`
+before it applies; writing `value` (attribute or `.value` array), or an item's `aria-pressed`, applies without one.
+Items get `data-pressed` beside `aria-pressed` and `data-disabled` when disabled, the root `role="group"` (unless it
+has a role), `data-orientation`, `data-multiple` and `data-disabled`. One item is in the tab order; the arrow
+keys of the `orientation`, Home and End move focus without pressing, wrapping unless `loop-focus="false"`.
+With links, radios or one form per option it does nothing, so flipping their state stays native or the server's.
 
 `<ruter-card>` takes `variant="surface|outline|muted"` (default `surface`: filled, bordered, a shadow),
 `size="sm|md|lg"` (padding and title size, not a control height) and `orientation="horizontal"` (media at
@@ -225,8 +283,12 @@ the start). The header lays out an optional `icon` (dot, icon or thumbnail) befo
 `action` after it. A `link` part stretches over the card, so the card is one link with one accessible name;
 other links and buttons inside stay clickable above it.
 
-`<ruter-dropdown-menu>` is a disclosure (a button plus a list of links), not an ARIA `menu`: that fits site
-navigation and keeps links behaving as links. Its trigger can be any element; one that isn't a `<button>` gets
+`<ruter-dropdown-menu>` with links among its items is a disclosure (a button plus a list of links), not an ARIA
+`menu`: that fits site navigation and keeps links behaving as links. When no item is a link it's a menu of actions:
+the content gets `role="menu"`, items `role="menuitem"` and the trigger `aria-haspopup="menu"`. Items with
+`data-close-on-click="false"` keep it open, and typing moves to the next item starting with what's typed. Before
+it opens or closes it fires a cancelable `ruter:open-change` with `{ open, reason }`, as Base UI's Menu (a click
+outside is the browser's own light dismiss, so that one can't be cancelled). Its trigger can be any element; one that isn't a `<button>` gets
 `role="button"` and `tabindex="0"` and opens on Enter and Space, but a real button is still the better choice. Its content stays hidden until the element upgrades, so keep
 the same links reachable elsewhere for no-JS visitors (a footer or the mobile menu). What's in the trigger, its icon
 included, is the app's: to turn a caret while open, rotate it off the trigger's `aria-expanded="true"`, and off the
@@ -239,7 +301,7 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Parts:** `canvas`, and with `gestures="locked"` `lock`, `lock-icon`, `lock-label`, `lock-scrim` (map);
   `button`, `icon` (every map control, in a `<ruter-button>`); `user-location`, `accuracy` (geolocate,
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
-  `item`, `trigger`, `marker`, `content` (accordion); `header`, `title`, `close`, `content`, `footer` (panel); `trigger`, `content`, `item`, `swatch`,
+  `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `description`, `close`, `content`, `footer` (panel); `trigger`, `content`, `item`, `swatch`,
   `separator`, and the deprecated `chevron` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
   `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
 - **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
@@ -248,21 +310,39 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
 - **Colour:** `color="accent|neutral|danger"` on `<ruter-button>`, `<ruter-badge>`
 - **Shape:** `shape="rounded|pill"` on `<ruter-button>`, `<ruter-select>`; `square` and `inset="top bottom start end"` on `<ruter-button>`
-- **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`
-- **State:** `open` on `<ruter-panel>`; `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state
-  `hover` / `selected` on its source; `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
+- **Orientation:** `orientation="horizontal"` on `<ruter-card>`; `orientation="vertical"` on `<ruter-button-group>`;
+  `orientation="horizontal|vertical"` on `<ruter-legend>`, `<ruter-toggle-group>`
+- **State:** `open` on `<ruter-panel>`, `<ruter-dropdown-menu>`, `<ruter-map-attribution>`; `pressed` on `<ruter-map-globe>`,
+  `<ruter-map-terrain>`, `<ruter-map-fullscreen>`; `value`, `multiple`, `disabled`, `loop-focus` on `<ruter-toggle-group>`;
+  `keys`, `loop-focus` on `<ruter-legend>`; `disabled` on `<ruter-accordion>` and on its `<details>` items;
+  `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state `hover` / `selected` on its source
+- **State attributes (set by the elements, after Base UI's):** `data-open` / `data-closed`, with `data-starting-style`
+  on the first frame of opening and `data-ending-style` while closing (panel, dropdown content, accordion items;
+  `data-open` / `data-closed` alone on attribution); `data-popup-open` (dropdown trigger, `<ruter-map-button>` while
+  expanded); `data-panel-open` (accordion triggers); `data-pressed` (map toggles while on, the map's `lock` button,
+  legend items and toggles, toggle-group items); `data-disabled` (map controls, dropdown trigger and items, accordion,
+  its items and triggers, toggle group and its items); `data-highlighted` (the focused dropdown item); `data-side` /
+  `data-align` (dropdown menu and content: where it last opened, after any flip); `data-orientation` (legend, toggle group); `data-multiple` (toggle group);
+  `data-swiping` and `--ruter-panel-swipe-y` (a panel's bottom sheet while dragged)
+- **Older state hooks (kept):** `data-state="locked|unlocked"` on `<ruter-map gestures="locked">`, with `aria-pressed` and
   `data-pulse` on its `lock` button; `data-fullscreen="native|pseudo"` on `<ruter-map>`; `data-generated` on the
   `<ruter-map-controls>` the map draws; `data-state` on map controls: `north|rotated` (compass),
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
-  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
-  (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"`, and
-  `data-side` / `data-align` (where the content last opened, after any flip, also on its `content`), on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
+  (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons;
+  `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key` (legend);
+  `data-state="targeted"` on an accordion item just linked to, and `aria-disabled` on a disabled item's trigger;
+  `data-state="open|closed"` on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` /
+  `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
-- **Side:** `side="start|end"` on `<ruter-panel>`
+- **Side:** `side="start|end"` on `<ruter-panel>`; `side`, `align`, `side-offset`, `align-offset` (and the deprecated
+  `placement`) on `<ruter-dropdown-menu>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
   `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
-  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`
+  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`; and, after Base UI's, the cancelable
+  `ruter:open-change { open, reason }` (panel, dropdown menu, accordion, attribution), `ruter:value-change { value, reason }`
+  (legend, toggle group) and `ruter:pressed-change { pressed, reason }` (map toggles, geolocate), plus
+  `ruter:open-change-complete { open }` once an open or close has finished animating
 
 ## Theming
 
@@ -424,4 +504,4 @@ font and map labels to the basemap's.
 
 - Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
-- No automated tests; no `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
+- No `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.

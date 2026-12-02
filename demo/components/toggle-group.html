@@ -10,22 +10,43 @@
   <script src="../docs.js"></script>
 </head>
 <body>
-  <main>
+  <main data-events>
     <h1>Toggle Group</h1>
-    <p class="lede">A set of options in one track, one of them on. CSS only: items can be links, toggle buttons or labelled radios, and the theme reads their native state.</p>
+    <p class="lede">A set of options in one track. The theme styles it without JavaScript, whatever the items are: links, toggle buttons, labelled radios, or one form per option. With toggle buttons, the element presses them, one at a time unless <code>multiple</code>, and moves focus between them with the arrow keys.</p>
 
     <div class="preview" lang="da">
-      <ruter-toggle-group role="group" aria-label="Sprog">
-        <button type="button" data-part="item" aria-pressed="true">DA</button>
-        <button type="button" data-part="item" aria-pressed="false">EN</button>
-        <button type="button" data-part="item" aria-pressed="false">DE</button>
+      <ruter-toggle-group aria-label="Sprog" value="da">
+        <button type="button" data-part="item" value="da">DA</button>
+        <button type="button" data-part="item" value="en">EN</button>
+        <button type="button" data-part="item" value="de">DE</button>
       </ruter-toggle-group>
     </div>
-    <p>Flipping <code>aria-pressed</code> on click is the app's job; this page does it for the demos.</p>
+    <p>Listen for <code>ruter:value-change</code> to act on a press, or to cancel it with <code>preventDefault()</code>. Without a
+    <code>value</code> attribute, the items' <code>aria-pressed="true"</code> is the initial value, so server-rendered state wins.</p>
 
     <h2 id="examples">Examples</h2>
+    <h3>Multiple</h3>
+    <p>Items press independently; <code>value</code> lists the pressed ones in item order.</p>
+    <div class="preview" lang="da">
+      <ruter-toggle-group multiple aria-label="Vis" value="routes">
+        <button type="button" data-part="item" value="routes">Ruter</button>
+        <button type="button" data-part="item" value="hosts">Overnatning</button>
+        <button type="button" data-part="item" value="ferries">Færger</button>
+      </ruter-toggle-group>
+    </div>
+
+    <h3>Vertical</h3>
+    <p>The up and down arrows move focus. <code>loop-focus="false"</code> stops it at the ends.</p>
+    <div class="preview" lang="da">
+      <ruter-toggle-group orientation="vertical" loop-focus="false" aria-label="Underlag">
+        <button type="button" data-part="item" value="paved" aria-pressed="true">Asfalt</button>
+        <button type="button" data-part="item" value="gravel">Grus</button>
+        <button type="button" data-part="item" value="any" aria-disabled="true">Alle</button>
+      </ruter-toggle-group>
+    </div>
+
     <h3>Radios</h3>
-    <p>No JavaScript at all.</p>
+    <p>No JavaScript at all; the element leaves radios alone.</p>
     <div class="preview" lang="da">
       <ruter-toggle-group role="radiogroup" aria-label="Kortlag">
         <label data-part="item"><input type="radio" name="layer" value="suitability" checked>Cykelvenlighed</label>
@@ -35,7 +56,8 @@
     </div>
 
     <h3>One form per option</h3>
-    <p>For a server-side language switch that posts a form. Forms inside the group get <code>display: contents</code>.</p>
+    <p>For a server-side language switch that posts a form. Forms inside the group get <code>display: contents</code>,
+    and the element leaves their buttons alone: the server renders <code>aria-pressed</code>.</p>
     <div class="preview" lang="da">
       <ruter-toggle-group aria-label="Sprog">
         <form method="post" action="/language"><button data-part="item" name="language" value="da" aria-pressed="true">DA</button></form>
@@ -45,6 +67,7 @@
     </div>
 
     <h3>Links</h3>
+    <p>Links are left alone too: <code>aria-current</code> marks the current one.</p>
     <div class="preview" lang="da">
       <ruter-toggle-group size="lg" aria-label="Visning">
         <a data-part="item" href="#kort" aria-current="page">Kort</a>
@@ -57,17 +80,48 @@
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>Fixed height: 28, 36 or 44px.</td></tr>
+      <tr><td><code>value</code></td><td>space-separated item values</td><td>the items' <code>aria-pressed</code></td><td>The pressed items. <code>value=""</code> presses none. Reflects user presses. Toggle buttons only.</td></tr>
+      <tr><td><code>multiple</code></td><td>boolean</td><td></td><td>Items press independently. Without it pressing one unpresses the others, and pressing the pressed one unpresses it, leaving none (as Base UI does).</td></tr>
+      <tr><td><code>orientation</code></td><td><code>horizontal</code> | <code>vertical</code></td><td><code>horizontal</code></td><td>The layout, and which arrow keys move focus.</td></tr>
+      <tr><td><code>disabled</code></td><td>boolean</td><td></td><td>The whole group ignores presses; its items get <code>aria-disabled="true"</code>.</td></tr>
+      <tr><td><code>loop-focus</code></td><td><code>false</code></td><td>on</td><td>The arrow keys wrap from the last item to the first. <code>loop-focus="false"</code> stops at the ends.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>item</code></td><td>A link, button, or label wrapping a radio.</td></tr>
+      <tr><td><code>item</code></td><td>A link, button, or label wrapping a radio. A button's value is its <code>value</code> attribute, else <code>data-value</code>, else its position (<code>0</code>, <code>1</code>, …).</td></tr>
       </tbody>
     </table>
+    <table class="api">
+      <thead><tr><th>State attribute</th><th>On</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>data-orientation</code></td><td>root</td><td><code>horizontal</code> or <code>vertical</code>.</td></tr>
+      <tr><td><code>data-multiple</code></td><td>root</td><td>With <code>multiple</code>.</td></tr>
+      <tr><td><code>data-disabled</code></td><td>root, item</td><td>A disabled group, or a disabled item (<code>disabled</code>, <code>aria-disabled="true"</code>, or in a disabled group).</td></tr>
+      <tr><td><code>aria-pressed</code>, <code>data-pressed</code></td><td>item</td><td>A pressed item. <code>aria-pressed</code> is the primary hook; <code>data-pressed</code> mirrors it.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Property</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.value</code></td><td>The pressed values, an array. Setting it applies without an event.</td></tr>
+      <tr><td><code>.multiple</code>, <code>.orientation</code>, <code>.disabled</code>, <code>.loopFocus</code></td><td>The attributes, with their defaults.</td></tr>
+      <tr><td><code>.items</code></td><td>The group's items.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:value-change</code></td><td><code>{ value, reason: "trigger-press" }</code>. Cancelable, fired before a press changes the value. Not fired when the app writes <code>value</code> or an item's <code>aria-pressed</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>The element only acts when every item is a <code>&lt;button&gt;</code> outside a form, and gives the group <code>role="group"</code>
+    unless it has a role. One item is in the tab order (the last focused, else the pressed one, else the first enabled); the arrow keys,
+    Home and End move focus without pressing. Writing <code>aria-pressed</code> yourself still works: the element takes it as the new value.</p>
     <p>An item is on when it carries <code>aria-current</code> (links), <code>aria-pressed="true"</code> (toggle buttons),
     <code>aria-selected="true"</code> (tabs), <code>data-state="on"</code>, or wraps a checked input. Disabled items
-    (<code>:disabled</code>, <code>aria-disabled="true"</code>, or a disabled input) are dimmed.</p>
+    (<code>:disabled</code>, <code>aria-disabled="true"</code>, <code>data-disabled</code>, or a disabled input) are dimmed.</p>
   </main>
 </body>
 </html>

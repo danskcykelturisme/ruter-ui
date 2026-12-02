@@ -107,12 +107,21 @@
 panel.addEventListener("ruter:panel-toggle", (e) =&gt; {
   if (!e.detail.open) resetHighlight()
 })</code></pre>
+    <p>Before a change the user or a method asks for (the close button, Escape, a swipe, <code>show()</code>, <code>hide()</code>, <code>toggle()</code>), it fires a cancelable <code>ruter:open-change { open, reason }</code>. Cancel it to keep the panel as it is, say while a form has unsaved changes. Setting <code>open</code> yourself is your own change, so it isn't asked about.</p>
+    <pre class="docs-snippet"><code>panel.addEventListener("ruter:open-change", (e) =&gt; {
+  if (!e.detail.open &amp;&amp; form.dataset.dirty &amp;&amp; !confirm("Kassér ændringer?")) e.preventDefault()
+})</code></pre>
+
+    <h2 id="animation">Animation</h2>
+    <p>The theme slides the panel in from its side (from below on phones) and back out. Opening, it has <code>data-starting-style</code> for its first frame, so transitions run from there; closing, it keeps <code>data-ending-style</code>, shown and usable, until its transitions end, and only then hides and becomes <code>inert</code>. <code>data-open</code> or <code>data-closed</code> says which way it's going. <code>ruter:open-change-complete { open }</code> fires once the animation has ended. With <code>prefers-reduced-motion: reduce</code> it closes at once. To fade it without sliding:</p>
+    <pre class="docs-snippet"><code>ruter-panel:is(:not([open]), [data-starting-style], [data-ending-style]) { translate: none; }</code></pre>
+    <p>On phones, drag the bottom sheet down by its header to close it. Let go past 30% of its height, or flick it, and it closes (reason <code>"swipe"</code>); otherwise it springs back. While it's dragged it has <code>data-swiping</code>, and <code>--ruter-panel-swipe-y</code> says how far. The content still scrolls as usual.</p>
 
     <h2 id="framing">Framing</h2>
     <p>While a panel is open, it sets the map's padding to the edge it covers: the left or right on wider screens, the bottom on phones. <code>&lt;ruter-route-line fit&gt;</code>, <code>fitBounds</code>, <code>flyTo</code> and <code>easeTo</code> then centre in the part of the map that shows. Setting the padding doesn't move the map, and it waits for a move under way to finish. Open panels own the map's padding, so an app that wants more pads the call itself (<code>fitBounds(bounds, { padding })</code> adds to it).</p>
 
     <h2 id="accessibility">Accessibility</h2>
-    <p>The panel is a non-modal dialog, named by its <code>title</code> part. A <code>close</code> button with no text or <code>aria-label</code> gets one in the page's language (<em>Luk</em>, <em>Close</em>, <em>Schließen</em>). Escape closes it, unless focus is in a text field outside the panel. Closing while focus is inside returns focus to where it was when the panel opened. A closed panel is <code>inert</code>.</p>
+    <p>The panel is a non-modal dialog, named by its <code>title</code> part and described by its <code>description</code> part. A <code>close</code> button with no text or <code>aria-label</code> gets one in the page's language (<em>Luk</em>, <em>Close</em>, <em>Schließen</em>). Escape closes it, unless focus is in a text field outside the panel. Opening leaves focus where it is, since a panel usually opens from a click on the map, unless the panel has an element with <code>autofocus</code>: then that gets focus (a form's first field, say). A panel rendered open doesn't take focus. Closing while focus is inside returns focus to where it was when the panel opened. A closed panel is <code>inert</code>.</p>
 
     <h2 id="api">API</h2>
     <table class="api">
@@ -128,16 +137,26 @@ panel.addEventListener("ruter:panel-toggle", (e) =&gt; {
       <tbody>
       <tr><td><code>header</code></td><td>Title and close button. Stays put.</td></tr>
       <tr><td><code>title</code></td><td>Names the dialog.</td></tr>
+      <tr><td><code>description</code></td><td>Describes the dialog (<code>aria-describedby</code>). Anywhere in it.</td></tr>
       <tr><td><code>close</code></td><td>A button that closes the panel. Any number, anywhere in it.</td></tr>
       <tr><td><code>content</code></td><td>Scrolls.</td></tr>
       <tr><td><code>footer</code></td><td>Actions. Stays put.</td></tr>
       </tbody>
     </table>
     <table class="api">
+      <thead><tr><th>State attribute</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>data-open</code> / <code>data-closed</code></td><td>Open or closed (closing included). Always exactly one.</td></tr>
+      <tr><td><code>data-starting-style</code></td><td>The first frame after it opens: style it as closed, and transitions run from there.</td></tr>
+      <tr><td><code>data-ending-style</code></td><td>While it closes. It stays shown and usable until its transitions end.</td></tr>
+      <tr><td><code>data-swiping</code></td><td>While a bottom sheet is dragged down by its header.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
       <thead><tr><th>Method / property</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
-      <tr><td><code>.open</code></td><td>Read or set the state.</td></tr>
+      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close, after a cancelable <code>ruter:open-change</code> (reason <code>"imperative-action"</code>).</td></tr>
+      <tr><td><code>.open</code></td><td>Read or set the state. Setting it fires no <code>ruter:open-change</code>.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -145,13 +164,16 @@ panel.addEventListener("ruter:panel-toggle", (e) =&gt; {
       <tbody>
       <tr><td><code>--ruter-panel-width</code></td><td><code>22rem</code></td><td>Width beside the map. Set it on a panel to give that panel its own: a length, or a percentage of the map. Capped to fit the map; bottom sheets are full width.</td></tr>
       <tr><td><code>--ruter-panel-height</code></td><td><code>60%</code></td><td>Most of the map a bottom sheet covers before its content scrolls.</td></tr>
+      <tr><td><code>--ruter-panel-swipe-y</code></td><td></td><td>Set by the panel while <code>data-swiping</code>: how far the sheet is dragged down.</td></tr>
       <tr><td><code>--ruter-map-inset</code></td><td><code>0.75rem</code></td><td>Gap to the map's edges, shared with the map controls.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
-      <tr><td><code>ruter:panel-toggle</code></td><td><code>{ open }</code></td></tr>
+      <tr><td><code>ruter:open-change</code></td><td><code>{ open, reason }</code>. Before a change the user or a method asks for; cancelable. <code>reason</code>: <code>"close-press"</code>, <code>"escape-key"</code>, <code>"swipe"</code> or <code>"imperative-action"</code>.</td></tr>
+      <tr><td><code>ruter:open-change-complete</code></td><td><code>{ open }</code>. Once the open or close animation has ended.</td></tr>
+      <tr><td><code>ruter:panel-toggle</code></td><td><code>{ open }</code>. On every change, as it happens, including the app's own.</td></tr>
       </tbody>
     </table>
   </main>

@@ -44,7 +44,12 @@ async function open(page, attrs, zoom) {
     window.__select = []
     window.__click = []
     document.addEventListener("ruter:feature-select", ({ detail }) =>
-      window.__select.push({ id: detail.id, name: detail.properties?.name ?? null, byClick: !!detail.feature && !!detail.lngLat })
+      window.__select.push({
+        id: detail.id,
+        name: detail.properties?.name ?? null,
+        byClick: !!detail.feature && !!detail.lngLat,
+        reason: detail.reason
+      })
     )
     document.addEventListener("ruter:feature-click", ({ detail }) => window.__click.push(detail.properties.name))
   })
@@ -130,11 +135,15 @@ test.describe("interactive", () => {
     expect(await state(page, 1)).toMatchObject({ selected: false })
     expect(await state(page, 2)).toMatchObject({ selected: true })
 
+    // Clicking the selected road again changes nothing, so it selects nothing
+    await click(page, 2)
+    await expect.poll(() => page.evaluate(() => window.__click.length)).toBe(3)
+
     expect(await page.evaluate(() => window.__select)).toEqual([
-      { id: 1, name: "Nice road", byClick: true },
-      { id: 2, name: "Other road", byClick: true }
+      { id: 1, name: "Nice road", byClick: true, reason: "feature-press" },
+      { id: 2, name: "Other road", byClick: true, reason: "feature-press" }
     ])
-    expect(await page.evaluate(() => window.__click)).toEqual(["Nice road", "Other road"])
+    expect(await page.evaluate(() => window.__click)).toEqual(["Nice road", "Other road", "Other road"])
   })
 
   test("below interactive-min-zoom a road takes no hover, cursor or click", async ({ page }) => {
@@ -207,8 +216,27 @@ test.describe("selection from code", () => {
     expect(await state(page, 2)).toMatchObject({ selected: false })
 
     expect(await page.evaluate(() => window.__select)).toEqual([
-      { id: 2, name: null, byClick: false },
-      { id: null, name: null, byClick: false }
+      { id: 2, name: null, byClick: false, reason: "imperative-action" },
+      { id: null, name: null, byClick: false, reason: "imperative-action" }
+    ])
+  })
+
+  test("writing selected fires ruter:feature-select with reason none", async ({ page }) => {
+    await open(page, "")
+    const roads = page.locator("ruter-taxonomy-layer")
+
+    await roads.evaluate((el) => el.setAttribute("selected", "1"))
+    await expect.poll(() => state(page, 1)).toMatchObject({ selected: true })
+    await roads.evaluate((el) => (el.selected = 3))
+    await expect(roads).toHaveAttribute("selected", "3")
+    // .select() of the selected road changes nothing and fires nothing
+    await roads.evaluate((el) => el.select(3))
+    await roads.evaluate((el) => el.removeAttribute("selected"))
+
+    await expect.poll(() => page.evaluate(() => window.__select)).toEqual([
+      { id: 1, name: null, byClick: false, reason: "none" },
+      { id: 3, name: null, byClick: false, reason: "none" },
+      { id: null, name: null, byClick: false, reason: "none" }
     ])
   })
 

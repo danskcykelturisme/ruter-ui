@@ -9,6 +9,7 @@ const LABEL = { da: "Zoom ud", en: "Zoom out", de: "Verkleinern" }
  *
  * Attributes: label (default by lang: "Zoom ud" / "Zoom out")
  * Parts: button, icon (minus)
+ * State: data-disabled while disabled
  */
 export class RuterMapZoomOut extends RuterMapControl {
   mapConnected() {

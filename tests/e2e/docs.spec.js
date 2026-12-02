@@ -13,7 +13,7 @@ const pages = [
 ]
 
 // CSS-only components are never registered
-const CSS_ONLY = ["ruter-map-controls", "ruter-badge", "ruter-button", "ruter-button-group", "ruter-card", "ruter-pills", "ruter-toggle-group", "ruter-select"]
+const CSS_ONLY = ["ruter-map-controls", "ruter-badge", "ruter-button", "ruter-button-group", "ruter-card", "ruter-pills", "ruter-select"]
 
 for (const path of pages) {
   test(`docs: ${path}`, async ({ page, baseURL }) => {

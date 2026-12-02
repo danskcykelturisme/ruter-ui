@@ -21,6 +21,110 @@ API: changing or removing any of them is a major version.
   its icon included, is the app's: put a `<ruter-icon name="chevron-down">` there and rotate it off the
   trigger's `aria-expanded="true"` (and `data-side`, if it should follow a flip). It goes in the next
   major.
+- `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
+  `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
+  means none is on, and only a missing `keys` means all are.
+- `<ruter-dropdown-menu>` follows Base UI's Menu conventions, all additions:
+  - `ruter:open-change` `{ open, reason }` fires before it opens or closes and is cancelable: `preventDefault()`
+    keeps it as it is. `reason` is `trigger-press`, `list-navigation` (arrow keys on the trigger), `item-press`,
+    `escape-key`, `focus-out`, `outside-press`, `imperative-action` (`show()`, `hide()`, `toggle()`) or `none`.
+    The browser's own light dismiss (a click outside, Escape while focus is outside the menu, a click on a trigger
+    that isn't a `<button>`) can't be stopped, so those arrive with `cancelable: false`.
+  - `ruter:open-change-complete` `{ open }` fires once the open or close animation has finished.
+  - An `open` attribute and a settable `.open` property: it reflects the state, and setting it opens or closes the
+    menu without a `ruter:open-change`.
+  - State attributes: `data-open` / `data-closed`, `data-starting-style` /
+    `data-ending-style` on the content; `data-popup-open` and `data-disabled` on the trigger; `data-highlighted`
+    (mirroring focus) and `data-disabled` on items. `data-state` and `aria-expanded` stay as they were.
+  - The theme fades the content in and out (0.12s; none with reduced motion) and tints the `data-highlighted` item.
+    The popover closes at once and stays on screen through `display` / `overlay` `allow-discrete` transitions, so
+    an app's own exit animation on `[data-ending-style]` needs those too.
+  - Typeahead: typing moves to the next enabled item whose text (or `data-label`) starts with what was typed.
+  - `data-close-on-click="false"` on an item keeps the menu open when it's chosen.
+  - When no item is a link it's an ARIA menu: the content gets `role="menu"`, items `role="menuitem"`, separators
+    `role="separator"` (unless they have a role) and the trigger `aria-haspopup="menu"`. With links it stays a
+    disclosure, as before.
+  - `placement` is deprecated in favour of `align`; it keeps working.
+  - Arrow keys in a nested menu no longer also move focus in the menu around it.
+- `<ruter-panel>` (and `RuterPopup`, for the popovers to come) follows Base UI's popup conventions.
+  Additions only; `ruter:panel-toggle`, `open`, the parts and the methods work as before.
+  - `ruter:open-change { open, reason }` fires before a change the user or a method asks for, and is
+    cancelable: `preventDefault()` keeps the panel as it is. `reason` is `close-press`, `escape-key`,
+    `swipe` or `imperative-action` (`show()`, `hide()`, `toggle()`). Setting `open` yourself fires none.
+  - `ruter:open-change-complete { open }` fires once the open or close animation has ended.
+  - State attributes: `data-open` / `data-closed`, `data-starting-style` for the first frame open, and
+    `data-ending-style` while it closes. Closing now keeps the panel shown and usable until its
+    transitions end (at once with `prefers-reduced-motion: reduce`), then makes it inert; opening
+    again mid-close cancels the close. The theme's slide-in uses them, so closing slides out too.
+  - Opening by a method or the user focuses the panel's `[autofocus]` element, if it has one; otherwise
+    focus stays where it is, as before.
+  - A `description` part describes the dialog (`aria-describedby`).
+  - On phones, drag the bottom sheet down by its header to close it: past 30% of its height, or a
+    flick. `data-swiping` and `--ruter-panel-swipe-y` are set while it's dragged; the header gets
+    `touch-action: none`, and the content scrolls as before.
+- Map controls: state attributes on every control with a button, as Base UI's: `data-disabled` while its button is
+  disabled, and `data-pressed` on a toggle while it is on (globe, terrain, fullscreen, geolocate while locating, active
+  or background, `<ruter-map-button pressed="true">`). `data-state` stays as it was.
+- `<ruter-map-globe>`, `<ruter-map-terrain>`, `<ruter-map-fullscreen>`: a Toggle API, as Base UI's. A reflected
+  `pressed` is the state: written in the markup it sets how the control starts (`<ruter-map-globe pressed>` starts as a
+  globe once the style has loaded, `<ruter-map-terrain pressed>` with terrain on), set from code it applies at once,
+  and it follows every change (the button, `.toggle()`, the app's own `map.setTerrain()`, Escape). Before a click or
+  `.toggle()` changes it, the control fires `ruter:pressed-change { pressed, reason }`, cancelable, with `reason`
+  `"trigger-press"` or `"imperative-action"`; setting `pressed` fires nothing. `<ruter-map-terrain>` gains `.toggle()`.
+  Since browsers grant real full screen only in answer to a user gesture, `<ruter-map-fullscreen pressed>` in the
+  markup starts with the map covering the window (`data-fullscreen="pseudo"`) instead of asking and being refused;
+  set later, it asks and falls back to pseudo. `ruter:map-fullscreen-change` fires as before.
+- `<ruter-map-geolocate>`: `ruter:pressed-change { pressed, reason }`, cancelable, before a click or `.trigger()` turns
+  it on or off. Following the position again (background to active) stays pressed and fires none. There is no
+  `pressed` attribute: its state is more than on and off, and asking for the position without a click is what
+  browsers discourage.
+- `<ruter-map-attribution>`: `data-open` / `data-closed`, a cancelable `ruter:open-change { open, reason: "trigger-press" }`
+  before its button opens or shuts it, and `ruter:open-change-complete { open }` after every change. Setting `open`
+  fires no `ruter:open-change`. `data-state="open|closed"` stays, but is superseded by `data-open` / `data-closed`.
+- `<ruter-map>`: `ruter:map-lock-change` carries a `reason`: `"trigger-press"` for the lock button, `"outside-press"` for
+  a click or tap on the locked map around it, `"imperative-action"` for `.lock()` / `.unlock()`. The lock button also
+  has `data-pressed` while the map is active, mirroring `aria-pressed`.
+- `<ruter-map-button panel="id">` is a detached trigger, as Base UI's: when `panel` names a `<ruter-panel>` (any
+  element with `show()`, `hide()`, `toggle()` and `open`), a click toggles it, unless a `click` listener calls
+  `preventDefault()`, and `expanded` follows the panel however it opens or shuts (`ruter:panel-toggle`, and
+  `ruter:open-change-complete` where a panel fires it). Several buttons may name one panel. The button has
+  `data-popup-open` while `expanded="true"`. Setting `expanded` yourself still works.
+- `<ruter-accordion>`, in line with Base UI's Accordion: items carry `data-open` or `data-closed`,
+  `data-starting-style` on the first frame of opening and `data-ending-style` while closing; triggers carry
+  `data-panel-open`. `ruter:open-change { open, reason, item }` fires before a user opens or closes an item
+  and is cancelable: `reason` is `trigger-press` (a click, Enter or Space on the trigger) or `hash` (a link to
+  the item). Without `multiple`, opening an item that closes the open one fires an event for each, and
+  cancelling either cancels both. It isn't fired when the app sets `open` itself.
+  `ruter:open-change-complete { open, item }` follows once the slide has finished. `ruter:accordion-toggle`
+  is unchanged.
+- `<ruter-accordion disabled>` stops the user opening or closing any item; `disabled` on one `<details>`
+  does it for that item. Disabled triggers get `data-disabled` and `aria-disabled="true"` and stay focusable;
+  items and the accordion get `data-disabled`. The theme greys a disabled trigger.
+- `<ruter-accordion>`: a heading inside the trigger is the new `header` part (Base UI's `Accordion.Header`),
+  styled as the trigger's own text. It stays a heading in Chromium's accessibility tree, inside the disclosure.
+- `<ruter-legend toggle>`, in line with Base UI's ToggleGroup: the list is a `role="group"` named by the heading
+  (an unheaded list gets `aria-label`), and only one toggle is in the tab order; the arrow keys move between
+  toggles, Home and End jump to the ends, and focus loops unless `loop-focus="false"`.
+  `ruter:value-change { value, reason: "trigger-press" }` fires before a press applies, with the keys that would
+  be on, and is cancelable; `ruter:legend-change` is unchanged. Toggles that are on and their items carry
+  `data-pressed`; the legend carries `data-orientation`. Toggle items get `role="none"`.
+- `<ruter-taxonomy-layer>`: `ruter:feature-select` has a `reason`: `feature-press` for a click,
+  `imperative-action` for `.select()` / `.clearSelection()`, `none` when the app writes `selected`. Clicking the
+  road that is already selected no longer leaves its click details behind for the next selection made in code.
+- `<ruter-toggle-group>` is now a registered element with optional behaviour after Base UI's
+  ToggleGroup. When every item is a `<button>` outside a form it presses them: one at a time
+  (pressing the pressed one unpresses it, leaving none) or, with `multiple`, independently. New
+  attributes `value` (the pressed items' values, space-separated; reflects, and `.value` is the array),
+  `multiple`, `orientation` (`horizontal` | `vertical`, which also lays the track out in a column),
+  `disabled` and `loop-focus` (`"false"` stops the arrow keys at the ends). Without `value`, the
+  items' `aria-pressed="true"` is the initial value. A press fires the new cancelable
+  `ruter:value-change { value, reason: "trigger-press" }` before it applies; writing `value` or an
+  item's `aria-pressed` applies without it, so apps that flip `aria-pressed` themselves keep working.
+  New state attributes: `data-pressed` and `data-disabled` on items; `data-orientation`,
+  `data-multiple` and `data-disabled` on the root, which also gets `role="group"` unless it has a
+  role. One item is in the tab order and the arrow keys, Home and End move focus. Groups of links,
+  radios or forms are left as they were: CSS only. Flipping `aria-pressed` in app code for a group
+  of toggle buttons is now unnecessary (deprecated in the docs, still supported).
 
 ## 0.10.0
 

@@ -49,7 +49,7 @@ roads.filter = null // every road again</code></pre>
 
     <h2 id="selection">Hover and selection</h2>
     <p>With <code>interactive</code>, hovering a road highlights it and clicking selects it, with a pointer cursor, from zoom <code>interactive-min-zoom</code> (10) up: below that roads are too thin to aim at. The highlight is a solid line over a soft glow (<code>--ruter-map-highlight</code>, <code>--ruter-map-highlight-glow</code> and their <code>-width</code>s), drawn from MapLibre feature-state <code>hover</code> and <code>selected</code>. Every road has a 16px invisible hit area, with or without <code>interactive</code>.</p>
-    <p><code>selected</code> holds the selected road's feature id and reflects clicks, so a server can render a deep link selected. <code>.select(id)</code> and <code>.clearSelection()</code> do it from code. Neither moves the map. Each change after the first render fires <code>ruter:feature-select</code>; <code>feature</code>, <code>properties</code> and <code>lngLat</code> are set only when a click made it.</p>
+    <p><code>selected</code> holds the selected road's feature id and reflects clicks, so a server can render a deep link selected. <code>.select(id)</code> and <code>.clearSelection()</code> do it from code. Neither moves the map. Each change after the first render fires <code>ruter:feature-select</code>; <code>feature</code>, <code>properties</code> and <code>lngLat</code> are set only when a click made it, and <code>reason</code> says what made it: <code>feature-press</code> (a click), <code>imperative-action</code> (<code>.select()</code> or <code>.clearSelection()</code>) or <code>none</code> (the app wrote <code>selected</code>).</p>
     <pre class="docs-snippet"><code>&lt;ruter-taxonomy-layer interactive selected="123" tiles="…"&gt;&lt;/ruter-taxonomy-layer&gt;
 
 roads.addEventListener("ruter:feature-select", (e) =&gt; {
@@ -88,7 +88,7 @@ panel.addEventListener("ruter:panel-toggle", (e) =&gt; e.detail.open || roads.cl
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
       <tr><td><code>ruter:feature-click</code></td><td><code>{ feature, properties, lngLat, source }</code></td></tr>
-      <tr><td><code>ruter:feature-select</code></td><td><code>{ id, feature, properties, lngLat, source }</code>; <code>id</code> is <code>null</code> when cleared</td></tr>
+      <tr><td><code>ruter:feature-select</code></td><td><code>{ id, feature, properties, lngLat, source, reason }</code>; <code>id</code> is <code>null</code> when cleared. <code>reason</code>: <code>feature-press</code>, <code>imperative-action</code> or <code>none</code>. Not cancelable.</td></tr>
       </tbody>
     </table>
     <p>Colours default to <code>taxonomy.json</code>; override one with <code>--ruter-suitability-&lt;key&gt;</code>. The highlight reads <code>--ruter-map-highlight</code> (<code>#3b82f6</code>), <code>--ruter-map-highlight-width</code> (4), <code>--ruter-map-highlight-glow</code> (<code>#93c5fd</code> at 50%) and <code>--ruter-map-highlight-glow-width</code> (12).</p>
