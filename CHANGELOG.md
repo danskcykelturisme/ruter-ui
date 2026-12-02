@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.11.0
 
 - `<ruter-dropdown-menu>`: the content can open from any side of the trigger, with any alignment,
   using Base UI's Menu.Positioner names. `side` is `top`, `right`, `bottom` (default), `left`,
