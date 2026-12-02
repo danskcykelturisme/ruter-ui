@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.13.0
 
 - `<ruter-panel>`: the bottom sheet moves like a physical sheet. Let go, it carries on at the finger's
   speed on a spring (critically damped, Apple's sheet response) instead of a fixed 0.3s transition, so

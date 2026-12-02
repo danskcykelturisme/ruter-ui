@@ -407,7 +407,7 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 
 ### Releases and vendoring
 
-Pushing a tag that matches `package.json`'s version (e.g. `v0.12.1`) runs `.github/workflows/release.yml`,
+Pushing a tag that matches `package.json`'s version (e.g. `v0.13.0`) runs `.github/workflows/release.yml`,
 which builds `dist/` and attaches it to a GitHub release as `ruter-ui-<version>.tgz`.
 
 `npm run release` does the whole thing. Changes land with a note under `## Unreleased` in
