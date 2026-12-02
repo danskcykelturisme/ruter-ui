@@ -104,6 +104,10 @@ const TYPEAHEAD_MS = 500
  */
 export class RuterDropdownMenu extends HTMLElement {
   #trigger = null
+  // The box the content is placed against: the trigger's, but taken from a
+  // <ruter-button> around it when there is one, since the button inside
+  // shrinks while pressed and the content would shrink and slide with it.
+  #anchor = null
   #content = null
   #uid = `ruter-dropdown-menu-${++counter}`
   #native = false
@@ -168,6 +172,8 @@ export class RuterDropdownMenu extends HTMLElement {
       if (!this.#trigger.hasAttribute("tabindex")) this.#trigger.tabIndex = 0
     }
     this.#trigger.setAttribute("aria-controls", this.#content.id)
+    const wrapper = this.#trigger.parentElement
+    this.#anchor = wrapper?.localName === "ruter-button" && wrapper !== this ? wrapper : this.#trigger
     this.#setState(this.open)
 
     this.#applyOffsets()
@@ -182,7 +188,7 @@ export class RuterDropdownMenu extends HTMLElement {
 
     if (anchorSupported) {
       const anchor = `--${this.#uid}`
-      this.#trigger.style.setProperty("anchor-name", anchor)
+      this.#anchor.style.setProperty("anchor-name", anchor)
       this.#content.style.setProperty("position-anchor", anchor)
     }
 
@@ -601,7 +607,7 @@ export class RuterDropdownMenu extends HTMLElement {
   // The side and alignment the content is actually on, read off where it is,
   // since anchor positioning doesn't say which of its fallbacks it used.
   #measure() {
-    const t = this.#trigger.getBoundingClientRect()
+    const t = this.#anchor.getBoundingClientRect()
     const c = this.#content.getBoundingClientRect()
     const style = getComputedStyle(this.#content)
     const rtl = style.direction === "rtl"
@@ -639,7 +645,7 @@ export class RuterDropdownMenu extends HTMLElement {
     const rtl = style.direction === "rtl"
     const sideOffset = parseFloat(style.getPropertyValue(OFFSETS["side-offset"])) || 0
     const alignOffset = parseFloat(style.getPropertyValue(OFFSETS["align-offset"])) || 0
-    const t = this.#trigger.getBoundingClientRect()
+    const t = this.#anchor.getBoundingClientRect()
     const w = content.offsetWidth
     const h = content.offsetHeight
     const vw = document.documentElement.clientWidth

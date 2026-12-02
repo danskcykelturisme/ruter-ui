@@ -4,6 +4,13 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-dropdown-menu>`: the open menu no longer shrinks and slides a few pixels with a `<ruter-button>`
+  trigger while it's pressed and springs back (the press scale from 0.13.0). The content is now placed
+  against the `<ruter-button>` around the trigger, whose box doesn't scale. Menus whose trigger isn't
+  in a `<ruter-button>` are placed as before.
+
 ## 0.13.0
 
 - `<ruter-panel>`: the bottom sheet moves like a physical sheet. Let go, it carries on at the finger's
