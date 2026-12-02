@@ -6,18 +6,21 @@ API: changing or removing any of them is a major version.
 
 ## Unreleased
 
-- `<ruter-dropdown-menu>`: `side` and `align` place the content, as Base UI's Menu does. `side` is
-  `bottom` (default), `top`, `left`, `right`, `inline-start` or `inline-end`; `align` is `start`
-  (default), `center` or `end` along it. The 6px gap is on the side facing the trigger, and the
-  content flips to the opposite side (then the other alignment) when it would overflow. The JS
-  fallback for browsers without anchor positioning does the same, flip included, and is now tested.
-  A menu along the bottom of a map is `side="top" align="center"`, with no app CSS.
+- `<ruter-dropdown-menu>`: the content can open from any side of the trigger, with any alignment,
+  using Base UI's Menu.Positioner names. `side` is `top`, `right`, `bottom` (default), `left`,
+  `inline-start` or `inline-end`; `align` is `start` (default), `center` or `end`; `side-offset` and
+  `align-offset` take pixels (the gap stays 6px by default). The content still flips to the other side,
+  or the other alignment, when it would overflow, and the script fallback for browsers without CSS
+  anchor positioning handles every combination. Defaults are unchanged, so existing menus don't move.
+  `placement` still works as the old name for `align`, used when `align` is absent. The element also
+  has `side` and `align` properties.
 - `<ruter-dropdown-menu>`: `data-side` and `data-align` on the menu and its content say where the
-  content actually opened, after any flip, so app CSS can follow it.
-- Deprecated, still working: `placement` on `<ruter-dropdown-menu>` (`placement="end"` is
-  `align="end"`), and the `chevron` part. What's in the trigger, its icon included, is the app's:
-  put a `<ruter-icon name="chevron-down">` there and rotate it off the trigger's
-  `aria-expanded="true"` (and `data-side`, if it should follow a flip). Both go in the next major.
+  content last opened, after any flip, as Base UI's do (`side` and `align` until it first opens), so
+  app CSS can follow it. They're set before the first paint.
+- Deprecated, still working: the `chevron` part of `<ruter-dropdown-menu>`. What's in the trigger,
+  its icon included, is the app's: put a `<ruter-icon name="chevron-down">` there and rotate it off the
+  trigger's `aria-expanded="true"` (and `data-side`, if it should follow a flip). It goes in the next
+  major.
 
 ## 0.10.0
 

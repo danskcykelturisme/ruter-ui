@@ -49,7 +49,7 @@ Prototype.
 | `<ruter-button>` | `size`, `variant`, `color`, `shape` (`rounded` \| `pill`), `square`, `inset` (CSS only) | native `click` / form submit |
 | `<ruter-button-group>` | `orientation` (`horizontal` \| `vertical`) (CSS only) | none |
 | `<ruter-icon>` | `name`, `label`, `size` | none |
-| `<ruter-dropdown-menu>` | `size`, `side` (`bottom` \| `top` \| `left` \| `right` \| `inline-start` \| `inline-end`), `align` (`start` \| `center` \| `end`); `placement` (deprecated) | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
+| `<ruter-dropdown-menu>` | `size`, `side`, `align`, `side-offset`, `align-offset` | `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select` |
 | `<ruter-pills>` | `size`, `variant` (CSS only) | none |
 | `<ruter-toggle-group>` | `size` (CSS only) | none |
 | `<ruter-select>` | `size`, `variant`, `shape` (CSS only) | native `change` |
@@ -169,7 +169,6 @@ and most of it works before (or without) JavaScript.
 
 <!-- A popover dropdown menu, positioned with CSS anchor positioning (JS fallback for older browsers) -->
 <!-- The trigger is any element marked data-part="trigger", styled however you like: here a ghost <ruter-button>. -->
-<!-- side and align place the content (default below, at the start edge); it flips when it would overflow. -->
 <ruter-dropdown-menu>
   <ruter-button variant="ghost">
     <button type="button" data-part="trigger">Ruter <ruter-icon data-part="icon" name="chevron-down"></ruter-icon></button>
@@ -257,10 +256,9 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   `off|locating|active|background|error|unavailable` (geolocate), `on|off` (fullscreen), `on|off|unavailable`
   (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons; `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key`
   (legend); `data-state="targeted"` on an accordion item just linked to; `data-state="open|closed"`, and
-  `data-side` / `data-align` (where the content opened, after any flip, also on its `content`), on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
+  `data-side` / `data-align` (where the content last opened, after any flip, also on its `content`), on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` / `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
-- **Side:** `side="start|end"` on `<ruter-panel>`; `side="bottom|top|left|right|inline-start|inline-end"` and
-  `align="start|center|end"` on `<ruter-dropdown-menu>` (`placement="end"`, deprecated, is `align="end"`)
+- **Side:** `side="start|end"` on `<ruter-panel>`
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
   `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,

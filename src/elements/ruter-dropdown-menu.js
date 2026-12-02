@@ -2,9 +2,10 @@ let counter = 0
 
 const anchorSupported = typeof CSS !== "undefined" && CSS.supports?.("anchor-name: --ruter")
 
-const SIDES = ["bottom", "top", "left", "right", "inline-start", "inline-end"]
+const SIDES = ["top", "right", "bottom", "left", "inline-start", "inline-end"]
 const ALIGNS = ["start", "center", "end"]
 const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" }
+const OFFSETS = { "side-offset": "--_ruter-dropdown-menu-side-offset", "align-offset": "--_ruter-dropdown-menu-align-offset" }
 
 /**
  * <ruter-dropdown-menu> — a trigger that opens a list of links or actions: navigation
@@ -39,20 +40,23 @@ const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" }
  * while open, rotate it off the trigger's aria-expanded="true" (and the menu's
  * data-side, if it should follow a flip). The `chevron` part is deprecated.
  *
- * Attributes
- *   side        bottom | top | left | right | inline-start | inline-end
- *               which side of the trigger the content opens on (default bottom)
- *   align       start | center | end   where along that side (default start)
- *   size        sm | md | lg  the items' height (size the trigger on its own element)
- *   placement   deprecated: placement="end" is align="end"
+ * Attributes (positioning as Base UI's Menu.Positioner)
+ *   side          top | right | bottom | left | inline-start | inline-end
+ *                 the trigger's edge the content opens from (default bottom)
+ *   align         start | center | end   where along that edge (default start)
+ *   side-offset   px between the trigger and the content (default 6, the theme's)
+ *   align-offset  px to shift the content along the edge, away from its aligned edge
+ *   placement     start | end   old name for align, used when align is absent
+ *   size          sm | md | lg  the items' height (size the trigger on its own element)
  *
- * The content flips to the opposite side (and alignment) when it would overflow.
+ *   The content flips to the other side, or the other alignment, when it would
+ *   overflow the viewport.
  *
  * State
  *   data-state="open|closed" on <ruter-dropdown-menu>; aria-expanded on the trigger.
  *   data-side and data-align on <ruter-dropdown-menu> and the content: the side and
  *   alignment the content actually opened with, after any flip (side and align
- *   until it first opens).
+ *   until it first opens), as Base UI's.
  *
  * Keyboard
  *   ArrowDown / ArrowUp on the trigger opens the content at the first / last item.
@@ -73,27 +77,7 @@ export class RuterDropdownMenu extends HTMLElement {
   #openAtPointerDown = null
   #reposition = () => this.#place()
 
-  static observedAttributes = ["side", "align", "placement"]
-
-  /** The side asked for (the side attribute, or bottom). data-side has the one it opened on. */
-  get side() {
-    const side = this.getAttribute("side")
-    return SIDES.includes(side) ? side : "bottom"
-  }
-
-  set side(value) {
-    this.setAttribute("side", value)
-  }
-
-  /** The alignment asked for (align, or end for the deprecated placement="end", or start). */
-  get align() {
-    const align = this.getAttribute("align") ?? (this.getAttribute("placement") === "end" ? "end" : null)
-    return ALIGNS.includes(align) ? align : "start"
-  }
-
-  set align(value) {
-    this.setAttribute("align", value)
-  }
+  static observedAttributes = ["side", "align", "placement", "side-offset", "align-offset"]
 
   get trigger() {
     return this.#trigger
@@ -130,6 +114,8 @@ export class RuterDropdownMenu extends HTMLElement {
     }
     this.#trigger.setAttribute("aria-controls", this.#content.id)
     this.#setState(false)
+
+    this.#applyOffsets()
     this.#setPlacement(this.side, this.align)
 
     if (anchorSupported) {
@@ -160,8 +146,28 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#stopTracking()
   }
 
-  attributeChangedCallback() {
-    if (this.#content) this.#place()
+  attributeChangedCallback(name) {
+    if (!this.#content) return
+    if (name in OFFSETS) this.#applyOffsets()
+    this.#place()
+  }
+
+  get side() {
+    const side = this.getAttribute("side")
+    return SIDES.includes(side) ? side : "bottom"
+  }
+
+  set side(value) {
+    this.setAttribute("side", value)
+  }
+
+  get align() {
+    const align = this.getAttribute("align") ?? this.getAttribute("placement")
+    return ALIGNS.includes(align) ? align : "start"
+  }
+
+  set align(value) {
+    this.setAttribute("align", value)
   }
 
   show() {
@@ -283,8 +289,18 @@ export class RuterDropdownMenu extends HTMLElement {
     if (this.open && event.relatedTarget && !this.contains(event.relatedTarget)) this.hide()
   }
 
-  // While open, follow the trigger: place the content where CSS anchor positioning
-  // isn't supported, and keep data-side / data-align on whichever side it ended up.
+  // The theme places the content with margins from these; unset, its defaults apply.
+  #applyOffsets() {
+    for (const [attribute, property] of Object.entries(OFFSETS)) {
+      const value = parseFloat(this.getAttribute(attribute))
+      if (Number.isFinite(value)) this.#content.style.setProperty(property, `${value}px`)
+      else this.#content.style.removeProperty(property)
+    }
+  }
+
+  // While open, follow the trigger: place the content in script where CSS anchor
+  // positioning isn't supported, and keep data-side / data-align on whichever
+  // side and alignment it ended up with.
   #startTracking() {
     this.#place()
     addEventListener("scroll", this.#reposition, { passive: true, capture: true })
@@ -298,12 +314,8 @@ export class RuterDropdownMenu extends HTMLElement {
 
   #place() {
     if (!this.open) return this.#setPlacement(this.side, this.align)
-    if (!anchorSupported) this.#placeFallback()
+    this.#placeFallback()
     this.#setPlacement(...this.#measure())
-  }
-
-  #rtl() {
-    return getComputedStyle(this).direction === "rtl"
   }
 
   // The side and alignment the content is actually on, read off where it is,
@@ -311,7 +323,9 @@ export class RuterDropdownMenu extends HTMLElement {
   #measure() {
     const t = this.#trigger.getBoundingClientRect()
     const c = this.#content.getBoundingClientRect()
-    const rtl = this.#rtl()
+    const style = getComputedStyle(this.#content)
+    const rtl = style.direction === "rtl"
+    const offset = parseFloat(style.getPropertyValue(OFFSETS["align-offset"])) || 0
     let side
     if (c.top >= t.bottom - 1) side = "bottom"
     else if (c.bottom <= t.top + 1) side = "top"
@@ -324,66 +338,69 @@ export class RuterDropdownMenu extends HTMLElement {
       side = (side === "left") !== rtl ? "inline-start" : "inline-end"
     }
 
-    const near = (a, b) => Math.abs(a - b) < 1
-    const across = side === "top" || side === "bottom"
-    const fits = across
-      ? {
-          start: near(rtl ? c.right : c.left, rtl ? t.right : t.left),
-          center: near(c.left + c.width / 2, t.left + t.width / 2),
-          end: near(rtl ? c.left : c.right, rtl ? t.left : t.right)
-        }
-      : {
-          start: near(c.top, t.top),
-          center: near(c.top + c.height / 2, t.top + t.height / 2),
-          end: near(c.bottom, t.bottom)
-        }
+    // Each physical edge as [content, trigger]; align-offset moves the content
+    // away from the edge it's aligned to, so inward from either one.
+    const near = ([a, b]) => Math.abs(a - b) < 1
+    const vertical = side === "top" || side === "bottom"
+    const edges = vertical
+      ? { left: [c.left, t.left + offset], right: [c.right, t.right - offset], middle: [c.left + c.width / 2, t.left + t.width / 2] }
+      : { left: [c.top, t.top + offset], right: [c.bottom, t.bottom - offset], middle: [c.top + c.height / 2, t.top + t.height / 2] }
+    const first = vertical && rtl ? "right" : "left"
+    const last = first === "left" ? "right" : "left"
+    const fits = { start: near(edges[first]), center: near(edges.middle), end: near(edges[last]) }
     const align = fits[this.align] ? this.align : (ALIGNS.find((a) => fits[a]) ?? this.align)
     return [side, align]
   }
 
-  // Browsers without CSS anchor positioning: place the content from the trigger's
-  // rect, flipping to the opposite side when it doesn't fit and that side has more
-  // room. The theme's margin on the side facing the trigger stays the gap.
   #placeFallback() {
-    const t = this.#trigger.getBoundingClientRect()
+    if (anchorSupported || !this.open) return
     const content = this.#content
-    const style = content.style
-    style.inset = "auto"
-    style.margin = ""
-    const rtl = this.#rtl()
+    const style = getComputedStyle(content)
+    const rtl = style.direction === "rtl"
+    const sideOffset = parseFloat(style.getPropertyValue(OFFSETS["side-offset"])) || 0
+    const alignOffset = parseFloat(style.getPropertyValue(OFFSETS["align-offset"])) || 0
+    const t = this.#trigger.getBoundingClientRect()
+    const w = content.offsetWidth
+    const h = content.offsetHeight
     const vw = document.documentElement.clientWidth
     const vh = document.documentElement.clientHeight
-    const cs = getComputedStyle(content)
-    const margin = ["Top", "Right", "Bottom", "Left"].map((edge) => cs[`margin${edge}`])
 
     let side = this.side
     if (side === "inline-start") side = rtl ? "right" : "left"
     if (side === "inline-end") side = rtl ? "left" : "right"
+    const fits = {
+      top: t.top - sideOffset - h >= 0,
+      bottom: t.bottom + sideOffset + h <= vh,
+      left: t.left - sideOffset - w >= 0,
+      right: t.right + sideOffset + w <= vw
+    }
+    if (!fits[side] && fits[OPPOSITE[side]]) side = OPPOSITE[side]
+
+    // Along the edge, physically: start is the trigger's left or top edge.
+    const along = (start, size, own, align) =>
+      align === "center" ? start + (size - own) / 2 : align === "start" ? start + alignOffset : start + size - own - alignOffset
+    const flip = { start: "end", end: "start", center: "center" }
     const vertical = side === "top" || side === "bottom"
-    const room = { top: t.top, bottom: vh - t.bottom, left: t.left, right: vw - t.right }
-    const size = vertical
-      ? content.offsetHeight + parseFloat(margin[0]) + parseFloat(margin[2])
-      : content.offsetWidth + parseFloat(margin[1]) + parseFloat(margin[3])
-    if (size > room[side] && room[OPPOSITE[side]] > room[side]) {
-      side = OPPOSITE[side]
-      const [top, right, bottom, left] = margin
-      style.margin = vertical ? `${bottom} ${right} ${top} ${left}` : `${top} ${left} ${bottom} ${right}`
+    const align = vertical && rtl ? flip[this.align] : this.align
+    // Flip the alignment too when it would overflow and the other one doesn't.
+    const place = (start, size, own, room) => {
+      const placed = along(start, size, own, align)
+      if (placed >= 0 && placed + own <= room) return placed
+      const flipped = along(start, size, own, flip[align])
+      return flipped >= 0 && flipped + own <= room ? flipped : placed
     }
-
-    if (side === "bottom") style.top = `${t.bottom}px`
-    else if (side === "top") style.bottom = `${vh - t.top}px`
-    else if (side === "right") style.left = `${t.right}px`
-    else style.right = `${vw - t.left}px`
-
-    const align = this.align
+    let x, y
     if (vertical) {
-      if (align === "center") style.left = `${t.left + (t.width - content.offsetWidth) / 2}px`
-      else if ((align === "start") !== rtl) style.left = `${t.left}px`
-      else style.right = `${vw - t.right}px`
+      y = side === "bottom" ? t.bottom + sideOffset : t.top - sideOffset - h
+      x = place(t.left, t.width, w, vw)
     } else {
-      if (align === "center") style.top = `${t.top + (t.height - content.offsetHeight) / 2}px`
-      else if (align === "start") style.top = `${t.top}px`
-      else style.bottom = `${vh - t.bottom}px`
+      x = side === "right" ? t.right + sideOffset : t.left - sideOffset - w
+      y = place(t.top, t.height, h, vh)
     }
+
+    content.style.inset = "auto"
+    content.style.margin = "0"
+    content.style.left = `${Math.max(0, Math.min(x, vw - w))}px`
+    content.style.top = `${Math.max(0, Math.min(y, vh - h))}px`
   }
 }
