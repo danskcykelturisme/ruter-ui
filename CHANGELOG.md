@@ -46,6 +46,14 @@ API: changing or removing any of them is a major version.
 - Theme: the map's attribution (open) and scale bar have a frosted backing (`backdrop-filter: blur`), so the map
   doesn't run into their small text; with `prefers-reduced-transparency: reduce` the backing is solid.
 
+## 0.12.1
+
+- `<ruter-dropdown-menu>`: `align="end"` or `align="center"` no longer right-aligns or centres the text in
+  the content. `align` is also HTML's old presentational attribute, so browsers turned it into `text-align`
+  on the menu, which its content inherited; items kept `text-align: start`, but headings, paragraphs and
+  wrapped labels followed the alignment (since 0.11.0, when `align` replaced `placement`). The menu now
+  inherits `text-align` from where it sits, as any element does.
+
 ## 0.12.0
 
 - Icons: `settings-2` (two sliders, for a filter or settings button).

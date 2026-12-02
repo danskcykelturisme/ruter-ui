@@ -331,8 +331,13 @@
     pointer-events: none;
   }
 
+  /* align="end|center" is also the legacy HTML presentational attribute,
+     which browsers map to text-align on the element. The menu's content
+     inherits from it, so the text inside would follow where the content is
+     placed. Inherit as any element does (an author rule beats the hint). */
   ruter-dropdown-menu {
     display: inline-block;
+    text-align: inherit;
   }
 
   /* The theme draws the chevron on the host, over the select */
