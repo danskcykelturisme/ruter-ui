@@ -17,6 +17,28 @@ API: changing or removing any of them is a major version.
 - `<ruter-legend toggle>`: toggling the last item that is on off leaves every item off, as
   `ruter:legend-change` already said (`keys: []`); it used to turn them all back on. `keys=""` now
   means none is on, and only a missing `keys` means all are.
+- `<ruter-dropdown-menu>` follows Base UI's Menu conventions, all additions:
+  - `ruter:open-change` `{ open, reason }` fires before it opens or closes and is cancelable: `preventDefault()`
+    keeps it as it is. `reason` is `trigger-press`, `list-navigation` (arrow keys on the trigger), `item-press`,
+    `escape-key`, `focus-out`, `outside-press`, `imperative-action` (`show()`, `hide()`, `toggle()`) or `none`.
+    The browser's own light dismiss (a click outside, Escape while focus is outside the menu, a click on a trigger
+    that isn't a `<button>`) can't be stopped, so those arrive with `cancelable: false`.
+  - `ruter:open-change-complete` `{ open }` fires once the open or close animation has finished.
+  - An `open` attribute and a settable `.open` property: it reflects the state, and setting it opens or closes the
+    menu without a `ruter:open-change`.
+  - State attributes: `data-open` / `data-closed`, `data-side` / `data-align`, `data-starting-style` /
+    `data-ending-style` on the content; `data-popup-open` and `data-disabled` on the trigger; `data-highlighted`
+    (mirroring focus) and `data-disabled` on items. `data-state` and `aria-expanded` stay as they were.
+  - The theme fades the content in and out (0.12s; none with reduced motion) and tints the `data-highlighted` item.
+    The popover closes at once and stays on screen through `display` / `overlay` `allow-discrete` transitions, so
+    an app's own exit animation on `[data-ending-style]` needs those too.
+  - Typeahead: typing moves to the next enabled item whose text (or `data-label`) starts with what was typed.
+  - `data-close-on-click="false"` on an item keeps the menu open when it's chosen.
+  - When no item is a link it's an ARIA menu: the content gets `role="menu"`, items `role="menuitem"`, separators
+    `role="separator"` (unless they have a role) and the trigger `aria-haspopup="menu"`. With links it stays a
+    disclosure, as before.
+  - `placement` is deprecated in favour of `align`; it keeps working.
+  - Arrow keys in a nested menu no longer also move focus in the menu around it.
 
 ## 0.10.0
 

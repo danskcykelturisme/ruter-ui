@@ -6,6 +6,8 @@ const SIDES = ["top", "right", "bottom", "left", "inline-start", "inline-end"]
 const ALIGNS = ["start", "center", "end"]
 const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" }
 const OFFSETS = { "side-offset": "--_ruter-dropdown-menu-side-offset", "align-offset": "--_ruter-dropdown-menu-align-offset" }
+const DISABLED = ":disabled, [aria-disabled=true]"
+const TYPEAHEAD_MS = 500
 
 /**
  * <ruter-dropdown-menu> — a trigger that opens a list of links or actions: navigation
@@ -36,28 +38,60 @@ const OFFSETS = { "side-offset": "--_ruter-dropdown-menu-side-offset", "align-of
  *   Any other element gets role="button" and tabindex="0" unless it has its own,
  *   and opens on click, Enter or Space. aria-disabled="true" disables either.
  *
+ * Menu or navigation
+ *   With links among the items it stays a disclosure (a button and a list of
+ *   links, as APG's disclosure navigation): no menu roles. When no item is a
+ *   link (all actions), it is an ARIA menu: the content gets role="menu", items
+ *   role="menuitem", separators role="separator" (each unless it has a role of
+ *   its own) and the trigger aria-haspopup="menu".
+ *
  * Attributes (positioning as Base UI's Menu.Positioner)
+ *   open          reflects whether it's open; set or remove it (or .open) to open
+ *                 or close it without a ruter:open-change event
  *   side          top | right | bottom | left | inline-start | inline-end
  *                 the trigger's edge the content opens from (default bottom)
  *   align         start | center | end   where along that edge (default start)
  *   side-offset   px between the trigger and the content (default 6, the theme's)
  *   align-offset  px to shift the content along the edge, away from its aligned edge
- *   placement     start | end   old name for align, used when align is absent
+ *   placement     start | end   deprecated: the old name for align, used when align is absent
  *   size          sm | md | lg  the items' height (size the trigger on its own element)
  *
  *   The content flips to the other side, or the other alignment, when it would
  *   overflow the viewport.
  *
+ * Item attributes
+ *   data-close-on-click="false"   choosing the item leaves the menu open
+ *   data-label                    the text typeahead matches (default: its text)
+ *
  * State
- *   data-state="open|closed" on <ruter-dropdown-menu>; aria-expanded on the trigger.
+ *   data-state="open|closed" and open on <ruter-dropdown-menu>
+ *   trigger: aria-expanded, data-popup-open while open, data-disabled while disabled
+ *   content: data-open | data-closed, data-side, data-align (the requested ones),
+ *            data-starting-style for a frame as it opens, data-ending-style while
+ *            it animates closed
+ *   item:    data-highlighted while focused, data-disabled while disabled
+ *
+ *   The content leaves the top layer as soon as it closes, so an exit animation
+ *   on [data-ending-style] also needs `display` and `overlay` transitions with
+ *   transition-behavior: allow-discrete (the theme fades it so).
  *
  * Keyboard
  *   ArrowDown / ArrowUp on the trigger opens the content at the first / last item.
- *   Inside the content: ArrowDown / ArrowUp, Home / End move between items.
+ *   Inside the content: ArrowDown / ArrowUp, Home / End move between items, and
+ *   typing moves to the next item whose text starts with what was typed.
  *   Escape closes and returns focus to the trigger; tabbing out closes.
  *
  * Methods: show(), hide(), toggle()
- * Events:  ruter:dropdown-menu-toggle { open }, ruter:dropdown-menu-select { item }
+ * Events
+ *   ruter:open-change { open, reason }   before it opens or closes; cancelable.
+ *     reason: trigger-press | list-navigation (arrow keys on the trigger) |
+ *     item-press | escape-key | focus-out | outside-press | imperative-action |
+ *     none. Not fired when the app sets `open`. The browser closes a popover
+ *     on a click outside (and on Escape when focus is outside the menu) on its
+ *     own, so those arrive with cancelable: false, as does closing by clicking
+ *     a trigger that isn't a <button>.
+ *   ruter:open-change-complete { open }   once the open or close animation ends
+ *   ruter:dropdown-menu-toggle { open }, ruter:dropdown-menu-select { item }
  *
  * Without JavaScript the content stays hidden, so keep the same links reachable
  * elsewhere (e.g. a footer or a mobile menu).
@@ -69,8 +103,23 @@ export class RuterDropdownMenu extends HTMLElement {
   #native = false
   #openAtPointerDown = null
   #reposition = () => this.#placeFallback()
+  #observer = new MutationObserver(() => this.#sync())
+  // The open state a toggle we asked for (or announced) is heading to: its
+  // ruter:open-change has been sent already.
+  #expected = null
+  // Set while the app's own `open` writes the state: no ruter:open-change.
+  #controlled = false
+  #reflecting = false
+  // Why the browser might be about to close it on its own (light dismiss, Escape).
+  #dismissReason = null
+  #animation = 0
+  #typed = ""
+  #typedTimer = 0
+  // Elements given a role by #sync, so it can take it back.
+  #roled = new Set()
+  #setHasPopup = false
 
-  static observedAttributes = ["side", "align", "placement", "side-offset", "align-offset"]
+  static observedAttributes = ["open", "side", "align", "placement", "side-offset", "align-offset"]
 
   get trigger() {
     return this.#trigger
@@ -84,7 +133,14 @@ export class RuterDropdownMenu extends HTMLElement {
     return !!this.#content?.matches(":popover-open")
   }
 
+  set open(value) {
+    this.toggleAttribute("open", !!value)
+    // Also when the attribute already said so but the browser closed it meanwhile.
+    if (this.#content) this.#setOpenControlled(!!value)
+  }
+
   connectedCallback() {
+    const startOpen = this.hasAttribute("open")
     this.#content = this.querySelector('[data-part="content"]')
     // The first trigger that isn't inside the content (where a nested menu's could be).
     this.#trigger = [...this.querySelectorAll('[data-part="trigger"]')].find(
@@ -106,9 +162,17 @@ export class RuterDropdownMenu extends HTMLElement {
       if (!this.#trigger.hasAttribute("tabindex")) this.#trigger.tabIndex = 0
     }
     this.#trigger.setAttribute("aria-controls", this.#content.id)
-    this.#setState(false)
+    this.#setState(this.open)
 
     this.#applyOffsets()
+    this.#applyPlacement()
+    this.#sync()
+    this.#observer.observe(this, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["disabled", "aria-disabled", "href", "data-part"]
+    })
 
     if (anchorSupported) {
       const anchor = `--${this.#uid}`
@@ -120,10 +184,15 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#content.addEventListener("toggle", this.#onToggle)
     this.#content.addEventListener("keydown", this.#onContentKeydown)
     this.#content.addEventListener("click", this.#onContentClick)
+    this.#content.addEventListener("focusin", this.#onContentFocusIn)
+    this.#content.addEventListener("focusout", this.#onContentFocusOut)
     this.#trigger.addEventListener("keydown", this.#onTriggerKeydown)
     this.#trigger.addEventListener("pointerdown", this.#onTriggerPointerDown)
     this.#trigger.addEventListener("click", this.#onTriggerClick)
+    this.addEventListener("keydown", this.#onKeydown)
     this.addEventListener("focusout", this.#onFocusOut)
+
+    if (startOpen) this.#setOpenControlled(true)
   }
 
   disconnectedCallback() {
@@ -131,16 +200,26 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#content?.removeEventListener("toggle", this.#onToggle)
     this.#content?.removeEventListener("keydown", this.#onContentKeydown)
     this.#content?.removeEventListener("click", this.#onContentClick)
+    this.#content?.removeEventListener("focusin", this.#onContentFocusIn)
+    this.#content?.removeEventListener("focusout", this.#onContentFocusOut)
     this.#trigger?.removeEventListener("keydown", this.#onTriggerKeydown)
     this.#trigger?.removeEventListener("pointerdown", this.#onTriggerPointerDown)
     this.#trigger?.removeEventListener("click", this.#onTriggerClick)
+    this.removeEventListener("keydown", this.#onKeydown)
     this.removeEventListener("focusout", this.#onFocusOut)
+    this.#observer.disconnect()
+    this.#watchDismiss(false)
     this.#stopFallback()
   }
 
   attributeChangedCallback(name) {
     if (!this.#content) return
+    if (name === "open") {
+      if (!this.#reflecting) this.#setOpenControlled(this.hasAttribute("open"))
+      return
+    }
     if (name in OFFSETS) this.#applyOffsets()
+    this.#applyPlacement()
     this.#placeFallback()
   }
 
@@ -163,30 +242,98 @@ export class RuterDropdownMenu extends HTMLElement {
   }
 
   show() {
-    if (!this.open) this.#content?.showPopover()
+    this.#request(true, "imperative-action")
   }
 
   hide() {
-    if (this.open) this.#content?.hidePopover()
+    this.#request(false, "imperative-action")
   }
 
   toggle() {
-    this.open ? this.hide() : this.show()
+    this.#request(!this.open, "imperative-action")
+  }
+
+  // This menu's own items, not those of a menu nested in the content.
+  #ownItems() {
+    return [...this.#content.querySelectorAll('[data-part="item"]')].filter(
+      (item) => item.closest("ruter-dropdown-menu") === this
+    )
   }
 
   #items() {
-    return [...this.#content.querySelectorAll('[data-part="item"]')].filter(
-      (item) => !item.matches(":disabled, [aria-disabled=true]")
-    )
+    return this.#ownItems().filter((item) => !item.matches(DISABLED))
+  }
+
+  #itemOf(node) {
+    const item = node instanceof Element ? node.closest('[data-part="item"]') : null
+    return item && this.#content.contains(item) && item.closest("ruter-dropdown-menu") === this ? item : null
+  }
+
+  // Asks (ruter:open-change, cancelable) and, unless refused, opens or closes.
+  #request(open, reason) {
+    if (!this.#content || open === this.open) return false
+    if (!this.#announce(open, reason, true)) return false
+    // A listener may have opened or closed it itself.
+    if (open === this.open) return true
+    this.#expected = open
+    try {
+      open ? this.#content.showPopover() : this.#content.hidePopover()
+    } finally {
+      this.#expected = null
+    }
+    return open === this.open
+  }
+
+  // The app's own change through `open`: no ruter:open-change.
+  #setOpenControlled(open) {
+    if (open === this.open || !this.isConnected) return
+    this.#controlled = true
+    try {
+      open ? this.#content.showPopover() : this.#content.hidePopover()
+    } finally {
+      this.#controlled = false
+    }
+  }
+
+  #announce(open, reason, cancelable) {
+    const event = new CustomEvent("ruter:open-change", {
+      bubbles: true,
+      cancelable,
+      detail: { open, reason }
+    })
+    return this.dispatchEvent(event)
   }
 
   #setState(open) {
     this.dataset.state = open ? "open" : "closed"
     this.#trigger.setAttribute("aria-expanded", String(open))
+    this.#trigger.toggleAttribute("data-popup-open", open)
+    this.#content.toggleAttribute("data-open", open)
+    this.#content.toggleAttribute("data-closed", !open)
+    this.#reflecting = true
+    this.toggleAttribute("open", open)
+    this.#reflecting = false
+    if (!open) for (const item of this.#ownItems()) item.removeAttribute("data-highlighted")
   }
 
   // beforetoggle fires synchronously, so state is right straight after show()/hide().
-  #onBeforeToggle = (event) => this.#setState(event.newState === "open")
+  // It's also where toggles the browser starts on its own (popovertarget, light
+  // dismiss, Escape) are announced: opening can still be refused, closing can't.
+  #onBeforeToggle = (event) => {
+    const open = event.newState === "open"
+    if (this.#expected === open || this.#controlled) {
+      this.#expected = null
+    } else {
+      const reason = open ? "none" : this.#dismissReason ?? "none"
+      if (!this.#announce(open, reason, open) && open) {
+        event.preventDefault()
+        return
+      }
+    }
+    this.#watchDismiss(open)
+    this.#setState(open)
+    this.#animate(open)
+  }
 
   #onToggle = (event) => {
     const open = event.newState === "open"
@@ -195,11 +342,68 @@ export class RuterDropdownMenu extends HTMLElement {
     this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-toggle", { bubbles: true, detail: { open } }))
   }
 
-  #triggerDisabled() {
-    return this.#trigger.matches(":disabled, [aria-disabled=true]")
+  // data-starting-style for the first frame of opening, so transitions run from
+  // it; data-ending-style while closing, until the animations end. The browser
+  // keeps a closed popover rendered only for allow-discrete display/overlay
+  // transitions, so the theme animates with those.
+  #animate(open) {
+    const token = ++this.#animation
+    const content = this.#content
+    if (open) {
+      const reversing = content.hasAttribute("data-ending-style")
+      content.removeAttribute("data-ending-style")
+      if (!reversing) content.setAttribute("data-starting-style", "")
+    } else {
+      content.removeAttribute("data-starting-style")
+      content.setAttribute("data-ending-style", "")
+    }
+    requestAnimationFrame(() => {
+      if (token !== this.#animation) return
+      if (open) {
+        // Style it once with the starting style, so the change from it transitions.
+        void content.offsetWidth
+        content.removeAttribute("data-starting-style")
+      }
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+      const running = reduce
+        ? []
+        : content
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => {}))
+      Promise.all(running).then(() => {
+        if (token !== this.#animation) return
+        content.removeAttribute("data-ending-style")
+        this.dispatchEvent(new CustomEvent("ruter:open-change-complete", { bubbles: true, detail: { open } }))
+      })
+    })
   }
 
-  // A pointerdown outside the open content light-dismisses it before the click
+  // While open, note what a pointer or Escape outside our handlers is doing, as
+  // the browser may light-dismiss the content straight after (on pointerup).
+  #watchDismiss(on) {
+    const method = on ? "addEventListener" : "removeEventListener"
+    document[method]("pointerdown", this.#noteDismiss, true)
+    document[method]("pointerup", this.#noteDismiss, true)
+    document[method]("keydown", this.#noteDismiss, true)
+  }
+
+  #noteDismiss = (event) => {
+    let reason = null
+    if (event.type === "keydown") reason = event.key === "Escape" ? "escape-key" : null
+    else if (this.#trigger.contains(event.target)) reason = "trigger-press"
+    else if (!this.#content.contains(event.target)) reason = "outside-press"
+    this.#dismissReason = reason
+    setTimeout(() => {
+      if (this.#dismissReason === reason) this.#dismissReason = null
+    })
+  }
+
+  #triggerDisabled() {
+    return this.#trigger.matches(DISABLED)
+  }
+
+  // A pointerup outside the open content light-dismisses it before the click
   // lands, so remember whether it was open: a click on the trigger then closes it.
   #onTriggerPointerDown = () => {
     this.#openAtPointerDown = this.open
@@ -210,9 +414,18 @@ export class RuterDropdownMenu extends HTMLElement {
     this.#openAtPointerDown = null
     // Cancelling the click also stops a button's popovertarget.
     if (this.#triggerDisabled()) return event.preventDefault()
-    if (this.#native) return
+    if (this.#native) {
+      // The browser toggles it once the click is done; ask first.
+      const open = !this.open
+      if (!this.#announce(open, "trigger-press", true)) return event.preventDefault()
+      this.#expected = open
+      setTimeout(() => {
+        if (this.#expected === open) this.#expected = null
+      })
+      return
+    }
     event.preventDefault()
-    wasOpen ? this.hide() : this.show()
+    this.#request(!wasOpen, "trigger-press")
   }
 
   #onTriggerKeydown = (event) => {
@@ -222,17 +435,27 @@ export class RuterDropdownMenu extends HTMLElement {
     }
     if (!this.#native && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault()
-      this.toggle()
+      this.#request(!this.open, "trigger-press")
       return
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
     event.preventDefault()
-    this.show()
+    if (!this.open && !this.#request(true, "list-navigation")) return
     const items = this.#items()
     ;(event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus()
   }
 
+  // Escape anywhere in the menu. Cancelling the keydown keeps the browser from
+  // closing the popover itself, so the close can be announced and refused.
+  // A nested menu handles its own first.
+  #onKeydown = (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !this.open) return
+    event.preventDefault()
+    if (this.#request(false, "escape-key")) this.#trigger.focus()
+  }
+
   #onContentKeydown = (event) => {
+    if (event.defaultPrevented) return
     const items = this.#items()
     const index = items.indexOf(document.activeElement)
     let next = null
@@ -240,31 +463,102 @@ export class RuterDropdownMenu extends HTMLElement {
     else if (event.key === "ArrowUp") next = items[(index - 1 + items.length) % items.length]
     else if (event.key === "Home") next = items[0]
     else if (event.key === "End") next = items.at(-1)
-    else if (event.key === "Escape") {
-      event.preventDefault()
-      this.hide()
-      this.#trigger.focus()
-      return
-    }
+    else return this.#typeahead(event, items, index)
     if (next) {
       event.preventDefault()
       next.focus()
     }
   }
 
+  // As Base UI's Menu: printable keys build a string (reset after a pause) and
+  // focus moves to the next item whose text starts with it. Pressing the same
+  // letter again moves on to the next item with that letter.
+  #typeahead(event, items, index) {
+    const { key } = event
+    if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
+    if (event.target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return
+    // Space types only mid-word; otherwise it presses the item.
+    if (key === " " && !this.#typed) return
+    event.preventDefault()
+    const char = key.toLowerCase()
+    this.#typed = this.#typed === char ? char : this.#typed + char
+    clearTimeout(this.#typedTimer)
+    this.#typedTimer = setTimeout(() => (this.#typed = ""), TYPEAHEAD_MS)
+
+    const start = this.#typed.length === 1 ? index + 1 : Math.max(index, 0)
+    const ordered = [...items.slice(start), ...items.slice(0, start)]
+    const label = (item) => (item.dataset.label ?? item.textContent).replace(/\s+/g, " ").trim().toLowerCase()
+    ordered.find((item) => label(item).startsWith(this.#typed))?.focus()
+  }
+
   #onContentClick = (event) => {
-    const item = event.target.closest('[data-part="item"]')
-    if (!item || !this.#content.contains(item)) return
+    const item = this.#itemOf(event.target)
+    if (!item) return
     if (item.matches("[aria-disabled=true]")) {
       event.preventDefault()
       return
     }
     this.dispatchEvent(new CustomEvent("ruter:dropdown-menu-select", { bubbles: true, detail: { item } }))
-    this.hide()
+    if (item.dataset.closeOnClick !== "false") this.#request(false, "item-press")
   }
 
+  // Focus is the highlight: data-highlighted mirrors it for styling.
+  #onContentFocusIn = (event) => {
+    const item = this.#itemOf(event.target)
+    if (!item) return
+    for (const other of this.#ownItems()) other.toggleAttribute("data-highlighted", other === item)
+  }
+
+  #onContentFocusOut = (event) => {
+    const item = this.#itemOf(event.target)
+    if (item && item !== this.#itemOf(event.relatedTarget)) item.removeAttribute("data-highlighted")
+  }
+
+  // A press outside moves focus first; the light dismiss that follows on
+  // pointerup closes it then, as an outside-press.
   #onFocusOut = (event) => {
-    if (this.open && event.relatedTarget && !this.contains(event.relatedTarget)) this.hide()
+    if (this.#dismissReason === "outside-press") return
+    if (this.open && event.relatedTarget && !this.contains(event.relatedTarget)) this.#request(false, "focus-out")
+  }
+
+  // Attributes that follow the markup: data-disabled, and menu roles when no
+  // item is a link (an ARIA menu of actions rather than disclosure navigation).
+  #sync() {
+    if (!this.#content) return
+    const items = this.#ownItems()
+    for (const item of items) item.toggleAttribute("data-disabled", item.matches(DISABLED))
+    this.#trigger.toggleAttribute("data-disabled", this.#triggerDisabled())
+
+    const menu = items.length > 0 && !items.some((item) => item.matches("a[href]") || item.querySelector("a[href]"))
+    const separators = [...this.#content.querySelectorAll('[data-part="separator"]')].filter(
+      (el) => el.closest("ruter-dropdown-menu") === this
+    )
+    const wanted = menu
+      ? new Map([[this.#content, "menu"], ...items.map((el) => [el, "menuitem"]), ...separators.map((el) => [el, "separator"])])
+      : new Map()
+    for (const el of this.#roled) {
+      if (wanted.has(el) && el.isConnected) continue
+      el.removeAttribute("role")
+      this.#roled.delete(el)
+    }
+    for (const [el, role] of wanted) {
+      if (this.#roled.has(el) || el.hasAttribute("role")) continue
+      el.setAttribute("role", role)
+      this.#roled.add(el)
+    }
+    if (menu && !this.#trigger.hasAttribute("aria-haspopup")) {
+      this.#trigger.setAttribute("aria-haspopup", "menu")
+      this.#setHasPopup = true
+    } else if (!menu && this.#setHasPopup) {
+      this.#trigger.removeAttribute("aria-haspopup")
+      this.#setHasPopup = false
+    }
+  }
+
+  // The requested side and align, for styling (the theme positions from the attributes).
+  #applyPlacement() {
+    this.#content.dataset.side = this.side
+    this.#content.dataset.align = this.align
   }
 
   // The theme places the content with margins from these; unset, its defaults apply.

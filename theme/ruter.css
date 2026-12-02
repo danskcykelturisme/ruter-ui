@@ -1602,6 +1602,25 @@
     gap: 2px;
   }
 
+  /* A short fade in and out. The element sets data-starting-style for the
+     first frame of opening and data-ending-style while it closes; a closed
+     popover leaves the top layer at once, so display and overlay transition
+     discretely to keep it on screen while it fades. */
+  ruter-dropdown-menu [data-part="content"] {
+    transition:
+      opacity 0.12s var(--ruter-ease-out),
+      display 0.12s allow-discrete,
+      overlay 0.12s allow-discrete;
+  }
+
+  ruter-dropdown-menu [data-part="content"]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  ruter-dropdown-menu [data-part="content"][data-ending-style] {
+    pointer-events: none;
+  }
+
   ruter-dropdown-menu [data-part="item"] {
     box-sizing: border-box;
     display: flex;
@@ -1625,7 +1644,7 @@
     cursor: pointer;
   }
 
-  ruter-dropdown-menu [data-part="item"]:is(:hover, :focus-visible, [aria-current]:not([aria-current="false"])) {
+  ruter-dropdown-menu [data-part="item"]:is(:hover, :focus-visible, [data-highlighted], [aria-current]:not([aria-current="false"])) {
     outline: none;
     color: var(--ruter-accent-strong);
     background: var(--ruter-accent-soft);

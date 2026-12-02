@@ -102,6 +102,30 @@
       </ruter-dropdown-menu>
     </div>
 
+    <h3>Keep it open</h3>
+    <p>Choosing an item closes the menu, unless the item has <code>data-close-on-click="false"</code>: handy for an item that toggles something on the map. <code>ruter:dropdown-menu-select</code> fires either way. Typing a letter moves to the next item that starts with it (or with its <code>data-label</code>).</p>
+    <div class="preview" lang="da">
+      <ruter-dropdown-menu>
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">Lag <span data-part="chevron" aria-hidden="true"></span></button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item" data-close-on-click="false">Vis højdekurver</button>
+          <button type="button" data-part="item" data-close-on-click="false">Vis rastepladser</button>
+          <div data-part="separator"></div>
+          <button type="button" data-part="item">Nulstil kortet</button>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Asking before it opens or closes</h3>
+    <p>Every open or close that the visitor, <code>show()</code>, <code>hide()</code> or <code>toggle()</code> asks for fires <code>ruter:open-change</code> with <code>{ open, reason }</code> first, as Base UI's <code>onOpenChange</code>. Call <code>preventDefault()</code> to refuse it, and set <code>open</code> yourself if you'd rather control it: setting <code>open</code> doesn't fire the event. The browser closes a popover on a click outside by itself, so a close with <code>reason: "outside-press"</code> has <code>cancelable: false</code>.</p>
+    <pre class="docs-snippet"><code>menu.addEventListener("ruter:open-change", (event) =&gt; {
+  if (!event.detail.open &amp;&amp; event.detail.reason === "item-press" &amp;&amp; formIsDirty) {
+    event.preventDefault()
+  }
+})</code></pre>
+
     <h3>An icon button</h3>
     <p>A <code>square</code> button with only an icon needs an <code>aria-label</code>.</p>
     <div class="preview" lang="da">
@@ -158,27 +182,28 @@
     </div>
 
     <h2 id="accessibility">Accessibility</h2>
-    <p>This is a disclosure (a button plus a list of links), not an ARIA <code>menu</code>: that fits site navigation and keeps links behaving as links. The content stays hidden until the element upgrades, so keep the same links reachable elsewhere for visitors without JavaScript.</p>
+    <p>With links among its items, it's a disclosure (a button plus a list of links), not an ARIA <code>menu</code>: that fits site navigation and keeps links behaving as links, as in the APG's disclosure navigation pattern. When no item is a link, it's a menu of actions and the element says so: the content gets <code>role="menu"</code>, items <code>role="menuitem"</code>, separators <code>role="separator"</code> (each unless it has a role of its own, such as <code>menuitemcheckbox</code>) and the trigger <code>aria-haspopup="menu"</code>. Either way the keyboard is the same: arrow keys, Home, End and typing move between items, and Escape closes and returns focus to the trigger. The content stays hidden until the element upgrades, so keep the same links reachable elsewhere for visitors without JavaScript.</p>
 
     <h2 id="api">API</h2>
     <table class="api">
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
+      <tr><td><code>open</code></td><td>boolean</td><td></td><td>Reflects whether it's open. Set or remove it (or <code>.open</code>) to open or close it without a <code>ruter:open-change</code> event.</td></tr>
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The items' height: 28, 36 or 44px. Size the trigger on its own element.</td></tr>
       <tr><td><code>side</code></td><td><code>top</code> | <code>right</code> | <code>bottom</code> | <code>left</code> | <code>inline-start</code> | <code>inline-end</code></td><td><code>bottom</code></td><td>The trigger's edge the content opens from. Flips to the other side when it would overflow.</td></tr>
       <tr><td><code>align</code></td><td><code>start</code> | <code>center</code> | <code>end</code></td><td><code>start</code></td><td>Where along that edge: lines the content up with the trigger's start or end, or centres it. Flips when it would overflow.</td></tr>
       <tr><td><code>side-offset</code></td><td>pixels</td><td><code>6</code></td><td>The gap between the trigger and the content.</td></tr>
       <tr><td><code>align-offset</code></td><td>pixels</td><td><code>0</code></td><td>Shifts the content along the edge, away from the edge it's aligned to. Not used with <code>center</code>.</td></tr>
-      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td></td><td>The old name for <code>align</code>, used when <code>align</code> is absent.</td></tr>
+      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td></td><td>Deprecated: the old name for <code>align</code>, used when <code>align</code> is absent.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Part</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>trigger</code></td><td>Any element that opens the content, unstyled by the menu: usually a <code>&lt;button&gt;</code> inside a <code>&lt;ruter-button&gt;</code>. Gets <code>aria-expanded</code> and <code>aria-controls</code>; anything but a button also gets <code>role="button"</code> and <code>tabindex="0"</code>. <code>aria-disabled="true"</code> disables it.</td></tr>
+      <tr><td><code>trigger</code></td><td>Any element that opens the content, unstyled by the menu: usually a <code>&lt;button&gt;</code> inside a <code>&lt;ruter-button&gt;</code>. Gets <code>aria-expanded</code> and <code>aria-controls</code>; anything but a button also gets <code>role="button"</code> and <code>tabindex="0"</code>. <code>aria-disabled="true"</code> disables it. With only actions as items it also gets <code>aria-haspopup="menu"</code>. Has <code>data-popup-open</code> while open and <code>data-disabled</code> while disabled.</td></tr>
       <tr><td><code>chevron</code></td><td>An optional caret, anywhere in the trigger: the <code>chevron-down</code> icon, 1.25 × the text and in its colour, drawn in CSS. Turns over while open.</td></tr>
-      <tr><td><code>content</code></td><td>The popover. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
-      <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables.</td></tr>
+      <tr><td><code>content</code></td><td>The popover. Has <code>data-open</code> or <code>data-closed</code>, and <code>data-side</code> / <code>data-align</code> (the requested ones, before any flip). <code>data-starting-style</code> is set for the first frame as it opens and <code>data-ending-style</code> while it animates closed; the theme fades it. A closed popover leaves the top layer at once, so an exit animation of your own also needs <code>display</code> and <code>overlay</code> transitions with <code>transition-behavior: allow-discrete</code>, as the theme's. <code>&lt;ruter-dropdown-menu&gt;</code> has <code>data-state="open|closed"</code>.</td></tr>
+      <tr><td><code>item</code></td><td>A link or button. <code>aria-current</code> marks the current page; <code>aria-disabled="true"</code> disables. <code>data-close-on-click="false"</code> keeps the menu open when it's chosen; <code>data-label</code> is the text typeahead matches (its text by default). Has <code>data-highlighted</code> while focused and <code>data-disabled</code> while disabled.</td></tr>
       <tr><td><code>swatch</code></td><td>A colour dot from <code>--ruter-swatch</code>.</td></tr>
       <tr><td><code>separator</code></td><td>A rule between groups.</td></tr>
       </tbody>
@@ -186,14 +211,17 @@
     <table class="api">
       <thead><tr><th>Method / property</th><th>Description</th></tr></thead>
       <tbody>
-      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
-      <tr><td><code>.open</code>, <code>.trigger</code>, <code>.content</code></td><td>State and parts.</td></tr>
+      <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close, asking first with <code>ruter:open-change</code> (<code>reason: "imperative-action"</code>).</td></tr>
+      <tr><td><code>.open</code></td><td>Whether it's open. Setting it opens or closes it without a <code>ruter:open-change</code> event.</td></tr>
+      <tr><td><code>.trigger</code>, <code>.content</code></td><td>The parts.</td></tr>
       <tr><td><code>.side</code>, <code>.align</code></td><td>The <code>side</code> and <code>align</code> attributes, with their defaults.</td></tr>
       </tbody>
     </table>
     <table class="api">
       <thead><tr><th>Event</th><th>Detail</th></tr></thead>
       <tbody>
+      <tr><td><code>ruter:open-change</code></td><td><code>{ open, reason }</code>, before it opens or closes; cancelable. <code>reason</code> is <code>trigger-press</code>, <code>list-navigation</code> (arrow keys on the trigger), <code>item-press</code>, <code>escape-key</code>, <code>focus-out</code>, <code>outside-press</code>, <code>imperative-action</code> or <code>none</code>. Not cancelable when the browser closes it by itself: a click outside, Escape while focus is outside the menu, or a click on a trigger that isn't a <code>&lt;button&gt;</code>. Not fired when you set <code>open</code>.</td></tr>
+      <tr><td><code>ruter:open-change-complete</code></td><td><code>{ open }</code>, once the open or close animation has finished.</td></tr>
       <tr><td><code>ruter:dropdown-menu-toggle</code></td><td><code>{ open }</code></td></tr>
       <tr><td><code>ruter:dropdown-menu-select</code></td><td><code>{ item }</code></td></tr>
       </tbody>
