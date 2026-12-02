@@ -36,3 +36,29 @@ test("as a filter, a toggle fires ruter:legend-change with the hidden keys", asy
   expect(detail.hidden).toContain("nice")
   expect(detail.hidden).not.toContain("lovely")
 })
+
+test("toggling the last key off leaves every item off", async ({ page }) => {
+  await mount(page, `<ruter-legend scale="suitability" toggle keys="lovely"></ruter-legend>`)
+  const legend = page.locator("ruter-legend")
+  const events = await recordEvents(page, "ruter:legend-change")
+
+  await page.locator('[data-key="lovely"] [data-part="toggle"]').click()
+
+  await expect(legend).toHaveAttribute("keys", "")
+  await expect(legend.locator('[data-state="on"]')).toHaveCount(0)
+  await expect(legend.locator('[aria-pressed="true"]')).toHaveCount(0)
+  const [detail] = await events()
+  expect(detail.keys).toEqual([])
+  expect(detail.hidden).toContain("lovely")
+})
+
+test("without keys every item is on", async ({ page }) => {
+  await mount(page, `<ruter-legend scale="suitability" toggle></ruter-legend>`)
+  const legend = page.locator("ruter-legend")
+
+  await expect(legend.locator('[data-state="off"]')).toHaveCount(0)
+  await legend.evaluate((el) => el.setAttribute("keys", ""))
+  await expect(legend.locator('[data-state="on"]')).toHaveCount(0)
+  await legend.evaluate((el) => el.removeAttribute("keys"))
+  await expect(legend.locator('[data-state="off"]')).toHaveCount(0)
+})
