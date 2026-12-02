@@ -11,7 +11,8 @@
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",
     "import:symbols": "node scripts/import-symbols.mjs",
-    "import:icons": "node scripts/import-icons.mjs"
+    "import:icons": "node scripts/import-icons.mjs",
+    "release": "node scripts/release.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",
