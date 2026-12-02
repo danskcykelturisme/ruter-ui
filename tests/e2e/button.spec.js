@@ -199,3 +199,32 @@ test("on a touch screen, controls act on a tap and a select is big enough that i
   expect(parseFloat(fontSize)).toBeGreaterThanOrEqual(16)
   await context.close()
 })
+
+test("pressing shows: under the pointer, a press darkens the hover look, alone, joined, on the map or on", async ({ page }) => {
+  await mount(
+    page,
+    `<ruter-button id="a"><button>A</button></ruter-button>
+     <ruter-button id="o" variant="outline" color="danger"><button>O</button></ruter-button>
+     <ruter-button-group><ruter-button id="c"><button>C</button></ruter-button><ruter-button><button>D</button></ruter-button></ruter-button-group>
+     <ruter-pills><button data-part="item" aria-pressed="true">P</button></ruter-pills>
+     <ruter-toggle-group aria-label="Sprog" value="da">
+       <button type="button" data-part="item" value="da">DA</button><button type="button" data-part="item" value="en">EN</button>
+     </ruter-toggle-group>`
+  )
+  const look = (sel) => page.locator(sel).evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return `${cs.backgroundColor} ${cs.backgroundImage}`
+  })
+  for (const sel of ["#a > button", "#o > button", "#c > button", "ruter-pills [data-part=item]", "ruter-toggle-group [value=da]"]) {
+    const box = await page.locator(sel).boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(200) // past the hover fade
+    const hovered = await look(sel)
+    await page.mouse.down()
+    const pressed = await look(sel)
+    await page.mouse.up()
+    expect(pressed, sel).not.toBe(hovered)
+    expect(pressed, sel).toContain("linear-gradient")
+    await page.mouse.move(0, 0)
+  }
+})

@@ -60,6 +60,7 @@
     --ruter-outline: rgb(0 0 0 / 0.15);        /* outlined controls */
     --ruter-outline-strong: rgb(0 0 0 / 0.4);
     --ruter-wash: rgb(0 0 0 / 0.04);           /* hover on outlined controls */
+    --ruter-press-shade: rgb(0 0 0 / 0.1);     /* over a control while it's pressed */
     --ruter-sunken: rgb(12 59 38 / 0.06);      /* track behind toggle groups */
     --ruter-highlight: color-mix(in srgb, var(--ruter-accent-strong) 9%, transparent);
 
@@ -1330,9 +1331,10 @@
     box-shadow: var(--ruter-shadow-1);
   }
 
-  /* Pressed, and expanded (e.g. the trigger of an open dropdown menu), it's
-     in its hover look. Hover only where there is one: on a touch screen it
-     would stick after a tap. */
+  /* Expanded (e.g. the trigger of an open dropdown menu), it's in its hover
+     look; pressed, in its hover look with the press shade over it, so a
+     click shows even under the pointer that was already hovering. Hover
+     only where there is one: on a touch screen it would stick after a tap. */
   @media (hover: hover) {
     ruter-button > :is(button, a):hover {
       color: var(--_ruter-button-hover-fg);
@@ -1345,6 +1347,10 @@
     color: var(--_ruter-button-hover-fg);
     border-color: var(--_ruter-button-hover-border);
     background: var(--_ruter-button-hover-bg);
+  }
+
+  ruter-button > :is(button, a):active {
+    background: linear-gradient(var(--ruter-press-shade), var(--ruter-press-shade)), var(--_ruter-button-hover-bg);
   }
 
   ruter-button > :is(button, a):focus-visible {
@@ -2290,6 +2296,16 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+
+  /* Pressed, the other controls darken by the press shade over whatever
+     they show (at rest, hovered or on), so a click or tap shows at once.
+     Last in the layer, so it sits over their on looks. */
+  :is(ruter-pills [data-part="item"], ruter-toggle-group [data-part="item"], ruter-legend [data-part="toggle"],
+    ruter-panel [data-part="close"], ruter-dropdown-menu [data-part="item"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]),
+  ruter-map > [data-part="lock"]:active :is([data-part="lock-icon"], [data-part="lock-label"]),
+  ruter-map[data-state="locked"] > [data-part="lock-scrim"]:active ~ [data-part="lock"] :is([data-part="lock-icon"], [data-part="lock-label"]) {
+    background-image: linear-gradient(var(--ruter-press-shade), var(--ruter-press-shade));
   }
 
   /* Reduced motion keeps what fades and changes colour, which helps tell
