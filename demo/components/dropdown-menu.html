@@ -43,9 +43,9 @@
     <p>Mark the element that opens the menu with <code>data-part="trigger"</code>. The menu wires it up (<code>aria-expanded</code>, <code>aria-controls</code>, the keyboard) but never styles it, so its look comes from what it is. Usually that's the <code>&lt;button&gt;</code> in a <a href="button.html"><code>&lt;ruter-button&gt;</code></a>, with its <code>variant</code>, <code>color</code>, <code>size</code> and <code>shape</code>; while the menu is open the button keeps its hover look. The <code>chevron</code> part is an optional caret, our <code>chevron-down</code> icon in the trigger's text colour, that turns over while open.</p>
 
     <h3>Actions, aligned to the end</h3>
-    <p><code>placement="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
+    <p><code>align="end"</code> aligns the content to the trigger's end edge. Items can be buttons, with separators between groups.</p>
     <div class="preview" lang="da" style="justify-content: flex-end">
-      <ruter-dropdown-menu placement="end">
+      <ruter-dropdown-menu align="end">
         <ruter-button variant="outline">
           <button type="button" data-part="trigger">
             <ruter-icon data-part="icon" name="download"></ruter-icon>
@@ -57,6 +57,47 @@
           <button type="button" data-part="item">KML</button>
           <div data-part="separator" role="separator"></div>
           <button type="button" data-part="item" aria-disabled="true">Print (kommer snart)</button>
+        </div>
+      </ruter-dropdown-menu>
+    </div>
+
+    <h3>Side and alignment</h3>
+    <p>The content can open from any side of the trigger. <code>side</code> is the trigger's edge it opens from: <code>top</code>, <code>right</code>, <code>bottom</code> (the default), <code>left</code>, or <code>inline-start</code> / <code>inline-end</code>, which follow the text direction. <code>align</code> is where along that edge: <code>start</code> (the default), <code>center</code> or <code>end</code>. <code>side-offset</code> sets the gap in pixels (6 by default) and <code>align-offset</code> shifts the content along the edge. The names are Base UI's Menu.Positioner props. The content flips to the other side, or the other alignment, when it would overflow the window.</p>
+    <div class="preview" lang="da" style="flex-wrap: wrap; gap: var(--ruter-space-4); padding-block: 9rem">
+      <ruter-dropdown-menu side="top" align="center">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">top center</button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item">Kort</button>
+          <button type="button" data-part="item">Satellit</button>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-dropdown-menu side="right" align="start">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">right start</button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item">Kort</button>
+          <button type="button" data-part="item">Satellit</button>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-dropdown-menu side="left" align="end">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">left end</button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item">Kort</button>
+          <button type="button" data-part="item">Satellit</button>
+        </div>
+      </ruter-dropdown-menu>
+      <ruter-dropdown-menu side="bottom" align="center" side-offset="12">
+        <ruter-button variant="outline">
+          <button type="button" data-part="trigger">bottom center, 12px</button>
+        </ruter-button>
+        <div data-part="content">
+          <button type="button" data-part="item">Kort</button>
+          <button type="button" data-part="item">Satellit</button>
         </div>
       </ruter-dropdown-menu>
     </div>
@@ -124,7 +165,11 @@
       <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
       <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The items' height: 28, 36 or 44px. Size the trigger on its own element.</td></tr>
-      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td><code>start</code></td><td>Which edge of the trigger the content aligns to.</td></tr>
+      <tr><td><code>side</code></td><td><code>top</code> | <code>right</code> | <code>bottom</code> | <code>left</code> | <code>inline-start</code> | <code>inline-end</code></td><td><code>bottom</code></td><td>The trigger's edge the content opens from. Flips to the other side when it would overflow.</td></tr>
+      <tr><td><code>align</code></td><td><code>start</code> | <code>center</code> | <code>end</code></td><td><code>start</code></td><td>Where along that edge: lines the content up with the trigger's start or end, or centres it. Flips when it would overflow.</td></tr>
+      <tr><td><code>side-offset</code></td><td>pixels</td><td><code>6</code></td><td>The gap between the trigger and the content.</td></tr>
+      <tr><td><code>align-offset</code></td><td>pixels</td><td><code>0</code></td><td>Shifts the content along the edge, away from the edge it's aligned to. Not used with <code>center</code>.</td></tr>
+      <tr><td><code>placement</code></td><td><code>start</code> | <code>end</code></td><td></td><td>The old name for <code>align</code>, used when <code>align</code> is absent.</td></tr>
       </tbody>
     </table>
     <table class="api">
@@ -143,6 +188,7 @@
       <tbody>
       <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code></td><td>Open and close.</td></tr>
       <tr><td><code>.open</code>, <code>.trigger</code>, <code>.content</code></td><td>State and parts.</td></tr>
+      <tr><td><code>.side</code>, <code>.align</code></td><td>The <code>side</code> and <code>align</code> attributes, with their defaults.</td></tr>
       </tbody>
     </table>
     <table class="api">
