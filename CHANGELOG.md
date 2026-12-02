@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.14.0
 
 - **Breaking:** less motion. Motion now runs only where something appears, disappears or moves (panels and the
   bottom sheet, the accordion, the dropdown's fade, map camera moves, the geolocate and lock pulses). Presses and
