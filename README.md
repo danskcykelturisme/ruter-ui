@@ -405,7 +405,7 @@ A global `maplibregl` (UMD script tag) also works without `configure()`.
 
 ### Releases and vendoring
 
-When `main` gets a `package.json` version that has no tag yet (e.g. `v0.14.0`),
+When `main` gets a `package.json` version that has no tag yet (e.g. `v0.15.0`),
 `.github/workflows/release.yml` builds `dist/`, attaches it to a GitHub release as `ruter-ui-<version>.tgz`
 and tags that commit.
 
