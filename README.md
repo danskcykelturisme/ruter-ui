@@ -43,6 +43,8 @@ Prototype.
 | `<ruter-map-button>` | `icon`, `label`, `pressed`, `expanded`, `panel` (a `<ruter-panel>`'s id: the button toggles it), `disabled` | native `click` |
 | `<ruter-taxonomy-layer>` | `tiles`, `source-layer`, `mode` (`cycling` \| `hiking`), `property`, `hide`, `width-by`, `min-zoom`, `interactive`, `interactive-min-zoom`, `selected`, `inert`; `.filter` | `ruter:feature-click`, `ruter:feature-select` |
 | `<ruter-route-line>` | `src` or `.data`, `fit`, `dashed`, `inert` | `ruter:feature-click` |
+| `<ruter-node-network-layer>` | `src` or `.data`, `node-min-zoom`, `selected`, `inert`; `.selectedIds`, `.nodesInView()` | `ruter:feature-click`, `ruter:nodes-in-view-change` |
+| `<ruter-location-search>` | `label`, `placeholder`, `endpoint`, `bbox`, `limit`, `min-length`, `delay`, `size`; `.geocoder`, `.value`, `.results`, `.clear()` | `ruter:location-select` |
 | `<ruter-legend>` | `scale`, `heading`, `no-heading`, `include-missing`, `reverse`, `toggle`, `keys`, `orientation`, `loop-focus` | `ruter:value-change`, `ruter:legend-change` |
 | `<ruter-panel>` | `open`, `side` (`start` \| `end`) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:panel-toggle` |
 | `<ruter-accordion>` | `multiple`, `disabled` (also on an item) | `ruter:open-change`, `ruter:open-change-complete`, `ruter:accordion-toggle` |
@@ -150,6 +152,34 @@ rendered selected; `.select(id)` / `.clearSelection()` do it from code, and ever
 `infrastruktur` code list, say); it is kept across style reloads and covers the hit area and highlight too.
 `<ruter-route-line>` draws each feature in its own `color` property when it has one, so a route of one
 LineString per edge draws in many colours; every `.data` assignment redraws.
+
+`<ruter-node-network-layer>` draws a cycle node network from one GeoJSON FeatureCollection (`src` or
+`.data`): Point features `{ kind: "node", id, ref, state }` (`id` the OSM node id, `ref` the number on the
+sign) and LineString features `{ kind: "route", id, from, to, ref, length_m, state, oneway }`. The routes
+are quiet lines at every zoom, beneath the basemap labels; proposed ones look the same. From
+`node-min-zoom` (12) the nodes show as numbered circles, painted by the layer in the theme's font (no
+basemap glyphs needed) and kept on top of everything, including overlays placed after the layer, since
+they're what a rider clicks. A click within 3px of a node, or a tap within 22px (a 44 × 44px target),
+fires `ruter:feature-click` with `kind: "node"`, the OSM `id` and the `ref`; the nearest node wins.
+`selected` (space-separated OSM ids, reflects) draws those nodes in the accent at every zoom.
+`.nodesInView()` lists the nodes a rider can see and click (none below `node-min-zoom`), by number, and
+`ruter:nodes-in-view-change { nodes }` fires when that changes: enough for a keyboard "add a node by its
+number". Tokens: `--ruter-node-line`, `--ruter-node-line-width`, `--ruter-node-radius`,
+`--ruter-node-stroke-width`, `--ruter-node-fill`, `--ruter-node-stroke`, `--ruter-node-text` and their
+`--ruter-node-selected-*` versions.
+
+`<ruter-location-search>` is a place search with suggestions as you type: an ARIA 1.2 combobox (an
+`input` part with `role="combobox"`) with a `listbox` popup. ArrowDown/ArrowUp open the list and move
+through it (wrapping), Alt+ArrowDown opens it, Enter picks the active suggestion, Escape closes the list
+and then clears the field; the focus stays in the field. Searches wait for a typing pause (`delay`,
+250ms) and `min-length` (2) characters; a newer search aborts the older one. A polite `status` live region
+says how many places were found, none, or that the search failed, and the `message` part shows the last two.
+Labels default by `lang` (*Søg efter et sted* / *Search for a place* / *Ort suchen*); `label` and
+`placeholder` override them. The geocoder is an adapter: `.geocoder = { search(query, { lang, signal,
+bbox, limit }) }` resolving to `[{ id, label, detail, lngLat: [lng, lat], bbox? }]`. The default,
+`photonGeocoder({ endpoint, countryCode })` (exported), asks [Photon](https://photon.komoot.io)
+(OpenStreetMap) within `bbox` (Denmark by default) and keeps results in Denmark only. Picking a
+suggestion fires `ruter:location-select { result }`; the element knows no map, so the app moves its own.
 
 `<ruter-legend toggle>` is a filter: its toggles are a `role="group"` named by the heading, with one of them in
 the tab order and the arrow keys, Home and End moving between them (looping unless `loop-focus="false"`), as Base UI's
@@ -305,8 +335,9 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   inside the map); `bar`, `label` (scale); `text` (attribution); `heading`, `list`, `item`, `toggle`, `swatch`, `label` (legend);
   `item`, `trigger`, `header`, `marker`, `content` (accordion); `header`, `title`, `description`, `close`, `content`, `footer` (panel); `trigger`, `content`, `item`, `swatch`,
   `separator`, and the deprecated `chevron` (dropdown menu); `item` (pills, toggle group); `icon` (badge, button); a native `<button>` or `<a>` child (button); a native `<select>` child (select);
-  `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon)
-- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`,
+  `media`, `header`, `icon`, `title`, `link`, `description`, `action`, `content`, `footer` (card); `svg` (icon);
+  `label`, `field`, `icon`, `input`, `listbox`, `option`, `option-label`, `option-detail`, `message`, `status` (location search)
+- **Size:** `size="sm|md|lg"` on `<ruter-map>`, `<ruter-button>`, `<ruter-dropdown-menu>` (its items), `<ruter-pills>`, `<ruter-toggle-group>`, `<ruter-select>`, `<ruter-location-search>`,
   `<ruter-badge>`, `<ruter-card>` (padding), `<ruter-icon>` (16, 20, 24px)
 - **Variant:** `variant="primary|outline|ghost|muted|surface"` on `<ruter-button>`; `outline|ghost|muted` on `<ruter-pills>`, `<ruter-select>`;
   `outline|primary|muted` on `<ruter-badge>`; `surface|outline|muted` on `<ruter-card>`
@@ -317,7 +348,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **State:** `open` on `<ruter-panel>`, `<ruter-dropdown-menu>`, `<ruter-map-attribution>`; `pressed` on `<ruter-map-globe>`,
   `<ruter-map-terrain>`, `<ruter-map-fullscreen>`; `value`, `multiple`, `disabled`, `loop-focus` on `<ruter-toggle-group>`;
   `keys`, `loop-focus` on `<ruter-legend>`; `disabled` on `<ruter-accordion>` and on its `<details>` items;
-  `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state `hover` / `selected` on its source
+  `selected` on `<ruter-taxonomy-layer>`, and MapLibre feature-state `hover` / `selected` on its source;
+  `selected` on `<ruter-node-network-layer>`
 - **State attributes (set by the elements, after Base UI's):** `data-open` / `data-closed`, with `data-starting-style`
   on the first frame of opening and `data-ending-style` while closing (panel, dropdown content, accordion items;
   `data-open` / `data-closed` alone on attribution); `data-popup-open` (dropdown trigger, `<ruter-map-button>` while
@@ -333,7 +365,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
   (terrain, globe), `open|closed` (attribution), with `aria-pressed` / `aria-expanded` on their buttons;
   `data-state="on|off"`, `aria-pressed`, `data-kind="step|width|category"`, `data-dashed`, `data-key` (legend);
   `data-state="targeted"` on an accordion item just linked to, and `aria-disabled` on a disabled item's trigger;
-  `data-state="open|closed"` on `<ruter-dropdown-menu>`; `aria-current` / `aria-pressed` / `aria-selected` /
+  `data-state="open|closed"` on `<ruter-dropdown-menu>`; `data-state="idle|loading|open|empty|error"` on
+  `<ruter-location-search>`, with `aria-selected` and `data-highlighted` on its active option; `aria-current` / `aria-pressed` / `aria-selected` /
   `data-state="on"` / `:checked` (pills, toggle group)
 - **Icon names:** the names in `dist/icons.json`. Removing or renaming one is a breaking change.
 - **Side:** `side="start|end"` on `<ruter-panel>`; `side`, `align`, `side-offset`, `align-offset` (and the deprecated
@@ -341,7 +374,8 @@ Because primitives are unstyled, this is their public API. Changing it is a brea
 - **Per-item values:** `--ruter-icon-size`, `--ruter-icon-stroke`, `--ruter-swatch`, `--ruter-swatch-width`, `--ruter-card-media-width`, `--ruter-card-media-ratio`, `--ruter-panel-width`
 - **Events:** `ruter:map-ready`, `ruter:map-lock-change`, `ruter:map-fullscreen-change`, `ruter:geolocate`,
   `ruter:geolocate-error`, `ruter:feature-click`, `ruter:feature-select`, `ruter:legend-change`, `ruter:accordion-toggle`,
-  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`; and, after Base UI's, the cancelable
+  `ruter:dropdown-menu-toggle`, `ruter:dropdown-menu-select`, `ruter:panel-toggle`, `ruter:nodes-in-view-change`,
+  `ruter:location-select`; and, after Base UI's, the cancelable
   `ruter:open-change { open, reason }` (panel, dropdown menu, accordion, attribution), `ruter:value-change { value, reason }`
   (legend, toggle group) and `ruter:pressed-change { pressed, reason }` (map toggles, geolocate), plus
   `ruter:open-change-complete { open }` once an open or close has finished animating
@@ -379,7 +413,8 @@ Set `--ruter-control-sm`, `--ruter-control-md` and `--ruter-control-lg` to chang
 heights everywhere at once; use them for an app's own buttons and inputs so they line up with ruter controls.
 Set `--ruter-scroll-offset` to the height of a sticky header, so linked-to accordion entries aren't hidden under it.
 Map colours are read from CSS custom properties at runtime, so map theming is pure CSS too:
-`--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, the road highlight
+`--ruter-route-color`, `--ruter-route-casing`, `--ruter-route-width`, `--ruter-map-font`, the node network's
+`--ruter-node-*`, the road highlight
 `--ruter-map-highlight`, `--ruter-map-highlight-glow` and their `-width`s, and per-entry
 data overrides `--ruter-suitability-<key>`, `--ruter-surface-<key>`, `--ruter-transport-<key>`.
 `--ruter-map-scrim` tints a locked map and `--ruter-map-hint-scrim` sits behind the cooperative gestures hint.
@@ -443,7 +478,7 @@ default, so it follows the text it sits in; `size="sm|md|lg"` pins it to 16, 20 
 `label` it is `aria-hidden`; with one it becomes `role="img"` with that name, for icon-only buttons.
 
 The icons are copied from [Lucide](https://lucide.dev) into `icons/`, so neither app depends on Lucide.
-The build bundles them into `ruter-ui.js` (about 6 KB for 44 icons), so nothing is fetched and
+The build bundles them into `ruter-ui.js` (about 6 KB for 49 icons), so nothing is fetched and
 fingerprinting asset pipelines don't matter. `dist/icons/<name>.svg` has the same icons one file each,
 for inlining on the server where a page must work without JavaScript, and `dist/icons.json` lists the names.
 
@@ -517,4 +552,4 @@ font and map labels to the basemap's.
 
 - Tested against MapLibre 6.20 only, though the peer range starts at 4.7.
 - An overlay added after the map has loaded draws on top, not at its DOM position.
-- No `<ruter-layer-switcher>`, `<ruter-location-search>` or `<ruter-tabs>` yet.
+- No `<ruter-layer-switcher>` or `<ruter-tabs>` yet.

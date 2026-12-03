@@ -621,5 +621,7 @@ export class RuterMap extends LitElement {
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
     )
     for (const overlay of ordered) overlay.attach(this.map)
+    // Then, in the same order, overlays that must stay on top raise their layers
+    for (const overlay of ordered) overlay.afterAttach?.(this.map)
   }
 }

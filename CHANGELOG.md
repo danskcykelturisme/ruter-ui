@@ -4,6 +4,36 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
+## Unreleased
+
+- `<ruter-node-network-layer>`: a cycle node network (knudepunktsnetværk, Knotenpunktnetz) from one
+  GeoJSON FeatureCollection (`src` or `.data`) of Point features `{ kind: "node", id, ref, state }` and
+  LineString features `{ kind: "route", id, from, to, ref, length_m, state, oneway }`. Routes are quiet
+  lines at every zoom, beneath the basemap labels, proposed ones like the others; from `node-min-zoom`
+  (12) the nodes show as numbered circles the layer paints in the theme's font (no glyphs needed), on top
+  of everything. A click within 3px or a tap within 22px of a node (a 44 × 44px target) fires
+  `ruter:feature-click` with `kind: "node"`, `id` (the OSM node id) and `ref`; `lngLat` is the node's.
+  `selected` (space-separated ids, reflects) draws those nodes in the accent at every zoom;
+  `.selectedIds` reads it as an array. `.nodesInView()` lists the nodes in view by number, and
+  `ruter:nodes-in-view-change { nodes }` fires when they change, so an app can add nodes from the
+  keyboard. The `inert` attribute turns pointer input off. New tokens `--ruter-node-line`,
+  `--ruter-node-line-width`, `--ruter-node-radius`, `--ruter-node-stroke-width`, `--ruter-node-fill`,
+  `--ruter-node-stroke`, `--ruter-node-text`, `--ruter-node-selected-fill`,
+  `--ruter-node-selected-stroke` and `--ruter-node-selected-text`.
+- `<ruter-location-search>`: a place search with suggestions as you type, as an ARIA 1.2 combobox
+  with a listbox popup (arrow keys, Alt+ArrowDown, Enter, Escape), a typing pause (`delay`), a minimum
+  length (`min-length`), aborted stale searches and a polite live region for the result count, no
+  results or an error. Labels by `lang` (da, en, de), overridden by `label` and `placeholder`; `size`
+  as other controls. The geocoder is an adapter (`.geocoder`); the default, the new exported
+  `photonGeocoder({ endpoint, countryCode })`, searches OpenStreetMap through Photon within `bbox`
+  (Denmark by default) and keeps Danish results only. Picking a suggestion fires
+  `ruter:location-select { result }` with `{ id, label, detail, lngLat, bbox? }`. Parts `label`,
+  `field`, `icon`, `input`, `listbox`, `option`, `option-label`, `option-detail`, `message`, `status`;
+  `data-state="idle|loading|open|empty|error"`.
+- Icon `undo-2`.
+- Overlays: an optional `afterAttach(map)` hook, which `<ruter-map>` calls on each overlay once all are
+  attached, so an overlay can keep its layers on top.
+
 ## 0.15.0
 
 - Theme: pressing a control shows, without moving it. Buttons (map controls and joined buttons in a

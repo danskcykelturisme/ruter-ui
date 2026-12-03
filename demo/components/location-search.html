@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Location Search · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Location Search</h1>
+    <p class="lede">A search field for places, with suggestions as you type. It searches OpenStreetMap through Photon by default, within Denmark, and takes any other geocoder through an adapter.</p>
+
+    <div class="preview" lang="da" style="min-height: 22rem; align-items: start">
+      <ruter-location-search id="search" style="width: min(24rem, 100%)"></ruter-location-search>
+    </div>
+
+    <h2 id="map">Moving a map</h2>
+    <p>The search knows no map: on <code>ruter:location-select</code> the app moves its map to the place, to its bounding box when the geocoder gives one.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map id="map" center="10.4,56.1" zoom="6" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-map-controls position="top-left">
+          <ruter-location-search id="map-search" size="md" style="width: min(20rem, 70vw)"></ruter-location-search>
+        </ruter-map-controls>
+      </ruter-map>
+    </div>
+    <pre class="docs-snippet"><code>search.addEventListener("ruter:location-select", ({ detail: { result } }) =&gt; {
+  if (result.bbox) map.map.fitBounds(result.bbox, { padding: 40, maxZoom: 14 })
+  else map.map.flyTo({ center: result.lngLat, zoom: 14 })
+})</code></pre>
+
+    <h2 id="geocoder">Another geocoder</h2>
+    <p>Set <code>.geocoder</code> to an object with a <code>search(query, { lang, signal, bbox, limit })</code> method that resolves to results <code>{ id, label, detail, lngLat: [lng, lat], bbox?: [west, south, east, north] }</code>. Pass <code>signal</code> on to <code>fetch</code>: the element aborts a search when a newer one starts. <code>photonGeocoder({ endpoint, countryCode })</code>, exported from ruter-ui, is the default.</p>
+    <pre class="docs-snippet"><code>import { photonGeocoder } from "ruter-ui"
+search.geocoder = photonGeocoder({ endpoint: "https://photon.example.org/api/" })</code></pre>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>The input is an ARIA 1.2 combobox with a listbox popup. ArrowDown and ArrowUp open the list and move through the suggestions (wrapping), Alt+ArrowDown opens it, Enter picks the active one, Escape closes the list and then clears the field. Home and End stay with the text. The focus stays in the field, also when a suggestion is clicked. A polite live region says how many places were found, or that none were, or that the search failed. The label is read out but hidden by the theme, since the placeholder says the same.</p>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>label</code></td><td>text</td><td>by <code>lang</code></td><td><span lang="da">Søg efter et sted</span> / Search for a place / <span lang="de">Ort suchen</span>.</td></tr>
+      <tr><td><code>placeholder</code></td><td>text</td><td>by <code>lang</code></td><td>The input's placeholder.</td></tr>
+      <tr><td><code>endpoint</code></td><td>URL</td><td><code>https://photon.komoot.io/api/</code></td><td>Photon's URL.</td></tr>
+      <tr><td><code>bbox</code></td><td><code>w,s,e,n</code></td><td><code>8.0,54.5,15.3,57.8</code></td><td>Search within it (Denmark). Photon's results outside Denmark are dropped too.</td></tr>
+      <tr><td><code>limit</code></td><td>number</td><td><code>6</code></td><td>Most suggestions.</td></tr>
+      <tr><td><code>min-length</code></td><td>number</td><td><code>2</code></td><td>Characters before searching.</td></tr>
+      <tr><td><code>delay</code></td><td>ms</td><td><code>250</code></td><td>Typing pause before searching.</td></tr>
+      <tr><td><code>size</code></td><td><code>sm</code> | <code>md</code> | <code>lg</code></td><td><code>md</code></td><td>The field's height, as other controls.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Property / method</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.geocoder</code></td><td>The provider (see above).</td></tr>
+      <tr><td><code>.value</code></td><td>The text in the field.</td></tr>
+      <tr><td><code>.results</code></td><td>The current suggestions.</td></tr>
+      <tr><td><code>.clear()</code></td><td>Empty the field and close the list.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Part</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>label</code>, <code>field</code>, <code>icon</code>, <code>input</code></td><td>The field. A server may render the label and input itself.</td></tr>
+      <tr><td><code>listbox</code>, <code>option</code>, <code>option-label</code>, <code>option-detail</code></td><td>The suggestions. The active one has <code>aria-selected="true"</code> and <code>data-highlighted</code>.</td></tr>
+      <tr><td><code>message</code></td><td>No places, or an error, under the field.</td></tr>
+      <tr><td><code>status</code></td><td>The live region, visually hidden.</td></tr>
+      </tbody>
+    </table>
+    <p>The root has <code>data-state="idle|loading|open|empty|error"</code>.</p>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:location-select</code></td><td><code>{ result }</code></td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script type="module">
+    const map = document.getElementById("map")
+    document.getElementById("map-search").addEventListener("ruter:location-select", ({ detail: { result } }) => {
+      if (result.bbox) map.map.fitBounds(result.bbox, { padding: 40, maxZoom: 14 })
+      else map.map.flyTo({ center: result.lngLat, zoom: 14 })
+    })
+  </script>
+</body>
+</html>

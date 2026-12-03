@@ -17,9 +17,12 @@ import { RuterDropdownMenu } from "./elements/ruter-dropdown-menu.js"
 import { RuterIcon } from "./elements/ruter-icon.js"
 import { RuterPanel } from "./elements/ruter-panel.js"
 import { RuterToggleGroup } from "./elements/ruter-toggle-group.js"
+import { RuterNodeNetworkLayer } from "./elements/ruter-node-network-layer.js"
+import { RuterLocationSearch, photonGeocoder } from "./elements/ruter-location-search.js"
 
 export { configure } from "./maplibre.js"
 export { refreshTheme } from "./theme.js"
+export { photonGeocoder }
 export * from "./taxonomy.js"
 export {
   RuterMap,
@@ -35,12 +38,14 @@ export {
   RuterMapButton,
   RuterTaxonomyLayer,
   RuterRouteLine,
+  RuterNodeNetworkLayer,
   RuterLegend,
   RuterAccordion,
   RuterDropdownMenu,
   RuterIcon,
   RuterPanel,
-  RuterToggleGroup
+  RuterToggleGroup,
+  RuterLocationSearch
 }
 
 // <ruter-map> first, so overlays and controls find an upgraded parent.
@@ -59,12 +64,14 @@ const elements = {
   "ruter-map-button": RuterMapButton,
   "ruter-taxonomy-layer": RuterTaxonomyLayer,
   "ruter-route-line": RuterRouteLine,
+  "ruter-node-network-layer": RuterNodeNetworkLayer,
   "ruter-legend": RuterLegend,
   "ruter-accordion": RuterAccordion,
   "ruter-dropdown-menu": RuterDropdownMenu,
   "ruter-icon": RuterIcon,
   "ruter-panel": RuterPanel,
-  "ruter-toggle-group": RuterToggleGroup
+  "ruter-toggle-group": RuterToggleGroup,
+  "ruter-location-search": RuterLocationSearch
 }
 
 for (const [name, ctor] of Object.entries(elements)) {

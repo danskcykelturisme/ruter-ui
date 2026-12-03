@@ -25,6 +25,7 @@
         { name: "Card", href: "components/card.html", text: "A surface for a route, a host or a form. CSS only." },
         { name: "Dropdown Menu", href: "components/dropdown-menu.html", text: "Any trigger, opening a popover of links or actions." },
         { name: "Icon", href: "components/icon.html", text: "The shared UI icons, inline in the text colour." },
+        { name: "Location Search", href: "components/location-search.html", text: "Search for a place as you type, with a swappable geocoder." },
         { name: "Pills", href: "components/pills.html", text: "Section links or filter chips. CSS only." },
         { name: "Select", href: "components/select.html", text: "A native select in the ruter style. CSS only." },
         { name: "Toggle Group", href: "components/toggle-group.html", text: "One or more pressed options in a track. Works without JavaScript; presses its buttons with it." }
@@ -35,6 +36,7 @@
       items: [
         { name: "Map", href: "components/map.html", text: "MapLibre with the shared basemap and our own controls." },
         { name: "Legend", href: "components/legend.html", text: "A taxonomy scale as a legend, or as a filter." },
+        { name: "Node Network Layer", href: "components/node-network-layer.html", text: "A cycle node network: routes and numbered nodes to click." },
         { name: "Panel", href: "components/panel.html", text: "A panel over the map for what was clicked." },
         { name: "Route Line", href: "components/route-line.html", text: "One or more routes drawn on a map." },
         { name: "Taxonomy Layer", href: "components/taxonomy-layer.html", text: "The road taxonomy, by cycling or hiking suitability." }
@@ -58,7 +60,9 @@
     "ruter:open-change",
     "ruter:open-change-complete",
     "ruter:value-change",
-    "ruter:pressed-change"
+    "ruter:pressed-change",
+    "ruter:nodes-in-view-change",
+    "ruter:location-select"
   ]
 
   const el = (html) => {
@@ -129,7 +133,8 @@
       const lines = []
       const show = (value) => {
         if (value instanceof Element) return value.id ? `#${value.id}` : `<${value.localName}> ${value.textContent.trim().slice(0, 40)}`
-        if (Array.isArray(value)) return `[${value.join(", ")}]`
+        if (Array.isArray(value)) return value.some((v) => v && typeof v === "object") ? `${value.length} items` : `[${value.join(", ")}]`
+        if (value && typeof value === "object" && value.label !== undefined) return value.label
         if (value && typeof value === "object") return value.lng !== undefined ? `${value.lng.toFixed(4)}, ${value.lat.toFixed(4)}` : "{…}"
         return String(value)
       }
