@@ -5,8 +5,10 @@ let counter = 0
 /**
  * Base class for elements that draw into the nearest <ruter-map>.
  * Subclasses implement addLayers(map, beforeId) and layerIds(), and may
- * implement applyTheme(map), clickLayerId() and wireMap(map) (more
- * layer-scoped listeners, added once per map, before the click ones).
+ * implement applyTheme(map), clickLayerId(), wireMap(map) (more
+ * layer-scoped listeners, added once per map, before the click ones) and
+ * afterAttach(map) (called once every overlay of the map is attached, e.g.
+ * to move layers that must stay on top).
  *
  * clickLayerId()'s features fire ruter:feature-click and show a pointer
  * cursor. With the global `inert` attribute an overlay takes no pointer

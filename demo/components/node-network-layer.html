@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node Network Layer · ruter-ui</title>
+  <link rel="stylesheet" href="../../dist/ruter-fonts.css">
+  <link rel="stylesheet" href="../../dist/ruter.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+</head>
+<body>
+  <main data-events>
+    <h1>Node Network Layer</h1>
+    <p class="lede">A cycle node network (<span lang="da">knudepunktsnetværk</span>, <span lang="de">Knotenpunktnetz</span>): the routes between numbered nodes as quiet lines, and the nodes as numbered circles a rider clicks to plan a trip.</p>
+
+    <p>Zoom in to a town to see the nodes; below <code>node-min-zoom</code> (12) the map shows only the lines. Click nodes to select them. The sample network is made up, not OpenStreetMap data.</p>
+    <div class="preview" data-layout="map" lang="da">
+      <ruter-map center="8.49,55.616" zoom="12.4" protomaps-key="fd675e5aa914d009" glyphs="../glyphs/{fontstack}/{range}.pbf">
+        <ruter-node-network-layer id="network" src="../sample-node-network.geojson" selected="1002"></ruter-node-network-layer>
+      </ruter-map>
+    </div>
+    <pre class="docs-snippet"><code>network.addEventListener("ruter:feature-click", (e) =&gt; {
+  if (e.detail.kind !== "node") return
+  const ids = new Set(network.selectedIds)
+  ids.has(e.detail.id) ? ids.delete(e.detail.id) : ids.add(e.detail.id)
+  network.selected = [...ids].join(" ")
+})</code></pre>
+
+    <h2 id="data">The data</h2>
+    <p>One GeoJSON FeatureCollection in WGS 84, given by <code>src</code> or <code>.data</code>:</p>
+    <ul>
+      <li><strong>Nodes</strong>: Point features with <code>{ kind: "node", id, ref, state }</code>. <code>id</code> is the OSM node id, a number; <code>ref</code> is the number on the sign, as text. Numbers repeat across a country, so the id is what identifies a node.</li>
+      <li><strong>Routes</strong>: LineString features with <code>{ kind: "route", id, from, to, ref, length_m, state, oneway }</code>, the line running from <code>from</code> to <code>to</code>.</li>
+    </ul>
+    <p>Proposed routes and nodes (<code>state: "proposed"</code>) look like the others. Other properties are kept, so an app can filter or route on its own data and hand the result back as <code>.data</code>.</p>
+
+    <h2 id="drawing">Drawing and clicking</h2>
+    <p>The lines go beneath the basemap labels like other overlays; the nodes go on top of everything, including overlays placed after the layer (a planned <code>&lt;ruter-route-line&gt;</code>), since they're what a rider clicks. Put the layer in the markup from the start. The nodes are images the layer paints in the theme's font, so they need no glyphs from the basemap and also show on <code>basemap="none"</code>.</p>
+    <p>A click within 3px of a node picks it. On a touch screen a tap within 22px does: a 44 × 44px target, whatever the node's size. The nearest node wins. Selected nodes show at every zoom, in the accent.</p>
+
+    <h2 id="keyboard">Adding a node from the keyboard</h2>
+    <p>A map can't be clicked from the keyboard, so <code>.nodesInView()</code> lists the nodes a rider sees (none below <code>node-min-zoom</code>), sorted by number, and <code>ruter:nodes-in-view-change</code> fires when that list changes. An app can offer them in a form, so a keyboard user picks a node by its number.</p>
+
+    <h2 id="theming">Theming</h2>
+    <table class="api">
+      <thead><tr><th>Token</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>--ruter-node-line</code></td><td><code>var(--ruter-ink-faint)</code></td><td>The routes.</td></tr>
+      <tr><td><code>--ruter-node-line-width</code></td><td><code>3</code></td><td>Their width in pixels at zoom 10 (half at 6, 1.5 × at 15).</td></tr>
+      <tr><td><code>--ruter-node-radius</code></td><td><code>11</code></td><td>A node's radius in pixels. Long numbers stretch it to a pill.</td></tr>
+      <tr><td><code>--ruter-node-stroke-width</code></td><td><code>2</code></td><td>Its ring.</td></tr>
+      <tr><td><code>--ruter-node-fill</code>, <code>-stroke</code>, <code>-text</code></td><td>surface, ink-soft, ink</td><td>A node.</td></tr>
+      <tr><td><code>--ruter-node-selected-fill</code>, <code>-stroke</code>, <code>-text</code></td><td>accent-strong, surface, on-accent</td><td>A selected node.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="api">API</h2>
+    <table class="api">
+      <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>src</code></td><td>URL</td><td></td><td>The network as GeoJSON.</td></tr>
+      <tr><td><code>.data</code></td><td>GeoJSON object</td><td></td><td>Instead of <code>src</code>. Every assignment redraws.</td></tr>
+      <tr><td><code>node-min-zoom</code></td><td>number</td><td><code>12</code></td><td>Zoom from which the nodes show.</td></tr>
+      <tr><td><code>selected</code></td><td>OSM ids</td><td></td><td>Space-separated ids of the selected nodes. Reflects.</td></tr>
+      <tr><td><code>inert</code></td><td>boolean</td><td></td><td>No pointer input: no cursor, no events. Still drawn.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Property / method</th><th>Description</th></tr></thead>
+      <tbody>
+      <tr><td><code>.geojson</code></td><td>The data drawn.</td></tr>
+      <tr><td><code>.selectedIds</code></td><td>The selection as an array of ids.</td></tr>
+      <tr><td><code>.nodesInView()</code></td><td>The node features in the map's bounds, at or above <code>node-min-zoom</code>, by number.</td></tr>
+      </tbody>
+    </table>
+    <table class="api">
+      <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td><code>ruter:feature-click</code></td><td><code>{ feature, properties, lngLat, source, kind: "node", id, ref }</code>. <code>lngLat</code> is the node's.</td></tr>
+      <tr><td><code>ruter:nodes-in-view-change</code></td><td><code>{ nodes }</code>, when the nodes in view change.</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script type="module">
+    const network = document.getElementById("network")
+    network.addEventListener("ruter:feature-click", (e) => {
+      if (e.detail.kind !== "node") return
+      const ids = new Set(network.selectedIds)
+      ids.has(e.detail.id) ? ids.delete(e.detail.id) : ids.add(e.detail.id)
+      network.selected = [...ids].join(" ")
+    })
+  </script>
+</body>
+</html>
