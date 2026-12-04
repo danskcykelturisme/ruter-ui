@@ -4,7 +4,7 @@ Versions follow semver. The markup contract (`data-part` names, state attributes
 `--ruter-*` custom properties, `ruter:*` events) and the keys in `taxonomy.json` are public
 API: changing or removing any of them is a major version.
 
-## Unreleased
+## 0.16.0
 
 - `<ruter-node-network-layer>`: a cycle node network (knudepunktsnetværk, Knotenpunktnetz) from one
   GeoJSON FeatureCollection (`src` or `.data`) of Point features `{ kind: "node", id, ref, state }` and
